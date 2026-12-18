@@ -1,0 +1,75 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CORE_DIR = path.resolve(__dirname, "..");
+const MODULES_DIR = path.resolve(__dirname, "../../modules");
+
+function walkSourceFiles(dir: string, acc: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkSourceFiles(full, acc);
+    } else if (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) {
+      acc.push(full);
+    }
+  }
+  return acc;
+}
+
+describe("Zero-Coupling Module Registry Isolation", () => {
+  it("ensures no module directly imports from any sibling module", () => {
+    const moduleDirs = fs
+      .readdirSync(MODULES_DIR, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+
+    expect(moduleDirs.length).toBeGreaterThan(0);
+
+    const importRe = /(?:from\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\))/g;
+
+    for (const currentModule of moduleDirs) {
+      const files = walkSourceFiles(path.join(MODULES_DIR, currentModule));
+      expect(files.length).toBeGreaterThan(0);
+
+      for (const file of files) {
+        const content = fs.readFileSync(file, "utf8");
+        for (const match of content.matchAll(importRe)) {
+          const specifier = match[1] ?? match[2] ?? "";
+          for (const sibling of moduleDirs) {
+            if (sibling === currentModule) continue;
+            expect(specifier.startsWith(`@modules/${sibling}`)).toBe(false);
+            expect(specifier.includes(`../${sibling}`)).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  it("ensures src/core/ never imports any module directly outside glob auto-discovery", () => {
+    const coreFiles = walkSourceFiles(CORE_DIR).filter(
+      (f) => !f.endsWith("isolation.test.ts") && !f.endsWith(".test.ts"),
+    );
+    const importRe =
+      /(?:from\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|import\.meta\.glob<[^>]*>\(\s*["']([^"']+)["'])/g;
+
+    for (const file of coreFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      const isRegistry = path.basename(file) === "moduleRegistry.ts";
+
+      for (const match of content.matchAll(importRe)) {
+        const specifier = match[1] ?? match[2] ?? match[3] ?? "";
+        const targetsModules =
+          specifier.startsWith("@modules/") ||
+          specifier.includes("../modules/") ||
+          specifier.includes("../../modules/");
+        if (!targetsModules) continue;
+
+        expect(isRegistry).toBe(true);
+        expect(specifier).toBe("../../modules/*/index.ts");
+      }
+    }
+  });
+});

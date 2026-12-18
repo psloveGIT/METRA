@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <title>METRA Engineering Icon</title>
+  <rect width="512" height="512" rx="96" fill="#111214" />
+  <rect x="18" y="18" width="476" height="476" rx="82" fill="#181A1D" stroke="#2D323B" stroke-width="4" />
+  <polygon
+    points="256,76 383,129 436,256 383,383 256,436 129,383 76,256 129,129"
+    fill="#0E1117"
+    stroke="#38BDF8"
+    stroke-width="10"
+  />
+  <path
+    d="M168 334V186L256 274L344 186V334"
+    stroke="#F5F4EF"
+    stroke-width="28"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+  />
+  <rect x="204" y="346" width="104" height="18" rx="9" fill="#FF5A1F" />
+  <circle cx="256" cy="274" r="14" fill="#FF5A1F" />
+</svg>

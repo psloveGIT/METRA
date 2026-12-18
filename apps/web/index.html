@@ -1,0 +1,85 @@
+<!doctype html>
+<html
+  lang="fa"
+  dir="rtl"
+  data-style="swiss-precision"
+  data-mode="dark"
+  data-contrast="standard"
+  data-glass="on"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#111214" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="METRA" />
+    <meta
+      name="description"
+      content="METRA — 100% offline-first bilingual engineering reference, unit converter, and standards-verified calculation workbench."
+    />
+    <title>METRA — مرجع و میزکار مهندسی آفلاین</title>
+    <link id="metra-favicon" rel="icon" type="image/svg+xml" href="%BASE_URL%icons/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/apple-touch-icon-180x180.png" />
+    <script>
+      (() => {
+        try {
+          const raw = localStorage.getItem("metra.preferences.v1");
+          if (!raw) return;
+          const prefs = JSON.parse(raw);
+          const root = document.documentElement;
+          const palettes = {
+            "swiss-precision": { dark: "#111214", light: "#F5F4EF" },
+            "blueprint-cad": { dark: "#0A101D", light: "#F8FAFC" },
+            "anodized-panel": { dark: "#141619", light: "#E9ECEF" },
+            "prism-glass": { dark: "#090D16", light: "#EEF2F7" },
+          };
+          const style = palettes[prefs.style] ? prefs.style : "swiss-precision";
+          const mode = prefs.mode === "light" || prefs.mode === "dark" ? prefs.mode : "dark";
+          const contrast =
+            prefs.contrast === "standard" || prefs.contrast === "outdoor"
+              ? prefs.contrast
+              : "standard";
+          root.setAttribute("data-style", style);
+          root.setAttribute("data-mode", mode);
+          root.setAttribute("data-contrast", contrast);
+          root.setAttribute("data-glass", prefs.glassEnabled === false ? "off" : "on");
+          if (prefs.locale === "en" || prefs.locale === "fa") {
+            root.setAttribute("lang", prefs.locale);
+            root.setAttribute("dir", prefs.locale === "fa" ? "rtl" : "ltr");
+          }
+          const rawGlass =
+            typeof prefs.glassIntensity === "number" && Number.isFinite(prefs.glassIntensity)
+              ? Math.max(0, Math.min(100, Math.round(prefs.glassIntensity)))
+              : 68;
+          root.style.setProperty("--glass-intensity", (rawGlass / 100).toFixed(2));
+          const rawEye =
+            typeof prefs.eyeCareIntensity === "number" && Number.isFinite(prefs.eyeCareIntensity)
+              ? Math.max(0, Math.min(70, Math.round(prefs.eyeCareIntensity)))
+              : 0;
+          const h = new Date().getHours();
+          const nightActive = prefs.eyeCareAutoSchedule === true && (h >= 19 || h < 6);
+          const effectiveEye = nightActive ? Math.min(70, Math.max(rawEye, 30)) : rawEye;
+          root.style.setProperty("--eyecare-alpha", (effectiveEye / 100).toFixed(2));
+          const themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            const color =
+              contrast === "outdoor"
+                ? mode === "dark"
+                  ? "#000000"
+                  : "#FFFFFF"
+                : palettes[style][mode];
+            themeMeta.setAttribute("content", color);
+          }
+        } catch {
+          // Ignore malformed local storage state and use safe defaults
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

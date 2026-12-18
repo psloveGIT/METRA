@@ -1,0 +1,446 @@
+import { useI18n } from "@core/i18n/useI18n";
+import {
+  getAllModuleSearchEntries,
+  getModuleByRoute,
+  MODULE_REGISTRY,
+} from "@core/registry/moduleRegistry";
+import { useHashRoute } from "@core/router/useHashRoute";
+import { useCommandPalette } from "@core/state/CommandPaletteProvider";
+import { useComparison } from "@core/state/ComparisonProvider";
+import { useTheme } from "@core/theme/ThemeProvider";
+import { STYLE_META, VALID_STYLES } from "@core/theme/types";
+import {
+  DynamicFavicon,
+  MetraLogo,
+  MicroLedStatus,
+  SlideDrawer,
+  SurfaceCard,
+  TechValue,
+} from "@core/ui";
+import { type SearchEntry, toPersianDigits } from "@metra/engineering-core";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  GitCompareArrows,
+  LayoutDashboard,
+  Menu,
+  Moon,
+  Search,
+  SlidersHorizontal,
+  Sun,
+} from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { DashboardView } from "./DashboardView";
+import { PwaUpdateToast } from "./PwaUpdateToast";
+
+const LazyCommandPalette = lazy(() => import("@core/ui/CommandPalette"));
+const LazyComparisonDrawer = lazy(() => import("@core/ui/ComparisonDrawer"));
+const LazyDisplayControlsDrawer = lazy(() => import("./DisplayControlsDrawer"));
+
+export function AppShell() {
+  const {
+    prefs,
+    displayControlsOpen,
+    toggleMode,
+    toggleContrast,
+    setStyle,
+    setDisplayControlsOpen,
+  } = useTheme();
+  const { t, dict, toggleLocale, isRtl } = useI18n();
+  const { route, navigate } = useHashRoute();
+  const { isOpen: paletteOpen, open: openCommandPalette } = useCommandPalette();
+  const {
+    items: comparisonItems,
+    isOpen: comparisonOpen,
+    setOpen: setComparisonOpen,
+  } = useComparison();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const [paletteMounted, setPaletteMounted] = useState(false);
+  const [comparisonMounted, setComparisonMounted] = useState(false);
+  const [displayMounted, setDisplayMounted] = useState(false);
+
+  useEffect(() => {
+    if (paletteOpen) setPaletteMounted(true);
+  }, [paletteOpen]);
+
+  useEffect(() => {
+    if (comparisonOpen) setComparisonMounted(true);
+  }, [comparisonOpen]);
+
+  useEffect(() => {
+    if (displayControlsOpen) setDisplayMounted(true);
+  }, [displayControlsOpen]);
+
+  const activeModule = useMemo(() => getModuleByRoute(route), [route]);
+  const isUnknownRoute = route !== "/" && !activeModule;
+
+  const searchEntries = useMemo<readonly SearchEntry[]>(() => {
+    if (!paletteMounted) {
+      return [];
+    }
+
+    const moduleEntries = getAllModuleSearchEntries();
+
+    const styleActions: SearchEntry[] = VALID_STYLES.map((styleId, idx) => ({
+      id: `action-style-${styleId}`,
+      kind: "action",
+      code: STYLE_META[styleId].code,
+      order: 100 + idx,
+      title: STYLE_META[styleId].name,
+      subtitle: STYLE_META[styleId].description,
+      keywords: [styleId, "style", "theme", "سبک"],
+      actionId: `style:${styleId}`,
+    }));
+
+    const utilityActions: SearchEntry[] = [
+      {
+        id: "action-toggle-mode",
+        kind: "action",
+        order: 110,
+        title: { fa: "تغییر حالت تاریک / روشن", en: "Toggle Dark / Light Mode" },
+        keywords: ["dark", "light", "theme", "تاریک", "روشن"],
+        actionId: "toggle:mode",
+      },
+      {
+        id: "action-toggle-outdoor",
+        kind: "action",
+        order: 111,
+        title: {
+          fa: "تغییر کنتراست بالای نور خورشید",
+          en: "Toggle Outdoor Sunlight High-Contrast",
+        },
+        keywords: ["outdoor", "sunlight", "contrast", "aaa", "خورشید", "کنتراست"],
+        actionId: "toggle:outdoor",
+      },
+      {
+        id: "action-toggle-locale",
+        kind: "action",
+        order: 112,
+        title: { fa: "تغییر زبان (فارسی / انگلیسی)", en: "Switch Language (FA / EN)" },
+        keywords: ["language", "persian", "english", "rtl", "ltr", "زبان", "فارسی"],
+        actionId: "toggle:locale",
+      },
+    ];
+
+    return [
+      {
+        id: "nav-dashboard",
+        kind: "module",
+        route: "/",
+        code: "HOME",
+        order: 0,
+        title: dict.nav.dashboard,
+        subtitle: dict.appTagline,
+        keywords: ["dashboard", "home", "داشبورد", "خانه"],
+      },
+      ...moduleEntries,
+      ...styleActions,
+      ...utilityActions,
+    ];
+  }, [paletteMounted, dict]);
+
+  const handleExecuteSearchEntry = useCallback(
+    (entry: SearchEntry) => {
+      if (entry.actionId?.startsWith("style:")) {
+        const styleId = entry.actionId.slice("style:".length);
+        if ((VALID_STYLES as readonly string[]).includes(styleId)) {
+          setStyle(styleId as (typeof VALID_STYLES)[number]);
+        }
+        return;
+      }
+      if (entry.actionId === "toggle:mode") {
+        toggleMode();
+        return;
+      }
+      if (entry.actionId === "toggle:outdoor") {
+        toggleContrast();
+        return;
+      }
+      if (entry.actionId === "toggle:locale") {
+        toggleLocale();
+        return;
+      }
+      if (entry.route) {
+        navigate(entry.route);
+      }
+    },
+    [navigate, setStyle, toggleContrast, toggleLocale, toggleMode],
+  );
+
+  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+
+  const navItems = (
+    <nav className="flex flex-col gap-1" aria-label={t(dict.nav.modules)}>
+      <button
+        type="button"
+        onClick={() => {
+          navigate("/");
+          setMobileNavOpen(false);
+        }}
+        className={`metra-transition flex items-center justify-between gap-2 rounded-[var(--radius-control)] px-3 py-2 text-xs font-medium cursor-pointer ${
+          route === "/"
+            ? "bg-accent text-accent-fg"
+            : "text-ink-muted hover:bg-surface-elevated hover:text-ink"
+        }`.trim()}
+      >
+        <span className="inline-flex items-center gap-2">
+          <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{t(dict.nav.dashboard)}</span>
+        </span>
+        {isRtl ? (
+          <span className="tabular-nums text-[10px] opacity-85">فاز ۰</span>
+        ) : (
+          <TechValue className="text-[10px] opacity-85">P0</TechValue>
+        )}
+      </button>
+
+      <div className="mt-3 mb-1 px-2 text-[10px] font-semibold tracking-wider text-ink-subtle uppercase">
+        {t(dict.nav.modules)}
+      </div>
+
+      {MODULE_REGISTRY.map((mod) => {
+        const Icon = mod.icon;
+        const active = route === mod.route;
+        return (
+          <button
+            key={mod.id}
+            type="button"
+            onClick={() => {
+              navigate(mod.route);
+              setMobileNavOpen(false);
+            }}
+            className={`metra-transition flex items-center justify-between gap-2 rounded-[var(--radius-control)] px-3 py-2 text-xs font-medium cursor-pointer ${
+              active
+                ? "bg-accent text-accent-fg"
+                : "text-ink-muted hover:bg-surface-elevated hover:text-ink"
+            }`.trim()}
+          >
+            <span className="inline-flex min-w-0 items-center gap-2">
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{t(mod.title)}</span>
+            </span>
+            {isRtl ? (
+              <span className="tabular-nums shrink-0 text-[10px] opacity-80">
+                {`فاز ${toPersianDigits(String(mod.phase))}`}
+              </span>
+            ) : (
+              <TechValue className="shrink-0 text-[10px] opacity-80">{`P${mod.phase}`}</TechValue>
+            )}
+          </button>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <div className="min-h-screen flex flex-col bg-transparent text-ink">
+      <DynamicFavicon />
+
+      {/* Top Navigation Bar */}
+      <header className="metra-header-glass sticky top-0 z-30 h-[var(--metra-header-height)] metra-border-b border-border">
+        <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-5">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              data-testid="mobile-menu-button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label={t(dict.nav.openMenu)}
+              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
+            >
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="inline-flex items-center cursor-pointer"
+            >
+              <MetraLogo size={30} compact />
+            </button>
+          </div>
+
+          {/* Search Command Palette Trigger */}
+          <button
+            type="button"
+            data-testid="command-palette-trigger"
+            onClick={openCommandPalette}
+            className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink-muted hidden sm:flex items-center justify-between gap-3 rounded-[var(--radius-control)] px-3 py-1.5 text-xs sm:w-72 md:w-96 lg:w-[26rem] xl:w-[30rem] cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 truncate">
+              <Search className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate">{t(dict.topbar.searchPlaceholder)}</span>
+            </span>
+            <kbd className="font-mono rounded metra-border border-border bg-surface px-1.5 py-0.5 text-[10px] text-ink-muted shrink-0">
+              {dict.topbar.searchShortcut}
+            </kbd>
+          </button>
+
+          {/* Topbar Action Cluster */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label={t(dict.commandPalette.title)}
+              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="comparison-drawer-trigger"
+              onClick={() => setComparisonOpen(true)}
+              aria-label={t(dict.topbar.comparisonTray)}
+              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-xs font-medium cursor-pointer"
+            >
+              <GitCompareArrows className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span className="hidden md:inline">{t(dict.topbar.comparisonTray)}</span>
+              {isRtl ? (
+                <span className="tabular-nums rounded bg-surface px-1.5 py-0.5 text-[10px] text-ink">
+                  {toPersianDigits(String(comparisonItems.length))}
+                </span>
+              ) : (
+                <TechValue className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-ink">
+                  {comparisonItems.length}
+                </TechValue>
+              )}
+            </button>
+
+            <button
+              type="button"
+              data-testid="locale-toggle"
+              onClick={toggleLocale}
+              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-9 items-center justify-center rounded-[var(--radius-control)] px-2.5 text-xs font-semibold cursor-pointer"
+            >
+              <TechValue>
+                {prefs.locale === "fa" ? dict.topbar.switchToEn : dict.topbar.switchToFa}
+              </TechValue>
+            </button>
+
+            <button
+              type="button"
+              data-testid="mode-toggle"
+              onClick={toggleMode}
+              aria-label={t(dict.display.colorMode)}
+              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
+            >
+              {prefs.mode === "dark" ? (
+                <Sun className="h-4 w-4 text-accent" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4 text-accent" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              data-testid="display-controls-trigger"
+              onClick={() => setDisplayControlsOpen(true)}
+              aria-label={t(dict.topbar.displayControls)}
+              className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 sm:px-3 text-xs font-medium cursor-pointer"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{t(dict.topbar.displayControls)}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Workspace Container */}
+      <div className="mx-auto flex w-full max-w-[1600px] flex-1">
+        <aside className="hidden lg:flex w-64 shrink-0 sticky top-[var(--metra-header-height)] h-[calc(100dvh-var(--metra-header-height))] overflow-y-auto metra-scrollbar flex-col justify-between metra-border-e border-border bg-surface p-3.5">
+          {navItems}
+          <div className="mt-6 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5">
+            <MicroLedStatus status="nominal" label={t(dict.topbar.offlineReadyBadge)} />
+            <p className="mt-1 text-[10px] leading-relaxed text-ink-subtle">
+              {t(dict.footer.zeroWiki)}
+            </p>
+          </div>
+        </aside>
+
+        <main className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-6">
+          {activeModule ? (
+            <Suspense
+              fallback={
+                <div className="metra-surface p-6 text-xs text-ink-muted">
+                  <TechValue>Loading...</TechValue>
+                </div>
+              }
+            >
+              <activeModule.component />
+            </Suspense>
+          ) : isUnknownRoute ? (
+            <SurfaceCard
+              code="404"
+              title={t(dict.notFound.title)}
+              subtitle={t(dict.notFound.description)}
+              headerAction={
+                <AlertTriangle className="h-5 w-5 text-status-warn" aria-hidden="true" />
+              }
+            >
+              <div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/")}
+                  className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3.5 py-2 text-xs font-medium cursor-pointer"
+                >
+                  <BackIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t(dict.notFound.back)}</span>
+                </button>
+              </div>
+            </SurfaceCard>
+          ) : (
+            <DashboardView />
+          )}
+        </main>
+      </div>
+
+      {/* Footer */}
+      <footer className="metra-border-t border-border bg-surface px-4 py-3 text-[11px] text-ink-muted">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+          <span>{t(dict.footer.architecture)}</span>
+          {isRtl ? (
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-subtle">
+              <TechValue>METRA v1.0</TechValue>
+              <span>·</span>
+              <span>فاز ۰</span>
+            </span>
+          ) : (
+            <TechValue className="text-[11px] text-ink-subtle">METRA v1.0 · Phase 0</TechValue>
+          )}
+        </div>
+      </footer>
+
+      {/* Mobile Navigation Drawer */}
+      <SlideDrawer
+        open={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+        title={dict.appName}
+        subtitle={t(dict.appTagline)}
+        side="start"
+        widthClass="w-72 max-w-[85vw]"
+      >
+        {navItems}
+      </SlideDrawer>
+
+      {/* Lazy Root-Level Overlays (Deferred until first open) */}
+      {paletteMounted ? (
+        <Suspense fallback={null}>
+          <LazyCommandPalette entries={searchEntries} onExecuteEntry={handleExecuteSearchEntry} />
+        </Suspense>
+      ) : null}
+      {comparisonMounted ? (
+        <Suspense fallback={null}>
+          <LazyComparisonDrawer />
+        </Suspense>
+      ) : null}
+      {displayMounted ? (
+        <Suspense fallback={null}>
+          <LazyDisplayControlsDrawer />
+        </Suspense>
+      ) : null}
+      <PwaUpdateToast />
+      <div id="metra-eyecare-overlay" aria-hidden="true" />
+    </div>
+  );
+}

@@ -1,0 +1,97 @@
+import { hasPersianOrArabic, normalizeNumericInput } from "@metra/engineering-core";
+import { useId } from "react";
+import { TechValue } from "./TechValue";
+
+export interface UnitOption {
+  readonly id: string;
+  readonly symbol: string;
+  readonly label?: string;
+}
+
+export interface UnitInputProps {
+  readonly label: string;
+  readonly value: string;
+  readonly onChange: (rawValue: string, normalizedAscii: string) => void;
+  readonly unit?: string;
+  readonly units?: readonly UnitOption[];
+  readonly selectedUnitId?: string;
+  readonly onUnitChange?: (unitId: string) => void;
+  readonly placeholder?: string;
+  readonly hint?: string;
+  readonly error?: string;
+  readonly disabled?: boolean;
+  readonly className?: string;
+}
+
+export function UnitInput({
+  label,
+  value,
+  onChange,
+  unit,
+  units,
+  selectedUnitId,
+  onUnitChange,
+  placeholder = "0.0",
+  hint,
+  error,
+  disabled = false,
+  className = "",
+}: UnitInputProps) {
+  const inputId = useId();
+  const unitSelectId = useId();
+
+  const borderClass = error ? "border-status-danger" : "border-border focus-within:border-accent";
+  const hasPersianDigits = hasPersianOrArabic(value);
+
+  return (
+    <div className={`flex flex-col gap-1.5 ${className}`.trim()}>
+      <label htmlFor={inputId} className="text-xs font-medium text-ink-muted">
+        {label}
+      </label>
+      <div
+        dir="ltr"
+        className={`metra-transition metra-control-border ${borderClass} bg-surface-recessed flex items-stretch overflow-hidden rounded-[var(--radius-control)]`}
+      >
+        <input
+          id={inputId}
+          type="text"
+          inputMode="decimal"
+          dir="ltr"
+          value={value}
+          disabled={disabled}
+          placeholder={placeholder}
+          onChange={(e) => {
+            const raw = e.target.value;
+            onChange(raw, normalizeNumericInput(raw));
+          }}
+          className={`${hasPersianDigits ? "" : "font-mono"} tabular-nums min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-ink outline-none placeholder:text-ink-subtle disabled:opacity-50`.trim()}
+        />
+        {units && units.length > 0 && onUnitChange ? (
+          <select
+            id={unitSelectId}
+            aria-label={label}
+            value={selectedUnitId}
+            disabled={disabled}
+            onChange={(e) => onUnitChange(e.target.value)}
+            className="font-mono metra-border-s border-border bg-surface px-2.5 py-2 text-xs font-medium text-ink outline-none cursor-pointer"
+          >
+            {units.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.symbol}
+              </option>
+            ))}
+          </select>
+        ) : unit ? (
+          <span className="metra-border-s border-border bg-surface px-2.5 py-2 text-xs font-medium text-ink-muted inline-flex items-center">
+            <TechValue>{unit}</TechValue>
+          </span>
+        ) : null}
+      </div>
+      {error ? (
+        <p className="text-xs text-status-danger">{error}</p>
+      ) : hint ? (
+        <p className="text-[11px] text-ink-subtle">{hint}</p>
+      ) : null}
+    </div>
+  );
+}

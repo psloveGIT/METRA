@@ -1,0 +1,694 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: var(--metra-canvas);
+  --color-surface: var(--metra-surface);
+  --color-surface-elevated: var(--metra-surface-elevated);
+  --color-surface-recessed: var(--metra-surface-recessed);
+  --color-ink: var(--metra-ink);
+  --color-ink-muted: var(--metra-ink-muted);
+  --color-ink-subtle: var(--metra-ink-subtle);
+  --color-border: var(--metra-border);
+  --color-border-strong: var(--metra-border-strong);
+  --color-accent: var(--metra-accent);
+  --color-accent-fg: var(--metra-accent-fg);
+  --color-accent-secondary: var(--metra-accent-secondary);
+  --color-accent-soft: var(--metra-accent-soft);
+  --color-readout-bg: var(--metra-readout-bg);
+  --color-readout-ink: var(--metra-readout-ink);
+  --color-readout-muted: var(--metra-readout-muted);
+  --color-readout-subtle: var(--metra-readout-subtle);
+  --color-readout-border: var(--metra-readout-border);
+  --color-status-ok: var(--metra-status-ok);
+  --color-status-warn: var(--metra-status-warn);
+  --color-status-danger: var(--metra-status-danger);
+  --color-status-idle: var(--metra-status-idle);
+  --radius-card: var(--metra-radius-card);
+  --radius-control: var(--metra-radius-control);
+}
+
+:root {
+  --glass-intensity: 0.68;
+  --glass-blur: 12px;
+  --eyecare-alpha: 0;
+  --metra-header-height: 3.5rem;
+  --metra-border-width: 1px;
+  --metra-body-weight: 400;
+  --metra-label-weight: 500;
+  --metra-radius-card: 0.5rem;
+  --metra-radius-control: 0.375rem;
+  --metra-canvas-pattern: none;
+  --metra-canvas-size: auto;
+  --metra-card-shadow: none;
+  --metra-surface-backdrop: none;
+  --metra-surface-bg-image: none;
+  --metra-readout-shadow: none;
+  --metra-readout-muted: var(--metra-ink-muted);
+  --metra-readout-subtle: var(--metra-ink-subtle);
+  --metra-header-bg: var(--metra-surface);
+  --metra-overlay-bg: var(--metra-surface-elevated);
+  --metra-header-backdrop: var(--metra-surface-backdrop);
+  --metra-overlay-backdrop: var(--metra-surface-backdrop);
+}
+
+/* ============================================================
+   STYLE 1: SWISS PRECISION INSTRUMENT (Default)
+   ============================================================ */
+html[data-style="swiss-precision"][data-mode="dark"] {
+  color-scheme: dark;
+  --metra-canvas: #111214;
+  --metra-surface: #181a1d;
+  --metra-surface-elevated: #202328;
+  --metra-surface-recessed: #121417;
+  --metra-ink: #f5f4ef;
+  --metra-ink-muted: #a6a9b2;
+  --metra-ink-subtle: #787d87;
+  --metra-border: #2b2f37;
+  --metra-border-strong: #404652;
+  --metra-accent: #ff5a1f;
+  --metra-accent-fg: #0d0e10;
+  --metra-accent-secondary: #00c896;
+  --metra-accent-soft: rgba(255, 90, 31, 0.14);
+  --metra-readout-bg: #101114;
+  --metra-readout-ink: #f5f4ef;
+  --metra-readout-muted: #a6a9b2;
+  --metra-readout-subtle: #8b919d;
+  --metra-readout-border: #2e333c;
+  --metra-status-ok: #00c896;
+  --metra-status-warn: #f59e0b;
+  --metra-status-danger: #ef4444;
+  --metra-status-idle: #6b7280;
+  --metra-radius-card: 0.375rem;
+  --metra-radius-control: 0.25rem;
+}
+
+html[data-style="swiss-precision"][data-mode="light"] {
+  color-scheme: light;
+  --metra-canvas: #f5f4ef;
+  --metra-surface: #ffffff;
+  --metra-surface-elevated: #faf9f5;
+  --metra-surface-recessed: #eceae2;
+  --metra-ink: #161615;
+  --metra-ink-muted: #52524e;
+  --metra-ink-subtle: #6e6e68;
+  --metra-border: #d8d5cc;
+  --metra-border-strong: #b4b0a4;
+  --metra-accent: #0052cc;
+  --metra-accent-fg: #ffffff;
+  --metra-accent-secondary: #0f766e;
+  --metra-accent-soft: rgba(0, 82, 204, 0.1);
+  --metra-readout-bg: #f0efe8;
+  --metra-readout-ink: #161615;
+  --metra-readout-muted: #4b4b47;
+  --metra-readout-subtle: #64645e;
+  --metra-readout-border: #cbc7bc;
+  --metra-status-ok: #0f766e;
+  --metra-status-warn: #b45309;
+  --metra-status-danger: #b91c1c;
+  --metra-status-idle: #6b7280;
+  --metra-radius-card: 0.375rem;
+  --metra-radius-control: 0.25rem;
+}
+
+/* ============================================================
+   STYLE 2: MODERN BLUEPRINT CAD
+   ============================================================ */
+html[data-style="blueprint-cad"][data-mode="dark"] {
+  color-scheme: dark;
+  --metra-canvas: #0a101d;
+  --metra-surface: #11192c;
+  --metra-surface-elevated: #17223b;
+  --metra-surface-recessed: #080d18;
+  --metra-ink: #e2e8f0;
+  --metra-ink-muted: #94a3b8;
+  --metra-ink-subtle: #7888a0;
+  --metra-border: #1e3154;
+  --metra-border-strong: #2d4a7c;
+  --metra-accent: #22d3ee;
+  --metra-accent-fg: #07101d;
+  --metra-accent-secondary: #eab308;
+  --metra-accent-soft: rgba(34, 211, 238, 0.14);
+  --metra-readout-bg: #080e1a;
+  --metra-readout-ink: #67e8f9;
+  --metra-readout-muted: #9fb3cc;
+  --metra-readout-subtle: #8297b2;
+  --metra-readout-border: #254170;
+  --metra-status-ok: #22d3ee;
+  --metra-status-warn: #eab308;
+  --metra-status-danger: #f87171;
+  --metra-status-idle: #64748b;
+  --metra-radius-card: 0.25rem;
+  --metra-radius-control: 0.25rem;
+  --metra-canvas-pattern: radial-gradient(rgba(56, 189, 248, 0.2) 1px, transparent 1px);
+  --metra-canvas-size: 20px 20px;
+}
+
+html[data-style="blueprint-cad"][data-mode="light"] {
+  color-scheme: light;
+  --metra-canvas: #f8fafc;
+  --metra-surface: #ffffff;
+  --metra-surface-elevated: #f1f5f9;
+  --metra-surface-recessed: #e8eef7;
+  --metra-ink: #0f172a;
+  --metra-ink-muted: #334155;
+  --metra-ink-subtle: #556478;
+  --metra-border: #cbd5e1;
+  --metra-border-strong: #93c5fd;
+  --metra-accent: #1e3a8a;
+  --metra-accent-fg: #ffffff;
+  --metra-accent-secondary: #0284c7;
+  --metra-accent-soft: rgba(30, 58, 138, 0.1);
+  --metra-readout-bg: #eff6ff;
+  --metra-readout-ink: #1e3a8a;
+  --metra-readout-muted: #334155;
+  --metra-readout-subtle: #475569;
+  --metra-readout-border: #93c5fd;
+  --metra-status-ok: #0284c7;
+  --metra-status-warn: #b45309;
+  --metra-status-danger: #dc2626;
+  --metra-status-idle: #64748b;
+  --metra-radius-card: 0.25rem;
+  --metra-radius-control: 0.25rem;
+  --metra-canvas-pattern: radial-gradient(rgba(30, 58, 138, 0.15) 1px, transparent 1px);
+  --metra-canvas-size: 20px 20px;
+}
+
+/* ============================================================
+   STYLE 3: ANODIZED INSTRUMENT PANEL
+   ============================================================ */
+html[data-style="anodized-panel"][data-mode="dark"] {
+  color-scheme: dark;
+  --metra-canvas: #141619;
+  --metra-surface: #1c1f24;
+  --metra-surface-elevated: #242830;
+  --metra-surface-recessed: #101215;
+  --metra-ink: #ecedef;
+  --metra-ink-muted: #9fa6b2;
+  --metra-ink-subtle: #7e8694;
+  --metra-border: #323741;
+  --metra-border-strong: #4a5160;
+  --metra-accent: #10b981;
+  --metra-accent-fg: #07120e;
+  --metra-accent-secondary: #f59e0b;
+  --metra-accent-soft: rgba(16, 185, 129, 0.15);
+  --metra-readout-bg: #0b0d0f;
+  --metra-readout-ink: #34d399;
+  --metra-readout-muted: #a7b4c2;
+  --metra-readout-subtle: #8fa0b2;
+  --metra-readout-border: #272c35;
+  --metra-status-ok: #10b981;
+  --metra-status-warn: #f59e0b;
+  --metra-status-danger: #ef4444;
+  --metra-status-idle: #6b7280;
+  --metra-radius-card: 0.5rem;
+  --metra-radius-control: 0.375rem;
+  --metra-surface-bg-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+  --metra-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --metra-readout-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+html[data-style="anodized-panel"][data-mode="light"] {
+  color-scheme: light;
+  --metra-canvas: #e9ecef;
+  --metra-surface: #f8f9fa;
+  --metra-surface-elevated: #ffffff;
+  --metra-surface-recessed: #dee2e6;
+  --metra-ink: #14181f;
+  --metra-ink-muted: #495057;
+  --metra-ink-subtle: #5c636a;
+  --metra-border: #c5ccd4;
+  --metra-border-strong: #9aa4b0;
+  --metra-accent: #0f766e;
+  --metra-accent-fg: #ffffff;
+  --metra-accent-secondary: #d97706;
+  --metra-accent-soft: rgba(15, 118, 110, 0.12);
+  --metra-readout-bg: #14181f;
+  --metra-readout-ink: #5eead4;
+  --metra-readout-muted: #cbd5e1;
+  --metra-readout-subtle: #b6c2d1;
+  --metra-readout-border: #2a3240;
+  --metra-status-ok: #0f766e;
+  --metra-status-warn: #d97706;
+  --metra-status-danger: #dc2626;
+  --metra-status-idle: #6c757d;
+  --metra-radius-card: 0.5rem;
+  --metra-radius-control: 0.375rem;
+  --metra-surface-bg-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.7) 0%,
+    rgba(226, 232, 240, 0.35) 100%
+  );
+  --metra-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(15, 23, 42, 0.08);
+  --metra-readout-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* ============================================================
+   STYLE 4: PRECISION PRISM GLASS
+   ============================================================ */
+html[data-style="prism-glass"][data-mode="dark"] {
+  color-scheme: dark;
+  --metra-canvas: #090d16;
+  --metra-surface: rgba(17, 25, 42, calc(0.62 + var(--glass-intensity) * 0.28));
+  --metra-surface-elevated: rgba(20, 30, 50, calc(0.84 + var(--glass-intensity) * 0.14));
+  --metra-surface-recessed: rgba(9, 14, 26, 0.84);
+  --metra-ink: #f1f5f9;
+  --metra-ink-muted: #b0bfd8;
+  --metra-ink-subtle: #8395b6;
+  --metra-border: rgba(148, 197, 255, 0.26);
+  --metra-border-strong: rgba(56, 189, 248, 0.56);
+  --metra-accent: #38bdf8;
+  --metra-accent-fg: #07101d;
+  --metra-accent-secondary: #818cf8;
+  --metra-accent-soft: rgba(56, 189, 248, 0.18);
+  --metra-readout-bg: rgba(7, 11, 20, 0.82);
+  --metra-readout-ink: #7dd3fc;
+  --metra-readout-muted: #b0bfd8;
+  --metra-readout-subtle: #8fa3c4;
+  --metra-readout-border: rgba(56, 189, 248, 0.36);
+  --metra-status-ok: #34d399;
+  --metra-status-warn: #fbbf24;
+  --metra-status-danger: #f87171;
+  --metra-status-idle: #64748b;
+  --metra-radius-card: 0.75rem;
+  --metra-radius-control: 0.5rem;
+  --glass-blur: calc(var(--glass-intensity) * 18px);
+  --metra-surface-backdrop: blur(var(--glass-blur));
+  --metra-header-bg: rgba(9, 13, 22, 0.9);
+  --metra-overlay-bg: rgba(13, 20, 35, 0.95);
+  --metra-header-backdrop: blur(20px);
+  --metra-overlay-backdrop: blur(22px);
+  --metra-canvas-pattern:
+    radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 42%),
+    radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.16), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.1), transparent 48%);
+  --metra-surface-bg-image: linear-gradient(
+    135deg,
+    rgba(148, 226, 255, 0.08) 0%,
+    rgba(129, 140, 248, 0.03) 100%
+  );
+  --metra-card-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.22), 0 8px 24px rgba(2, 6, 23, 0.42);
+}
+
+html[data-style="prism-glass"][data-mode="light"] {
+  color-scheme: light;
+  --metra-canvas: #eef2f7;
+  --metra-surface: rgba(255, 255, 255, calc(0.74 + var(--glass-intensity) * 0.2));
+  --metra-surface-elevated: rgba(255, 255, 255, calc(0.9 + var(--glass-intensity) * 0.08));
+  --metra-surface-recessed: rgba(226, 234, 246, 0.84);
+  --metra-ink: #0f172a;
+  --metra-ink-muted: #334155;
+  --metra-ink-subtle: #52627a;
+  --metra-border: rgba(30, 64, 175, 0.2);
+  --metra-border-strong: rgba(29, 78, 216, 0.46);
+  --metra-accent: #1d4ed8;
+  --metra-accent-fg: #ffffff;
+  --metra-accent-secondary: #0284c7;
+  --metra-accent-soft: rgba(29, 78, 216, 0.12);
+  --metra-readout-bg: rgba(239, 246, 255, 0.88);
+  --metra-readout-ink: #1e3a8a;
+  --metra-readout-muted: #334155;
+  --metra-readout-subtle: #475569;
+  --metra-readout-border: rgba(37, 99, 235, 0.28);
+  --metra-status-ok: #059669;
+  --metra-status-warn: #d97706;
+  --metra-status-danger: #dc2626;
+  --metra-status-idle: #64748b;
+  --metra-radius-card: 0.75rem;
+  --metra-radius-control: 0.5rem;
+  --glass-blur: calc(var(--glass-intensity) * 18px);
+  --metra-surface-backdrop: blur(var(--glass-blur));
+  --metra-header-bg: rgba(238, 242, 247, 0.94);
+  --metra-overlay-bg: rgba(255, 255, 255, 0.96);
+  --metra-header-backdrop: blur(20px);
+  --metra-overlay-backdrop: blur(22px);
+  --metra-canvas-pattern:
+    radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.14), transparent 42%),
+    radial-gradient(circle at 85% 25%, rgba(14, 165, 233, 0.12), transparent 40%);
+  --metra-surface-bg-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.6) 0%,
+    rgba(219, 234, 254, 0.22) 100%
+  );
+  --metra-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 20px rgba(15, 23, 42, 0.07);
+}
+
+html[data-style="prism-glass"][data-glass="off"][data-mode="dark"]:not([data-contrast="outdoor"]) {
+  --metra-surface: #101726;
+  --metra-surface-elevated: #172136;
+  --metra-surface-recessed: #0b101b;
+  --metra-surface-backdrop: none;
+  --metra-surface-bg-image: none;
+  --metra-header-bg: var(--metra-surface);
+  --metra-overlay-bg: var(--metra-surface-elevated);
+  --metra-header-backdrop: none;
+  --metra-overlay-backdrop: none;
+}
+
+html[data-style="prism-glass"][data-glass="off"][data-mode="light"]:not([data-contrast="outdoor"]) {
+  --metra-surface: #ffffff;
+  --metra-surface-elevated: #f8fafc;
+  --metra-surface-recessed: #e2e8f0;
+  --metra-surface-backdrop: none;
+  --metra-surface-bg-image: none;
+  --metra-header-bg: var(--metra-surface);
+  --metra-overlay-bg: var(--metra-surface-elevated);
+  --metra-header-backdrop: none;
+  --metra-overlay-backdrop: none;
+}
+
+/* ============================================================
+   UNIVERSAL OVERRIDE: OUTDOOR SUNLIGHT HIGH-CONTRAST (WCAG AAA)
+   ============================================================ */
+html[data-contrast="outdoor"][data-mode="light"] {
+  --metra-canvas: #ffffff;
+  --metra-surface: #ffffff;
+  --metra-surface-elevated: #ffffff;
+  --metra-surface-recessed: #f3f4f6;
+  --metra-ink: #000000;
+  --metra-ink-muted: #111111;
+  --metra-ink-subtle: #1f1f1f;
+  --metra-border: #000000;
+  --metra-border-strong: #000000;
+  --metra-accent: #003399;
+  --metra-accent-fg: #ffffff;
+  --metra-accent-secondary: #005a32;
+  --metra-accent-soft: #e6eefc;
+  --metra-readout-bg: #ffffff;
+  --metra-readout-ink: #000000;
+  --metra-readout-muted: #111111;
+  --metra-readout-subtle: #1f1f1f;
+  --metra-readout-border: #000000;
+  --metra-status-ok: #005a32;
+  --metra-status-warn: #7a4000;
+  --metra-status-danger: #990000;
+  --metra-status-idle: #333333;
+  --metra-border-width: 2px;
+  --metra-body-weight: 500;
+  --metra-label-weight: 600;
+  --metra-canvas-pattern: none;
+  --metra-surface-backdrop: none;
+  --metra-surface-bg-image: none;
+  --metra-card-shadow: none;
+  --metra-readout-shadow: none;
+  --metra-header-bg: #ffffff;
+  --metra-overlay-bg: #ffffff;
+  --metra-header-backdrop: none;
+  --metra-overlay-backdrop: none;
+}
+
+html[data-contrast="outdoor"][data-mode="dark"] {
+  --metra-canvas: #000000;
+  --metra-surface: #000000;
+  --metra-surface-elevated: #0a0a0a;
+  --metra-surface-recessed: #000000;
+  --metra-ink: #ffffff;
+  --metra-ink-muted: #f3f4f6;
+  --metra-ink-subtle: #e5e7eb;
+  --metra-border: #ffffff;
+  --metra-border-strong: #ffffff;
+  --metra-accent: #ffd400;
+  --metra-accent-fg: #000000;
+  --metra-accent-secondary: #4ade80;
+  --metra-accent-soft: #1f1a00;
+  --metra-readout-bg: #000000;
+  --metra-readout-ink: #ffd400;
+  --metra-readout-muted: #f3f4f6;
+  --metra-readout-subtle: #e5e7eb;
+  --metra-readout-border: #ffffff;
+  --metra-status-ok: #4ade80;
+  --metra-status-warn: #ffd400;
+  --metra-status-danger: #ff6b6b;
+  --metra-status-idle: #d1d5db;
+  --metra-border-width: 2px;
+  --metra-body-weight: 500;
+  --metra-label-weight: 600;
+  --metra-canvas-pattern: none;
+  --metra-surface-backdrop: none;
+  --metra-surface-bg-image: none;
+  --metra-card-shadow: none;
+  --metra-readout-shadow: none;
+  --metra-header-bg: #000000;
+  --metra-overlay-bg: #0a0a0a;
+  --metra-header-backdrop: none;
+  --metra-overlay-backdrop: none;
+}
+
+/* ============================================================
+   TYPOGRAPHY & BIDI ISOLATION
+   ============================================================ */
+html {
+  background-color: var(--metra-canvas);
+  color: var(--metra-ink);
+  font-weight: var(--metra-body-weight);
+}
+
+html[lang="fa"] {
+  font-family: "Vazirmatn Variable", system-ui, -apple-system, sans-serif;
+}
+
+html[lang="en"] {
+  font-family: "Inter Variable", system-ui, -apple-system, sans-serif;
+}
+
+.font-mono,
+code,
+pre,
+kbd {
+  font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--metra-canvas);
+  background-image: var(--metra-canvas-pattern);
+  background-size: var(--metra-canvas-size);
+  color: var(--metra-ink);
+  font-weight: var(--metra-body-weight);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* ============================================================
+   COMPONENT SURFACE PRIMITIVES & BORDER WIDTH TOKENS
+   ============================================================ */
+.metra-transition {
+  transition-property: transform, opacity, border-color, background-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metra-transition {
+    transition-duration: 0ms;
+  }
+}
+
+.metra-border {
+  border-width: var(--metra-border-width);
+  border-style: solid;
+}
+
+.metra-border-b {
+  border-bottom-width: var(--metra-border-width);
+  border-bottom-style: solid;
+}
+
+.metra-border-t {
+  border-top-width: var(--metra-border-width);
+  border-top-style: solid;
+}
+
+.metra-border-e {
+  border-inline-end-width: var(--metra-border-width);
+  border-inline-end-style: solid;
+}
+
+.metra-border-s {
+  border-inline-start-width: var(--metra-border-width);
+  border-inline-start-style: solid;
+}
+
+.metra-surface {
+  background-color: var(--metra-surface);
+  background-image: var(--metra-surface-bg-image);
+  border: var(--metra-border-width) solid var(--metra-border);
+  border-radius: var(--metra-radius-card);
+  box-shadow: var(--metra-card-shadow);
+}
+
+.metra-surface-elevated {
+  background-color: var(--metra-surface-elevated);
+  background-image: var(--metra-surface-bg-image);
+  border: var(--metra-border-width) solid var(--metra-border-strong);
+  border-radius: var(--metra-radius-card);
+  box-shadow: var(--metra-card-shadow);
+}
+
+.metra-drawer-panel {
+  border-radius: 0;
+}
+
+.metra-glass-layer {
+  backdrop-filter: var(--metra-surface-backdrop);
+  -webkit-backdrop-filter: var(--metra-surface-backdrop);
+}
+
+.metra-header-glass {
+  background-color: var(--metra-header-bg);
+  backdrop-filter: var(--metra-header-backdrop);
+  -webkit-backdrop-filter: var(--metra-header-backdrop);
+}
+
+.metra-overlay-panel {
+  background-color: var(--metra-overlay-bg);
+  backdrop-filter: var(--metra-overlay-backdrop);
+  -webkit-backdrop-filter: var(--metra-overlay-backdrop);
+}
+
+/* Strict Non-Nested Blur Law: never stack two backdrop-filter layers */
+.metra-glass-layer .metra-glass-layer,
+.metra-header-glass .metra-glass-layer,
+.metra-overlay-panel .metra-glass-layer {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.metra-readout {
+  background-color: var(--metra-readout-bg);
+  color: var(--metra-readout-ink);
+  border: var(--metra-border-width) solid var(--metra-readout-border);
+  border-radius: var(--metra-radius-control);
+  box-shadow: var(--metra-readout-shadow);
+  font-weight: var(--metra-label-weight);
+}
+
+.metra-control-border {
+  border-width: var(--metra-border-width);
+  border-style: solid;
+}
+
+/* Slim Theme-Matched Scrollbars */
+.metra-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--metra-border-strong) transparent;
+}
+
+.metra-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.metra-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.metra-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--metra-border-strong);
+  border-radius: 999px;
+}
+
+/* Swiss Precision Calibration Ruler Ticks */
+html[data-style="swiss-precision"]:not([data-contrast="outdoor"]) .metra-ticks {
+  position: relative;
+}
+
+html[data-style="swiss-precision"]:not([data-contrast="outdoor"]) .metra-ticks::before {
+  content: "";
+  display: block;
+  height: 6px;
+  width: 100%;
+  margin-bottom: 0.625rem;
+  border-bottom: 1px solid var(--metra-border);
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--metra-border-strong) 0,
+    var(--metra-border-strong) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+  opacity: 0.75;
+}
+
+/* Blueprint CAD Corner Crosshair Accents */
+html[data-style="blueprint-cad"]:not([data-contrast="outdoor"]) .metra-cad-frame {
+  background-image:
+    linear-gradient(to right, var(--metra-accent) 8px, transparent 8px),
+    linear-gradient(to bottom, var(--metra-accent) 8px, transparent 8px);
+  background-size:
+    100% 1px,
+    1px 100%;
+  background-repeat: no-repeat;
+  background-position: top left;
+}
+
+/* ============================================================
+   BLUE-LIGHT EYE-CARE WARM FILTER OVERLAY
+   ============================================================ */
+#metra-eyecare-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 1;
+}
+
+html[data-mode="light"] #metra-eyecare-overlay {
+  background-color: rgba(255, 178, 70, var(--eyecare-alpha));
+  mix-blend-mode: multiply;
+}
+
+html[data-mode="dark"] #metra-eyecare-overlay {
+  background-color: rgba(255, 145, 30, calc(var(--eyecare-alpha) * 0.45));
+  mix-blend-mode: normal;
+}
+
+html[data-contrast="outdoor"] #metra-eyecare-overlay {
+  background-color: transparent;
+}
+
+/* ============================================================
+   RANGE SLIDER CONTROLS
+   ============================================================ */
+.metra-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--metra-border-strong);
+  outline: none;
+  cursor: pointer;
+}
+
+.metra-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--metra-accent);
+  border: 2px solid var(--metra-surface);
+  cursor: pointer;
+}
+
+.metra-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--metra-accent);
+  border: 2px solid var(--metra-surface);
+  cursor: pointer;
+}
+
+.metra-slider:disabled {
+  cursor: not-allowed;
+}

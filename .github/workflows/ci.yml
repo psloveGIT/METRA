@@ -1,0 +1,49 @@
+name: METRA CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Guard sources (Zero-Wikipedia & standardRef)
+        run: pnpm run guard:sources
+
+      - name: Biome lint & format check
+        run: pnpm check
+
+      - name: TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Vitest unit & engineering accuracy tests
+        run: pnpm test
+
+      - name: Production PWA build
+        run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Playwright E2E suite
+        run: pnpm test:e2e

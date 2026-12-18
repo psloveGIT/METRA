@@ -1,0 +1,106 @@
+name: Deploy METRA PWA to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify source integrity
+        run: pnpm run guard:sources
+
+      - name: Build static PWA for GitHub Pages (/METRA/)
+        env:
+          GITHUB_ACTIONS: "true"
+        run: pnpm build
+
+      - name: Verify /METRA/ base paths & deduplicated PWA precache
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from "node:fs";
+          const manifest = JSON.parse(
+            fs.readFileSync("apps/web/dist/manifest.webmanifest", "utf8"),
+          );
+          if (manifest.start_url !== "/METRA/") {
+            throw new Error(`Unexpected manifest.start_url: ${manifest.start_url}`);
+          }
+          if (manifest.scope !== "/METRA/") {
+            throw new Error(`Unexpected manifest.scope: ${manifest.scope}`);
+          }
+          if (manifest.id !== "/METRA/") {
+            throw new Error(`Unexpected manifest.id: ${manifest.id}`);
+          }
+          if (!Array.isArray(manifest.icons) || manifest.icons.length === 0) {
+            throw new Error("manifest.icons must be a non-empty array");
+          }
+          for (const icon of manifest.icons) {
+            if (
+              typeof icon.src !== "string" ||
+              icon.src.length === 0 ||
+              icon.src.startsWith("/") ||
+              /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(icon.src)
+            ) {
+              throw new Error(`manifest icon.src must be relative: ${icon.src}`);
+            }
+          }
+          const html = fs.readFileSync("apps/web/dist/index.html", "utf8");
+          const sw = fs.readFileSync("apps/web/dist/sw.js", "utf8");
+          if (!html.includes("/METRA/")) throw new Error("index.html missing /METRA/");
+          if (!sw.includes("/METRA/") && !sw.includes("index.html")) {
+            throw new Error("sw.js invalid");
+          }
+          const urls = [...sw.matchAll(/url:"([^"]+)"/g)].map((m) => m[1]);
+          if (urls.length === 0 || urls.length !== new Set(urls).size) {
+            throw new Error("Duplicate or empty precache URLs in sw.js");
+          }
+          console.log(
+            "Verified /METRA/ manifest, HTML base paths, and",
+            urls.length,
+            "unique precache entries",
+          );
+          EOF
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

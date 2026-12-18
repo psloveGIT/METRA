@@ -1,0 +1,279 @@
+import { useI18n } from "@core/i18n/useI18n";
+import { type ComparisonCandidate, useComparison } from "@core/state/ComparisonProvider";
+import {
+  type AnyStandardReference,
+  compare,
+  normalizeForSearch,
+  toPersianDigits,
+  tryDec,
+} from "@metra/engineering-core";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, Plus, Search } from "lucide-react";
+import { type ReactNode, useMemo, useState } from "react";
+import { StandardBadge } from "./StandardBadge";
+import { TechValue } from "./TechValue";
+
+export interface EngineeringTableColumn<T> {
+  readonly id: string;
+  readonly header: string;
+  readonly align?: "start" | "end" | "center";
+  readonly sortValue?: (row: T) => string | number;
+  readonly render: (row: T) => ReactNode;
+  readonly widthClass?: string;
+}
+
+export interface EngineeringTableProps<T extends { readonly id: string }> {
+  readonly rows: readonly T[];
+  readonly columns: readonly EngineeringTableColumn<T>[];
+  readonly searchTextForRow?: (row: T) => string;
+  readonly searchPlaceholder?: string;
+  readonly standardRef?: AnyStandardReference;
+  readonly standardRefs?: readonly AnyStandardReference[];
+  readonly enableCompare?: boolean;
+  readonly getCompareItem?: (row: T) => ComparisonCandidate;
+  readonly initialSortColumnId?: string;
+  readonly className?: string;
+}
+
+export function EngineeringTable<T extends { readonly id: string }>({
+  rows,
+  columns,
+  searchTextForRow,
+  searchPlaceholder,
+  standardRef,
+  standardRefs,
+  enableCompare = false,
+  getCompareItem,
+  initialSortColumnId,
+  className = "",
+}: EngineeringTableProps<T>) {
+  const { t, dict, locale } = useI18n();
+  const { hasItem, toggleItem, isFull } = useComparison();
+  const [query, setQuery] = useState("");
+  const [sortColId, setSortColId] = useState<string | null>(initialSortColumnId ?? null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+
+  const resolvedRefs = useMemo(() => {
+    if (standardRefs && standardRefs.length > 0) return standardRefs;
+    return standardRef ? [standardRef] : [];
+  }, [standardRef, standardRefs]);
+
+  const filteredAndSortedRows = useMemo(() => {
+    const normQ = normalizeForSearch(query);
+    const filtered = !normQ
+      ? [...rows]
+      : rows.filter((row) => {
+          const text = searchTextForRow
+            ? searchTextForRow(row)
+            : columns.map((col) => (col.sortValue ? String(col.sortValue(row)) : "")).join(" ");
+          return normalizeForSearch(text).includes(normQ);
+        });
+
+    if (!sortColId) {
+      return filtered;
+    }
+
+    const activeCol = columns.find((col) => col.id === sortColId);
+    if (!activeCol?.sortValue) {
+      return filtered;
+    }
+
+    const getter = activeCol.sortValue;
+    filtered.sort((a, b) => {
+      const va = getter(a);
+      const vb = getter(b);
+      let cmp = 0;
+
+      const da = tryDec(va);
+      const db = tryDec(vb);
+      if (da && db) {
+        cmp = compare(da, db);
+      } else {
+        cmp = String(va).localeCompare(String(vb), undefined, { numeric: true });
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+
+    return filtered;
+  }, [rows, columns, query, searchTextForRow, sortColId, sortDir]);
+
+  const handleSort = (columnId: string) => {
+    if (sortColId === columnId) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortColId(columnId);
+      setSortDir("asc");
+    }
+  };
+
+  return (
+    <div className={`flex flex-col gap-3 ${className}`.trim()}>
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+          <Search
+            className="pointer-events-none absolute top-1/2 start-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={searchPlaceholder ?? t(dict.table.searchPlaceholder)}
+            className="metra-transition metra-control-border border-border focus:border-accent bg-surface-recessed w-full rounded-[var(--radius-control)] py-1.5 ps-8 pe-3 text-xs text-ink outline-none placeholder:text-ink-subtle"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="tabular-nums text-xs text-ink-muted">
+            {locale === "fa" ? (
+              toPersianDigits(String(filteredAndSortedRows.length))
+            ) : (
+              <TechValue>{filteredAndSortedRows.length}</TechValue>
+            )}{" "}
+            {t(dict.table.recordsCount)}
+          </span>
+          {resolvedRefs.map((refItem) => (
+            <StandardBadge key={`${refItem.standard}-${refItem.edition}`} refData={refItem} />
+          ))}
+        </div>
+      </div>
+
+      <div className="metra-control-border border-border bg-surface overflow-x-auto metra-scrollbar rounded-[var(--radius-control)]">
+        <table className="w-full border-collapse text-start text-xs sm:text-sm">
+          <thead className="sticky top-0 z-10 metra-border-b border-border bg-surface-recessed text-xs text-ink-muted">
+            <tr>
+              {enableCompare && getCompareItem ? (
+                <th scope="col" className="w-16 px-3 py-2.5 text-center font-medium">
+                  {t(dict.table.compareColumn)}
+                </th>
+              ) : null}
+              {columns.map((col) => {
+                const sortable = Boolean(col.sortValue);
+                const isSorted = sortColId === col.id;
+                const alignClass =
+                  col.align === "end"
+                    ? "text-end"
+                    : col.align === "center"
+                      ? "text-center"
+                      : "text-start";
+
+                return (
+                  <th
+                    key={col.id}
+                    scope="col"
+                    aria-sort={
+                      !sortable
+                        ? undefined
+                        : isSorted
+                          ? sortDir === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                    }
+                    className={`px-3 py-2.5 font-medium whitespace-nowrap ${alignClass} ${col.widthClass ?? ""}`.trim()}
+                  >
+                    {sortable ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSort(col.id)}
+                        className="metra-transition inline-flex items-center gap-1 hover:text-ink cursor-pointer"
+                      >
+                        <span>{col.header}</span>
+                        {isSorted ? (
+                          sortDir === "asc" ? (
+                            <ArrowUp className="h-3 w-3 text-accent" aria-hidden="true" />
+                          ) : (
+                            <ArrowDown className="h-3 w-3 text-accent" aria-hidden="true" />
+                          )
+                        ) : (
+                          <ArrowUpDown className="h-3 w-3 opacity-45" aria-hidden="true" />
+                        )}
+                      </button>
+                    ) : (
+                      col.header
+                    )}
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {filteredAndSortedRows.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={columns.length + (enableCompare && getCompareItem ? 1 : 0)}
+                  className="px-4 py-8 text-center"
+                >
+                  <p className="text-sm font-medium text-ink">{t(dict.table.emptyTitle)}</p>
+                  <p className="mt-1 text-xs text-ink-muted">{t(dict.table.emptySubtitle)}</p>
+                </td>
+              </tr>
+            ) : (
+              filteredAndSortedRows.map((row) => {
+                const compareCandidate =
+                  enableCompare && getCompareItem ? getCompareItem(row) : null;
+                const isSelected = compareCandidate ? hasItem(compareCandidate.id) : false;
+
+                return (
+                  <tr
+                    key={row.id}
+                    className={`metra-transition hover:bg-surface-elevated ${
+                      isSelected ? "bg-accent-soft" : ""
+                    }`.trim()}
+                  >
+                    {compareCandidate ? (
+                      <td className="px-3 py-2.5 text-center">
+                        <button
+                          type="button"
+                          onClick={() => toggleItem(compareCandidate)}
+                          disabled={!isSelected && isFull}
+                          aria-label={
+                            isSelected
+                              ? t(dict.table.removeFromCompare)
+                              : t(dict.table.selectForCompare)
+                          }
+                          title={
+                            !isSelected && isFull
+                              ? t(dict.table.maxCompareReached)
+                              : isSelected
+                                ? t(dict.table.removeFromCompare)
+                                : t(dict.table.selectForCompare)
+                          }
+                          className={`metra-transition metra-control-border inline-flex h-6 w-6 items-center justify-center rounded-[var(--radius-control)] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
+                            isSelected
+                              ? "border-accent bg-accent text-accent-fg"
+                              : "border-border bg-surface-recessed text-ink-muted hover:border-border-strong hover:text-ink"
+                          }`.trim()}
+                        >
+                          {isSelected ? (
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </button>
+                      </td>
+                    ) : null}
+                    {columns.map((col) => {
+                      const alignClass =
+                        col.align === "end"
+                          ? "text-end"
+                          : col.align === "center"
+                            ? "text-center"
+                            : "text-start";
+                      return (
+                        <td
+                          key={col.id}
+                          className={`px-3 py-2.5 align-middle text-ink ${alignClass}`.trim()}
+                        >
+                          {col.render(row)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
