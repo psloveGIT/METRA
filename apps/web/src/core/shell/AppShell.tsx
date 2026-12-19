@@ -13,6 +13,7 @@ import {
   DynamicFavicon,
   MetraLogo,
   MicroLedStatus,
+  renderBidiProse,
   SlideDrawer,
   SurfaceCard,
   TechValue,
@@ -171,6 +172,21 @@ export function AppShell() {
 
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
+  const offlineStatusCard = (
+    <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5">
+      <MicroLedStatus status="nominal" label={t(dict.topbar.offlineReadyBadge)} />
+      <p className="mt-1 text-[10px] leading-relaxed text-ink-subtle">
+        {renderBidiProse(t(dict.footer.zeroWiki), isRtl)}
+      </p>
+    </div>
+  );
+
+  const compareBadgeClass = `inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[13px] font-bold leading-none tabular-nums metra-border ${
+    comparisonItems.length > 0
+      ? "border-accent bg-accent-soft text-accent"
+      : "border-border-strong bg-surface text-ink"
+  }`;
+
   const navItems = (
     <nav className="flex flex-col gap-1" aria-label={t(dict.nav.modules)}>
       <button
@@ -235,7 +251,7 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent text-ink">
+    <div className="min-h-dvh flex flex-col bg-transparent text-ink">
       <DynamicFavicon />
 
       {/* Top Navigation Bar */}
@@ -280,6 +296,7 @@ export function AppShell() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
+              data-testid="mobile-command-palette-trigger"
               onClick={openCommandPalette}
               aria-label={t(dict.commandPalette.title)}
               className="metra-transition metra-control-border border-border bg-surface-recessed text-ink sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
@@ -297,13 +314,13 @@ export function AppShell() {
               <GitCompareArrows className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span className="hidden md:inline">{t(dict.topbar.comparisonTray)}</span>
               {isRtl ? (
-                <span className="tabular-nums rounded bg-surface px-1.5 py-0.5 text-[10px] text-ink">
+                <span className={compareBadgeClass}>
                   {toPersianDigits(String(comparisonItems.length))}
                 </span>
               ) : (
-                <TechValue className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-ink">
+                <bdi dir="ltr" className={`font-mono ${compareBadgeClass}`}>
                   {comparisonItems.length}
-                </TechValue>
+                </bdi>
               )}
             </button>
 
@@ -350,66 +367,67 @@ export function AppShell() {
       <div className="mx-auto flex w-full max-w-[1600px] flex-1">
         <aside className="hidden lg:flex w-64 shrink-0 sticky top-[var(--metra-header-height)] h-[calc(100dvh-var(--metra-header-height))] overflow-y-auto metra-scrollbar flex-col justify-between metra-border-e border-border bg-surface p-3.5">
           {navItems}
-          <div className="mt-6 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5">
-            <MicroLedStatus status="nominal" label={t(dict.topbar.offlineReadyBadge)} />
-            <p className="mt-1 text-[10px] leading-relaxed text-ink-subtle">
-              {t(dict.footer.zeroWiki)}
-            </p>
-          </div>
+          <div className="mt-6">{offlineStatusCard}</div>
         </aside>
 
-        <main className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-6">
-          {activeModule ? (
-            <Suspense
-              fallback={
-                <div className="metra-surface p-6 text-xs text-ink-muted">
-                  <TechValue>Loading...</TechValue>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-6">
+            {activeModule ? (
+              <Suspense
+                fallback={
+                  <div className="metra-surface p-6 text-xs text-ink-muted">
+                    <TechValue>Loading...</TechValue>
+                  </div>
+                }
+              >
+                <activeModule.component />
+              </Suspense>
+            ) : isUnknownRoute ? (
+              <SurfaceCard
+                code="404"
+                title={t(dict.notFound.title)}
+                subtitle={t(dict.notFound.description)}
+                headerAction={
+                  <AlertTriangle className="h-5 w-5 text-status-warn" aria-hidden="true" />
+                }
+              >
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/")}
+                    className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3.5 py-2 text-xs font-medium cursor-pointer"
+                  >
+                    <BackIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t(dict.notFound.back)}</span>
+                  </button>
                 </div>
-              }
-            >
-              <activeModule.component />
-            </Suspense>
-          ) : isUnknownRoute ? (
-            <SurfaceCard
-              code="404"
-              title={t(dict.notFound.title)}
-              subtitle={t(dict.notFound.description)}
-              headerAction={
-                <AlertTriangle className="h-5 w-5 text-status-warn" aria-hidden="true" />
-              }
-            >
-              <div>
-                <button
-                  type="button"
-                  onClick={() => navigate("/")}
-                  className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3.5 py-2 text-xs font-medium cursor-pointer"
-                >
-                  <BackIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t(dict.notFound.back)}</span>
-                </button>
-              </div>
-            </SurfaceCard>
-          ) : (
-            <DashboardView />
-          )}
-        </main>
-      </div>
+              </SurfaceCard>
+            ) : (
+              <DashboardView />
+            )}
+          </main>
 
-      {/* Footer */}
-      <footer className="metra-border-t border-border bg-surface px-4 py-3 text-[11px] text-ink-muted">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
-          <span>{t(dict.footer.architecture)}</span>
-          {isRtl ? (
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-subtle">
-              <TechValue>METRA v1.0</TechValue>
-              <span>·</span>
-              <span>فاز ۰</span>
-            </span>
-          ) : (
-            <TechValue className="text-[11px] text-ink-subtle">METRA v1.0 · Phase 0</TechValue>
-          )}
+          {/* Footer */}
+          <footer className="metra-border-t border-border bg-surface px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-[11px] text-ink-muted sm:px-6 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+              <span className="leading-relaxed">
+                {renderBidiProse(t(dict.footer.architecture), isRtl)}
+              </span>
+              {isRtl ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-subtle">
+                  <TechValue>METRA v1.0</TechValue>
+                  <span>·</span>
+                  <span>فاز ۰</span>
+                </span>
+              ) : (
+                <TechValue className="shrink-0 text-[11px] text-ink-subtle">
+                  METRA v1.0 · Phase 0
+                </TechValue>
+              )}
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
 
       {/* Mobile Navigation Drawer */}
       <SlideDrawer
@@ -420,7 +438,10 @@ export function AppShell() {
         side="start"
         widthClass="w-72 max-w-[85vw]"
       >
-        {navItems}
+        <div className="flex min-h-full flex-col pb-[env(safe-area-inset-bottom)]">
+          {navItems}
+          <div className="mt-auto pt-6">{offlineStatusCard}</div>
+        </div>
       </SlideDrawer>
 
       {/* Lazy Root-Level Overlays (Deferred until first open) */}

@@ -64,11 +64,14 @@ export function SurfaceCard({
         }`.trim()}
       >
         {hasHeader && (
-          <header className="mb-3 flex flex-wrap items-start justify-between gap-2.5">
-            <div className="min-w-0 flex-1">
+          <header className="mb-3 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+            <div data-surface-card-heading="" className="w-full min-w-0 md:flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 {code ? (
-                  <span className="inline-flex items-center rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-1.5 py-0.5 text-[11px] font-medium text-accent">
+                  <span
+                    data-surface-card-code=""
+                    className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-1.5 py-0.5 text-[11px] font-medium text-accent"
+                  >
                     <TechValue>{code}</TechValue>
                   </span>
                 ) : null}
@@ -85,7 +88,11 @@ export function SurfaceCard({
               ) : null}
             </div>
             {headerAction ? (
-              <div className={`min-w-0 max-w-full ${onClick ? "pointer-events-auto" : ""}`.trim()}>
+              <div
+                className={`w-full min-w-0 max-w-full md:w-auto md:shrink-0 ${
+                  onClick ? "pointer-events-auto" : ""
+                }`.trim()}
+              >
                 {headerAction}
               </div>
             ) : null}

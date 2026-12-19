@@ -437,6 +437,10 @@ html[data-contrast="outdoor"][data-mode="dark"] {
   --metra-overlay-backdrop: none;
 }
 
+html[data-contrast="outdoor"] .metra-scroll-fade {
+  display: none;
+}
+
 /* ============================================================
    TYPOGRAPHY & BIDI ISOLATION
    ============================================================ */
@@ -463,6 +467,11 @@ kbd {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+bdi[dir="ltr"] {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 body {

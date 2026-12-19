@@ -371,4 +371,166 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
     );
     expect(overflowOutdoor).toBe(false);
   });
+
+  test("enforces mobile 390x844 layout integrity, 2x2 switcher, table filter/nowrap, and BiDi grouping", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("./");
+
+    const assertMobileDashboardMetrics = async () => {
+      const headingWidths = await page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>("[data-surface-card-heading]")).map(
+          (el) => el.getBoundingClientRect().width,
+        ),
+      );
+      expect(headingWidths.length).toBeGreaterThanOrEqual(3);
+      for (const width of headingWidths) {
+        expect(width).toBeGreaterThanOrEqual(200);
+      }
+
+      const codeHeights = await page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>("[data-surface-card-code]")).map(
+          (el) => el.getBoundingClientRect().height,
+        ),
+      );
+      expect(codeHeights.length).toBeGreaterThanOrEqual(3);
+      for (const height of codeHeights) {
+        expect(height).toBeLessThanOrEqual(32);
+      }
+
+      const switcherMetrics = await page.evaluate(() => {
+        const buttons = Array.from(
+          document.querySelectorAll<HTMLButtonElement>(
+            '[data-testid="live-style-switcher"] button',
+          ),
+        );
+        return buttons.map((btn) => {
+          const rect = btn.getBoundingClientRect();
+          const labelSpan = btn.querySelector<HTMLElement>("span");
+          return {
+            top: Math.round(rect.top),
+            left: Math.round(rect.left),
+            scrollWidth: labelSpan ? labelSpan.scrollWidth : 0,
+            clientWidth: labelSpan ? labelSpan.clientWidth : 0,
+            textOverflow: labelSpan ? window.getComputedStyle(labelSpan).textOverflow : "",
+          };
+        });
+      });
+
+      expect(switcherMetrics).toHaveLength(4);
+      const distinctTops = new Set(switcherMetrics.map((m) => Math.round(m.top / 4)));
+      const distinctLefts = new Set(switcherMetrics.map((m) => Math.round(m.left / 4)));
+      expect(distinctTops.size).toBe(2);
+      expect(distinctLefts.size).toBe(2);
+      for (const m of switcherMetrics) {
+        expect(m.scrollWidth).toBeLessThanOrEqual(m.clientWidth + 1);
+        expect(m.textOverflow).not.toBe("ellipsis");
+      }
+
+      const tabCount = await page.locator('[data-testid="dataset-tab-switcher"] button').count();
+      expect(tabCount).toBe(3);
+      for (let i = 0; i < tabCount; i++) {
+        await page.locator('[data-testid="dataset-tab-switcher"] button').nth(i).click();
+        const searchBox = await page.getByRole("searchbox").boundingBox();
+        expect(searchBox).not.toBeNull();
+        expect(searchBox?.width ?? 0).toBeGreaterThanOrEqual(200);
+      }
+      await page.locator('[data-testid="dataset-tab-switcher"] button').first().click();
+    };
+
+    // Assert in FA RTL (Standard)
+    await assertMobileDashboardMetrics();
+
+    // Verify scientific notation cells stay single-line and scroll hint appears
+    await expect(page.getByTestId("table-scroll-hint")).toBeVisible();
+    const sciValues = ["6.62607015e-34", "1.602176634e-19"] as const;
+    for (const val of sciValues) {
+      const metrics = await page.evaluate((target) => {
+        const el = Array.from(document.querySelectorAll<HTMLElement>("table bdi")).find(
+          (node) => node.textContent?.trim() === target,
+        );
+        if (!el) return null;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return {
+          whiteSpace: window.getComputedStyle(el).whiteSpace,
+          height: el.getBoundingClientRect().height,
+          lineRects: range.getClientRects().length,
+        };
+      }, val);
+      expect(metrics).not.toBeNull();
+      expect(metrics?.whiteSpace).toBe("nowrap");
+      expect(metrics?.height ?? 99).toBeLessThanOrEqual(28);
+      expect(metrics?.lineRects).toBe(1);
+    }
+
+    // Mobile drawer contains bottom Offline PWA card
+    await page.getByTestId("mobile-menu-button").click();
+    const mobileDrawer = page.getByRole("dialog");
+    await expect(mobileDrawer.getByText("آفلاین PWA")).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Mobile Command Palette uses concise FA placeholder and hides keyboard footer
+    await page.getByTestId("mobile-command-palette-trigger").click();
+    const mobilePalette = page.getByRole("dialog");
+    await expect(mobilePalette.getByRole("combobox")).toHaveAttribute(
+      "placeholder",
+      "جستجوی ماژول، استاندارد یا دستور...",
+    );
+    await expect(mobilePalette.locator("footer")).toBeHidden();
+    await page.keyboard.press("Escape");
+
+    // Assert in Outdoor High-Contrast FA RTL
+    await page.getByTestId("display-controls-trigger").click();
+    await page.getByTestId("outdoor-contrast-toggle").click();
+    await page.keyboard.press("Escape");
+    await assertMobileDashboardMetrics();
+
+    // Assert BiDi single-<bdi dir="ltr"> grouping across dashboard and planned module views (FA RTL)
+    const hasDashboardBidiChain = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('bdi[dir="ltr"]')).some(
+        (el) => el.textContent === "BIPM / CODATA / NIST",
+      ),
+    );
+    expect(hasDashboardBidiChain).toBe(true);
+
+    await page.goto("./#/materials");
+    await expect(
+      page.locator('bdi[dir="ltr"]', { hasText: /^ASTM E140 \(HRC \/ HRB \/ HBW \/ HV \/ UTS\)$/ }),
+    ).toBeVisible();
+
+    await page.goto("./#/instrumentation");
+    await expect(
+      page.locator('bdi[dir="ltr"]', { hasText: /^RTD \(PT100\/PT1000\)$/ }),
+    ).toBeVisible();
+
+    // Assert in EN LTR
+    await page.goto("./");
+    await page.getByTestId("locale-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await assertMobileDashboardMetrics();
+  });
+
+  test("keeps desktop sticky sidebar pinned below header at bottom scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("./");
+
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+
+    const positions = await page.evaluate(() => {
+      const header = document.querySelector("header");
+      const aside = document.querySelector("aside");
+      if (!header || !aside) return null;
+      return {
+        headerBottom: header.getBoundingClientRect().bottom,
+        asideTop: aside.getBoundingClientRect().top,
+      };
+    });
+
+    expect(positions).not.toBeNull();
+    expect(positions?.asideTop ?? 0).toBeGreaterThanOrEqual((positions?.headerBottom ?? 0) - 1);
+  });
 });

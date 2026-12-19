@@ -95,6 +95,7 @@ export function DashboardView() {
       {
         id: "symbol",
         header: locale === "fa" ? "نماد" : "Symbol",
+        nowrap: true,
         sortValue: (r) => r.symbol,
         render: (r) => (
           <TechValue className="font-semibold text-accent">
@@ -111,20 +112,25 @@ export function DashboardView() {
       {
         id: "value",
         header: locale === "fa" ? "مقدار دقیق" : "Exact Value",
+        nowrap: true,
         sortValue: (r) => r.value,
-        render: (r) => <TechValue className="text-ink">{r.value}</TechValue>,
+        render: (r) => <TechValue className="whitespace-nowrap text-ink">{r.value}</TechValue>,
       },
       {
         id: "unit",
         header: locale === "fa" ? "یکا" : "Unit",
+        nowrap: true,
         sortValue: (r) => r.unit,
-        render: (r) => <TechValue className="text-ink-muted">{r.unit}</TechValue>,
+        render: (r) => <TechValue className="whitespace-nowrap text-ink-muted">{r.unit}</TechValue>,
       },
       {
         id: "standard",
         header: locale === "fa" ? "مرجع" : "Standard",
+        nowrap: true,
         sortValue: (r) => r.standardRef.standard,
-        render: (r) => <StandardBadge refData={r.standardRef} compact />,
+        render: (r) => (
+          <StandardBadge refData={r.standardRef} compact className="whitespace-nowrap" />
+        ),
       },
     ],
     [locale, t],
@@ -135,6 +141,7 @@ export function DashboardView() {
       {
         id: "symbol",
         header: locale === "fa" ? "نماد" : "Symbol",
+        nowrap: true,
         sortValue: (r) => r.symbol,
         render: (r) => <TechValue className="font-semibold text-accent">{r.symbol}</TechValue>,
       },
@@ -153,15 +160,17 @@ export function DashboardView() {
       {
         id: "dimension",
         header: locale === "fa" ? "بعد" : "Dimension",
+        nowrap: true,
         sortValue: (r) => r.dimension,
         render: (r) => <TechValue className="text-ink-muted">{r.dimension}</TechValue>,
       },
       {
         id: "definingConstant",
         header: locale === "fa" ? "ثابت تعریف‌کننده" : "Defining Constant",
+        nowrap: true,
         sortValue: (r) => r.definingConstant,
         render: (r) => (
-          <TechValue className="text-ink-muted">
+          <TechValue className="whitespace-nowrap text-ink-muted">
             {renderScientificSymbol(r.definingConstant)}
           </TechValue>
         ),
@@ -181,9 +190,10 @@ export function DashboardView() {
       {
         id: "from",
         header: locale === "fa" ? "از یکا" : "From",
+        nowrap: true,
         sortValue: (r) => r.fromSymbol,
         render: (r) => (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <span>{t(r.fromName)}</span>
             <TechValue className="text-ink-muted">{`(${r.fromSymbol})`}</TechValue>
           </span>
@@ -192,14 +202,20 @@ export function DashboardView() {
       {
         id: "to",
         header: locale === "fa" ? "به یکا (SI)" : "To (SI)",
+        nowrap: true,
         sortValue: (r) => r.toSymbol,
-        render: (r) => <TechValue className="text-ink-muted">{r.toSymbol}</TechValue>,
+        render: (r) => (
+          <TechValue className="whitespace-nowrap text-ink-muted">{r.toSymbol}</TechValue>
+        ),
       },
       {
         id: "factor",
         header: locale === "fa" ? "ضریب دقیق" : "Exact Factor",
+        nowrap: true,
         sortValue: (r) => r.factor,
-        render: (r) => <TechValue className="font-semibold text-accent">{r.factor}</TechValue>,
+        render: (r) => (
+          <TechValue className="whitespace-nowrap font-semibold text-accent">{r.factor}</TechValue>
+        ),
       },
     ],
     [locale, t],
@@ -290,7 +306,8 @@ export function DashboardView() {
             onChange={setStyle}
             ariaLabel={t(dict.dashboard.quickStyleSwitch)}
             size="sm"
-            fullWidth
+            gridClassName="grid-cols-2 sm:grid-cols-4"
+            dataTestId="live-style-switcher"
           />
         </div>
       </SurfaceCard>
@@ -384,6 +401,8 @@ export function DashboardView() {
             onChange={setDatasetTab}
             ariaLabel={t(dict.dashboard.standardsShowcaseTitle)}
             size="sm"
+            className="w-full md:w-auto"
+            dataTestId="dataset-tab-switcher"
           />
         }
       >

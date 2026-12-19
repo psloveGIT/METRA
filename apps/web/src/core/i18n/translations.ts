@@ -85,6 +85,7 @@ export interface TranslationDictionary {
     readonly removeFromCompare: BilingualText;
     readonly maxCompareReached: BilingualText;
     readonly recordsCount: BilingualText;
+    readonly swipeHint: BilingualText;
   };
   readonly standardModal: {
     readonly title: BilingualText;
@@ -101,6 +102,7 @@ export interface TranslationDictionary {
   readonly commandPalette: {
     readonly title: BilingualText;
     readonly inputPlaceholder: BilingualText;
+    readonly inputPlaceholderShort: BilingualText;
     readonly noResults: BilingualText;
     readonly noResultsHint: BilingualText;
     readonly kinds: {
@@ -301,6 +303,10 @@ export const TRANSLATIONS: TranslationDictionary = {
       en: "Maximum 3 comparison items allowed",
     },
     recordsCount: { fa: "رکورد", en: "records" },
+    swipeHint: {
+      fa: "اسکرول افقی ←",
+      en: "Swipe table →",
+    },
   },
   standardModal: {
     title: { fa: "شناسنامه استاندارد مرجع", en: "Authoritative Standard Reference" },
@@ -322,6 +328,10 @@ export const TRANSLATIONS: TranslationDictionary = {
     inputPlaceholder: {
       fa: "نام ماژول، استاندارد، ثابت فیزیکی یا تغییر سبک بصری را بنویسید...",
       en: "Type module, standard, constant, or style command...",
+    },
+    inputPlaceholderShort: {
+      fa: "جستجوی ماژول، استاندارد یا دستور...",
+      en: "Search modules, standards...",
     },
     noResults: { fa: "نتیجه‌ای یافت نشد", en: "No matching commands or entries" },
     noResultsHint: {
