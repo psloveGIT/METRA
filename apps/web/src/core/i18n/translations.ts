@@ -146,6 +146,17 @@ export interface TranslationDictionary {
     readonly offlineMessage: BilingualText;
     readonly dismiss: BilingualText;
   };
+  readonly errorBoundary: {
+    readonly chunkTitle: BilingualText;
+    readonly chunkDescription: BilingualText;
+    readonly runtimeTitle: BilingualText;
+    readonly runtimeDescription: BilingualText;
+    readonly reload: BilingualText;
+    readonly resetCache: BilingualText;
+    readonly resettingCache: BilingualText;
+    readonly dismiss: BilingualText;
+    readonly detailsLabel: BilingualText;
+  };
   readonly footer: {
     readonly architecture: BilingualText;
     readonly zeroWiki: BilingualText;
@@ -399,6 +410,44 @@ export const TRANSLATIONS: TranslationDictionary = {
       en: "All fonts, assets, and core modules are cached locally for offline field work.",
     },
     dismiss: { fa: "بستن", en: "Dismiss" },
+  },
+  errorBoundary: {
+    chunkTitle: {
+      fa: "نسخه جدید برنامه منتشر شده است",
+      en: "App Update or Module Load Error",
+    },
+    chunkDescription: {
+      fa: "بارگذاری این بخش با خطا مواجه شد (احتمالاً به‌دلیل انتشار نسخه جدید یا قطع موقت اینترنت). برنامه را دوباره بارگذاری کنید تا فایل‌های به‌روز دریافت شوند.",
+      en: "This module could not be loaded, likely because a new version was deployed or your connection dropped. Reload the app to fetch the latest files.",
+    },
+    runtimeTitle: {
+      fa: "خطای غیرمنتظره در نمایش برنامه",
+      en: "Unexpected Application Error",
+    },
+    runtimeDescription: {
+      fa: "هنگام اجرای این بخش خطایی رخ داد. داده‌های ذخیره‌شده محلی شما در حافظه مرورگر (Dexie) دست‌نخورده باقی مانده است.",
+      en: "Something went wrong while rendering this view. Your locally saved data in Dexie remains intact.",
+    },
+    reload: {
+      fa: "بارگذاری مجدد برنامه",
+      en: "Reload App",
+    },
+    resetCache: {
+      fa: "پاک‌سازی کش و بارگذاری مجدد",
+      en: "Reset Cache & Reload",
+    },
+    resettingCache: {
+      fa: "در حال پاک‌سازی کش...",
+      en: "Resetting cache...",
+    },
+    dismiss: {
+      fa: "بستن",
+      en: "Dismiss",
+    },
+    detailsLabel: {
+      fa: "جزئیات خطا",
+      en: "Error Details",
+    },
   },
   footer: {
     architecture: {

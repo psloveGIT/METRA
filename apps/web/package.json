@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "node ../../scripts/generate-icons.mjs && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.test.json --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.0.0",

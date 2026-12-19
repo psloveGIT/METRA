@@ -1,5 +1,9 @@
 import { useI18n } from "@core/i18n/useI18n";
-import { type AnyStandardReference, isVerifiedStandardRef } from "@metra/engineering-core";
+import {
+  type AnyStandardReference,
+  hasPersianOrArabic,
+  isVerifiedStandardRef,
+} from "@metra/engineering-core";
 import { Clock, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { AppModal } from "./AppModal";
@@ -84,8 +88,13 @@ export function StandardBadge({ refData, compact = false, className = "" }: Stan
           {refData.notes ? (
             <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3">
               <dt className="text-xs text-ink-muted">{t(dict.standardModal.notes)}</dt>
-              <dd className="mt-1 text-xs leading-relaxed text-ink">
-                <bdi dir="ltr">{refData.notes}</bdi>
+              <dd
+                dir={hasPersianOrArabic(refData.notes) ? undefined : "ltr"}
+                className={`mt-1 text-xs leading-relaxed text-ink ${
+                  hasPersianOrArabic(refData.notes) ? "" : "text-left"
+                }`.trim()}
+              >
+                {refData.notes}
               </dd>
             </div>
           ) : null}

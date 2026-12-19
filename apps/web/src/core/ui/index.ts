@@ -1,3 +1,8 @@
+export {
+  AppErrorBoundary,
+  type AppErrorBoundaryProps,
+  resolveSafeLocale,
+} from "./AppErrorBoundary";
 export { AppModal, type AppModalProps } from "./AppModal";
 export { renderBidiProse } from "./BidiText";
 export { DynamicFavicon } from "./DynamicFavicon";

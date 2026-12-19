@@ -10,6 +10,7 @@ import { useComparison } from "@core/state/ComparisonProvider";
 import { useTheme } from "@core/theme/ThemeProvider";
 import { STYLE_META, VALID_STYLES } from "@core/theme/types";
 import {
+  AppErrorBoundary,
   DynamicFavicon,
   MetraLogo,
   MicroLedStatus,
@@ -50,7 +51,11 @@ export function AppShell() {
   } = useTheme();
   const { t, dict, toggleLocale, isRtl } = useI18n();
   const { route, navigate } = useHashRoute();
-  const { isOpen: paletteOpen, open: openCommandPalette } = useCommandPalette();
+  const {
+    isOpen: paletteOpen,
+    open: openCommandPalette,
+    close: closeCommandPalette,
+  } = useCommandPalette();
   const {
     items: comparisonItems,
     isOpen: comparisonOpen,
@@ -373,15 +378,17 @@ export function AppShell() {
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-6">
             {activeModule ? (
-              <Suspense
-                fallback={
-                  <div className="metra-surface p-6 text-xs text-ink-muted">
-                    <TechValue>Loading...</TechValue>
-                  </div>
-                }
-              >
-                <activeModule.component />
-              </Suspense>
+              <AppErrorBoundary key={route} variant="inline">
+                <Suspense
+                  fallback={
+                    <div className="metra-surface p-6 text-xs text-ink-muted">
+                      <TechValue>Loading...</TechValue>
+                    </div>
+                  }
+                >
+                  <activeModule.component />
+                </Suspense>
+              </AppErrorBoundary>
             ) : isUnknownRoute ? (
               <SurfaceCard
                 code="404"
@@ -446,19 +453,43 @@ export function AppShell() {
 
       {/* Lazy Root-Level Overlays (Deferred until first open) */}
       {paletteMounted ? (
-        <Suspense fallback={null}>
-          <LazyCommandPalette entries={searchEntries} onExecuteEntry={handleExecuteSearchEntry} />
-        </Suspense>
+        <AppErrorBoundary
+          variant="overlay"
+          onReset={() => {
+            closeCommandPalette();
+            setPaletteMounted(false);
+          }}
+        >
+          <Suspense fallback={null}>
+            <LazyCommandPalette entries={searchEntries} onExecuteEntry={handleExecuteSearchEntry} />
+          </Suspense>
+        </AppErrorBoundary>
       ) : null}
       {comparisonMounted ? (
-        <Suspense fallback={null}>
-          <LazyComparisonDrawer />
-        </Suspense>
+        <AppErrorBoundary
+          variant="overlay"
+          onReset={() => {
+            setComparisonOpen(false);
+            setComparisonMounted(false);
+          }}
+        >
+          <Suspense fallback={null}>
+            <LazyComparisonDrawer />
+          </Suspense>
+        </AppErrorBoundary>
       ) : null}
       {displayMounted ? (
-        <Suspense fallback={null}>
-          <LazyDisplayControlsDrawer />
-        </Suspense>
+        <AppErrorBoundary
+          variant="overlay"
+          onReset={() => {
+            setDisplayControlsOpen(false);
+            setDisplayMounted(false);
+          }}
+        >
+          <Suspense fallback={null}>
+            <LazyDisplayControlsDrawer />
+          </Suspense>
+        </AppErrorBoundary>
       ) : null}
       <PwaUpdateToast />
       <div id="metra-eyecare-overlay" aria-hidden="true" />

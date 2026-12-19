@@ -4,6 +4,9 @@ import "./index.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { installStaleChunkRecovery } from "./core/runtime/chunkRecovery";
+
+installStaleChunkRecovery();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
