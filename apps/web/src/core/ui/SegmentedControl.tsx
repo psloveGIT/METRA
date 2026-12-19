@@ -1,4 +1,6 @@
+import { useI18n } from "@core/i18n/useI18n";
 import type { ReactNode } from "react";
+import { renderBidiProse } from "./BidiText";
 
 export interface SegmentedOption<T extends string> {
   readonly value: T;
@@ -32,6 +34,7 @@ export function SegmentedControl<T extends string>({
   dataTestId,
   className = "",
 }: SegmentedControlProps<T>) {
+  const { isRtl } = useI18n();
   const paddingClass =
     gridClassName && size === "sm"
       ? "px-2 py-1.5 text-[11px] sm:px-2.5 sm:text-xs"
@@ -80,7 +83,7 @@ export function SegmentedControl<T extends string>({
                 className={gridClassName ? "leading-tight text-center" : "truncate"}
                 data-allow-native-script={opt.allowNativeScript ? "true" : undefined}
               >
-                {opt.label}
+                {opt.allowNativeScript ? opt.label : renderBidiProse(opt.label, isRtl)}
               </span>
               {opt.code ? (
                 <bdi dir="ltr" className="font-mono text-[10px] opacity-80">

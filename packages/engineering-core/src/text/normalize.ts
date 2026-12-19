@@ -6,7 +6,7 @@ const DIACRITICS_AND_TATWEEL_RE = /[\u0640\u064B-\u065F\u0670]/g;
 const PERSIAN_OR_ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const SEARCH_SEPARATORS_RE = /[\u200C\-/_.,:;()[\]]+/g;
 const THOUSANDS_GROUPED_RE = /^[+-]?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
-const DECIMAL_COMMA_RE = /^[+-]?\d+,\d+(?:[eE][+-]?\d+)?$/;
+const DECIMAL_COMMA_RE = /^[+-]?\d*,\d+(?:[eE][+-]?\d+)?$/;
 
 export function toLatinDigits(input: string): string {
   let out = "";

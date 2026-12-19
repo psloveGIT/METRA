@@ -80,6 +80,149 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (() => {
+        const RELOAD_KEY = "metra.chunk-reload-ts.v1";
+        let rendered = false;
+        let timerId = 0;
+
+        const cleanup = () => {
+          if (timerId) {
+            window.clearTimeout(timerId);
+            timerId = 0;
+          }
+          window.removeEventListener("error", onResourceError, true);
+        };
+
+        const renderRecovery = () => {
+          if (rendered || window.__METRA_BOOTED__) {
+            cleanup();
+            return;
+          }
+          const root = document.getElementById("root");
+          if (!root || root.childElementCount > 0) {
+            cleanup();
+            return;
+          }
+          rendered = true;
+          cleanup();
+
+          const htmlEl = document.documentElement;
+          const isEn = htmlEl.getAttribute("lang") === "en";
+          const isLight = htmlEl.getAttribute("data-mode") === "light";
+
+          const wrap = document.createElement("div");
+          wrap.setAttribute("dir", isEn ? "ltr" : "rtl");
+          wrap.setAttribute("role", "alert");
+          wrap.style.cssText = [
+            "min-height:100vh",
+            "display:flex",
+            "align-items:center",
+            "justify-content:center",
+            "padding:24px",
+            "font-family:system-ui,-apple-system,sans-serif",
+            isLight ? "background:#f5f4ef;color:#161615" : "background:#111214;color:#f5f4ef",
+          ].join(";");
+
+          const card = document.createElement("div");
+          card.style.cssText = [
+            "max-width:440px",
+            "width:100%",
+            "padding:20px",
+            "border-radius:8px",
+            isLight
+              ? "background:#ffffff;border:1px solid #d8d5cc"
+              : "background:#181a1d;border:1px solid #2b2f37",
+          ].join(";");
+
+          const title = document.createElement("h1");
+          title.style.cssText = "margin:0 0 8px;font-size:16px;font-weight:600";
+          title.textContent = isEn
+            ? "METRA failed to start (stale cached files)"
+            : "بارگذاری اولیه METRA ناموفق بود (کش قدیمی)";
+
+          const desc = document.createElement("p");
+          desc.style.cssText = [
+            "margin:0 0 16px",
+            "font-size:13px",
+            "line-height:1.6",
+            isLight ? "color:#52524e" : "color:#a6a9b2",
+          ].join(";");
+          desc.textContent = isEn
+            ? "Reset the Service Worker cache and reload. Your local Dexie data will be preserved."
+            : "کش نسخه قدیمی (Service Worker) را پاک‌سازی و برنامه را دوباره بارگذاری کنید. داده‌های محلی Dexie شما محفوظ می‌ماند.";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.style.cssText = [
+            "border:0",
+            "border-radius:6px",
+            "padding:10px 14px",
+            "font-size:13px",
+            "font-weight:600",
+            "cursor:pointer",
+            isLight ? "background:#0052cc;color:#ffffff" : "background:#ff5a1f;color:#0d0e10",
+          ].join(";");
+          btn.textContent = isEn
+            ? "Reset Cache & Reload"
+            : "پاک‌سازی کش و بارگذاری مجدد";
+
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try {
+              sessionStorage.removeItem(RELOAD_KEY);
+            } catch {
+              // Ignore restricted storage
+            }
+            if ("serviceWorker" in navigator) {
+              try {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.allSettled(regs.map((r) => r.unregister()));
+              } catch {
+                // Continue reload
+              }
+            }
+            if (typeof caches !== "undefined") {
+              try {
+                const keys = await caches.keys();
+                await Promise.allSettled(keys.map((k) => caches.delete(k)));
+              } catch {
+                // Continue reload
+              }
+            }
+            window.location.reload();
+          });
+
+          card.appendChild(title);
+          card.appendChild(desc);
+          card.appendChild(btn);
+          wrap.appendChild(card);
+          root.appendChild(wrap);
+        };
+
+        const onResourceError = (event) => {
+          if (window.__METRA_BOOTED__) {
+            cleanup();
+            return;
+          }
+          const target = event.target;
+          if (!target || typeof target !== "object") return;
+          const tag = typeof target.tagName === "string" ? target.tagName.toUpperCase() : "";
+          if (tag === "SCRIPT" || tag === "LINK") {
+            renderRecovery();
+          }
+        };
+
+        window.addEventListener("error", onResourceError, true);
+        timerId = window.setTimeout(() => {
+          if (!window.__METRA_BOOTED__) {
+            renderRecovery();
+          } else {
+            cleanup();
+          }
+        }, 6000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

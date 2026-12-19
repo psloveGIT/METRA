@@ -2,14 +2,52 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 import { useI18n } from "@core/i18n/useI18n";
 import { MicroLedStatus } from "@core/ui";
 import { RefreshCw, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const SW_RELOAD_FALLBACK_MS = 3000;
 
 export function PwaUpdateToast() {
   const { t, dict } = useI18n();
+  const [updating, setUpdating] = useState(false);
+  const reloadingRef = useRef(false);
+  const fallbackTimerRef = useRef<number | null>(null);
+  const controllerHandlerRef = useRef<(() => void) | null>(null);
+
+  const cleanupListeners = useCallback(() => {
+    if (fallbackTimerRef.current !== null) {
+      window.clearTimeout(fallbackTimerRef.current);
+      fallbackTimerRef.current = null;
+    }
+    if (
+      controllerHandlerRef.current &&
+      typeof navigator !== "undefined" &&
+      "serviceWorker" in navigator
+    ) {
+      navigator.serviceWorker.removeEventListener("controllerchange", controllerHandlerRef.current);
+      controllerHandlerRef.current = null;
+    }
+  }, []);
+
+  const triggerReloadOnce = useCallback(() => {
+    if (reloadingRef.current) return;
+    reloadingRef.current = true;
+    cleanupListeners();
+    window.location.reload();
+  }, [cleanupListeners]);
+
+  useEffect(() => {
+    return () => {
+      cleanupListeners();
+    };
+  }, [cleanupListeners]);
+
   const {
     offlineReady: [offlineReady, setOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    onNeedReload: triggerReloadOnce,
+  });
 
   if (!offlineReady && !needRefresh) {
     return null;
@@ -18,6 +56,31 @@ export function PwaUpdateToast() {
   const close = () => {
     setOfflineReady(false);
     setNeedRefresh(false);
+  };
+
+  const handleUpdateClick = async () => {
+    if (updating || reloadingRef.current) return;
+    setUpdating(true);
+
+    if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+      const onControllerChange = () => {
+        triggerReloadOnce();
+      };
+      controllerHandlerRef.current = onControllerChange;
+      navigator.serviceWorker.addEventListener("controllerchange", onControllerChange, {
+        once: true,
+      });
+    }
+
+    fallbackTimerRef.current = window.setTimeout(() => {
+      triggerReloadOnce();
+    }, SW_RELOAD_FALLBACK_MS);
+
+    try {
+      await updateServiceWorker(true);
+    } catch {
+      triggerReloadOnce();
+    }
   };
 
   return (
@@ -52,16 +115,21 @@ export function PwaUpdateToast() {
             <button
               type="button"
               onClick={close}
-              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink rounded-[var(--radius-control)] px-2.5 py-1 text-xs cursor-pointer"
+              disabled={updating}
+              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink rounded-[var(--radius-control)] px-2.5 py-1 text-xs cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               {t(dict.pwa.dismiss)}
             </button>
             <button
               type="button"
-              onClick={() => void updateServiceWorker(true)}
-              className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1 text-xs font-medium cursor-pointer"
+              disabled={updating}
+              onClick={() => void handleUpdateClick()}
+              className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1 text-xs font-medium cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed"
             >
-              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+              <RefreshCw
+                className={`h-3 w-3 ${updating ? "animate-spin" : ""}`.trim()}
+                aria-hidden="true"
+              />
               <span>{t(dict.pwa.reload)}</span>
             </button>
           </div>

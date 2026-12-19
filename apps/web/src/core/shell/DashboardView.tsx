@@ -29,6 +29,7 @@ import {
 } from "@metra/engineering-core";
 import {
   CODATA_2022,
+  LAZY_DATASET_IDS,
   NIST_SP_811,
   type ReferenceUnitFactorItem,
   referenceUnitFactorsDataset,
@@ -61,6 +62,11 @@ export function DashboardView() {
     if (categoryFilter === "all") return MODULE_REGISTRY;
     return MODULE_REGISTRY.filter((mod) => mod.category === categoryFilter);
   }, [categoryFilter]);
+
+  const activeModulesCount = useMemo(
+    () => MODULE_REGISTRY.filter((mod) => mod.status === "active").length,
+    [],
+  );
 
   const styleOptions = useMemo(
     () =>
@@ -256,7 +262,7 @@ export function DashboardView() {
     <div className="flex flex-col gap-6">
       {/* Hero Instrument Card */}
       <SurfaceCard
-        code="METRA-P0"
+        code="METRA-P1"
         title={t(dict.dashboard.heroTitle)}
         subtitle={t(dict.dashboard.heroDescription)}
         calibrationTicks
@@ -267,13 +273,18 @@ export function DashboardView() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <ReadoutDisplay
             label={t(dict.dashboard.kpiModules)}
-            value={String(MODULE_REGISTRY.length)}
+            value={`${activeModulesCount}/${MODULE_REGISTRY.length}`}
+            caption={
+              isRtl
+                ? `${toPersianDigits(String(activeModulesCount))} ${t(dict.dashboard.phaseBadgeActive)}`
+                : `${activeModulesCount} active`
+            }
             status="nominal"
             size="sm"
           />
           <ReadoutDisplay
             label={t(dict.dashboard.kpiDatasets)}
-            value={String(STANDARD_DATASETS.length)}
+            value={String(STANDARD_DATASETS.length + LAZY_DATASET_IDS.length)}
             status="nominal"
             size="sm"
           />
@@ -336,8 +347,10 @@ export function DashboardView() {
           {filteredModules.map((mod) => {
             const Icon = mod.icon;
             const primaryStandard = mod.standards[0];
-            const phaseStatusLabel =
-              mod.status === "ready"
+            const isActive = mod.status === "active";
+            const phaseStatusLabel = isActive
+              ? t(dict.dashboard.phaseBadgeActive)
+              : mod.status === "ready"
                 ? t(dict.dashboard.phaseBadgeReady)
                 : isRtl
                   ? `${t(dict.dashboard.phaseBadgeScheduled)} · فاز ${toPersianDigits(String(mod.phase))}`
@@ -367,7 +380,8 @@ export function DashboardView() {
                 <div className="mt-auto flex flex-col gap-2.5 pt-3.5">
                   <div className="flex items-center">
                     <MicroLedStatus
-                      status={mod.status === "ready" ? "nominal" : "idle"}
+                      status={isActive || mod.status === "ready" ? "nominal" : "idle"}
+                      pulse={isActive}
                       label={phaseStatusLabel}
                     />
                   </div>
@@ -377,10 +391,19 @@ export function DashboardView() {
                   <button
                     type="button"
                     onClick={() => navigateToRoute(mod.route)}
-                    className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-ink inline-flex w-full items-center justify-between rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+                    className={`metra-transition metra-control-border inline-flex w-full items-center justify-between rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                      isActive
+                        ? "border-accent bg-accent-soft text-ink hover:bg-accent hover:text-accent-fg"
+                        : "border-border bg-surface-recessed hover:border-accent text-ink"
+                    }`.trim()}
                   >
-                    <span>{t(dict.dashboard.openModule)}</span>
-                    <ForwardArrow className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    <span>
+                      {isActive ? t(dict.dashboard.openActiveModule) : t(dict.dashboard.openModule)}
+                    </span>
+                    <ForwardArrow
+                      className={`h-3.5 w-3.5 ${isActive ? "" : "text-accent"}`.trim()}
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
               </SurfaceCard>

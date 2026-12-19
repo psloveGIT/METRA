@@ -18,3 +18,4 @@ createRoot(rootElement).render(
     <App />
   </StrictMode>,
 );
+window.__METRA_BOOTED__ = true;

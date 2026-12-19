@@ -23,6 +23,17 @@ export const APPROVED_PUBLISHERS = [
   "NEMA",
   "EU",
   "ASNT",
+  "API",
+  "TEMA",
+  "ISIRI",
+  "IPS",
+  "MSS",
+  "BS",
+  "GOST",
+  "VGB",
+  "IAPWS",
+  "ASHRAE",
+  "HI",
 ] as const;
 
 export const ApprovedPublisherSchema = z.enum(APPROVED_PUBLISHERS);

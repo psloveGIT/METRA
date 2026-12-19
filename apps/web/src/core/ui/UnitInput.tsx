@@ -20,6 +20,9 @@ export interface UnitInputProps {
   readonly hint?: string;
   readonly error?: string;
   readonly disabled?: boolean;
+  readonly inputTestId?: string;
+  readonly selectTestId?: string;
+  readonly selectAriaLabel?: string;
   readonly className?: string;
 }
 
@@ -35,10 +38,14 @@ export function UnitInput({
   hint,
   error,
   disabled = false,
+  inputTestId,
+  selectTestId,
+  selectAriaLabel,
   className = "",
 }: UnitInputProps) {
   const inputId = useId();
   const unitSelectId = useId();
+  const messageId = useId();
 
   const borderClass = error ? "border-status-danger" : "border-border focus-within:border-accent";
   const hasPersianDigits = hasPersianOrArabic(value);
@@ -54,12 +61,15 @@ export function UnitInput({
       >
         <input
           id={inputId}
+          data-testid={inputTestId}
           type="text"
           inputMode="decimal"
           dir="ltr"
           value={value}
           disabled={disabled}
           placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? messageId : undefined}
           onChange={(e) => {
             const raw = e.target.value;
             onChange(raw, normalizeNumericInput(raw));
@@ -69,7 +79,8 @@ export function UnitInput({
         {units && units.length > 0 && onUnitChange ? (
           <select
             id={unitSelectId}
-            aria-label={label}
+            data-testid={selectTestId}
+            aria-label={selectAriaLabel ?? label}
             value={selectedUnitId}
             disabled={disabled}
             onChange={(e) => onUnitChange(e.target.value)}
@@ -88,9 +99,13 @@ export function UnitInput({
         ) : null}
       </div>
       {error ? (
-        <p className="text-xs text-status-danger">{error}</p>
+        <p id={messageId} role="alert" className="text-xs text-status-danger">
+          {error}
+        </p>
       ) : hint ? (
-        <p className="text-[11px] text-ink-subtle">{hint}</p>
+        <p id={messageId} className="text-[11px] text-ink-subtle">
+          {hint}
+        </p>
       ) : null}
     </div>
   );

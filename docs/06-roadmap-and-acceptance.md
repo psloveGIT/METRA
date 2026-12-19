@@ -36,10 +36,10 @@ Every phase ends with:
 
 ---
 
-## Phase 2 — Materials, Metallurgy & Polymers (`materials`)
+## Phase 2 — Materials, Metallurgy & Polymers (`materials` / `MOD-02`)
 **Scope:**
-- Populate verified datasets in `@metra/standards-data` (Carbon/Alloy Steels, Stainless/Duplex, Aluminum, Copper/Brass, Titanium, Nickel Superalloys, Engineering Polymers, Elastomers) with `standardRef` (ASTM/EN/DIN/JIS).
-- Implement ASTM E140 Hardness Converter (`HRC ↔ HRB ↔ HBW ↔ HV ↔ UTS`) and Cross-Reference Standard Search (`ASTM ↔ DIN ↔ EN ↔ JIS ↔ UNS`).
+- Populate verified datasets in `@metra/standards-data` (Carbon/Alloy Steels, **API 5L**, **ASTM A335 / A213**, Stainless/Duplex, Aluminum, Copper/Brass, Titanium, Nickel Superalloys, Engineering Polymers, Elastomers, **NACE MR0175** sour-service notes) with `standardRef`.
+- Implement ASTM E140 Hardness Converter (`HRC ↔ HRB ↔ HBW ↔ HV ↔ UTS`) and Cross-Reference Standard Search (`ASTM ↔ DIN ↔ EN ↔ JIS ↔ UNS ↔ BS ↔ GOST ↔ ISIRI 3132`).
 - Implement **Side-by-Side Comparison (Diff Mode)** for up to 3 materials simultaneously.
 
 **Acceptance Criteria (STOP POINT 2):**
@@ -48,10 +48,11 @@ Every phase ends with:
 
 ---
 
-## Phase 3 — Mechanical, Piping & Fluids (`mechanical`)
+## Phase 3 — Mechanical, Piping & Fluids (`mechanical` / `MOD-03`)
 **Scope:**
-- ASME B36.10M/B36.19M Pipe Schedule tables + interactive SVG cross-section.
-- ASME B16.5 Flanges (Class 150–2500) + interactive SVG bolt-circle diagram.
+- ASME B36.10M/B36.19M Pipe Schedule tables + interactive SVG cross-section + **BWG/SWG** gauge tables.
+- ASME B16.5 Flanges (Class 150–2500) + **MSS SP-44** large-diameter flanges + interactive SVG bolt-circle diagram.
+- **ASME B16.9** buttweld fittings, **B16.20/21** gaskets, **MSS SP-97** branch outlets (olets), and **API 598 / 600 / 602 / 608 / 609** industrial valve reference.
 - ISO 898-1 / ASME B1.1 Fasteners & Tightening Torque calculator.
 - EN 10365 / DIN 1025 Structural Profiles (IPE/HEB/UNP) + SVG dimension viewer.
 - ISO 286-1/2 Fits & Tolerances live calculator (`H7/g6`, etc.) with dynamic SVG clearance/interference diagram.
@@ -63,34 +64,49 @@ Every phase ends with:
 
 ---
 
-## Phase 4 — Instrumentation & Electrical (`instrumentation` & `electrical`)
+## Phase 4 — Instrumentation & Electrical (`instrumentation` / `MOD-04` & `electrical` / `MOD-05`)
 **Scope:**
-- **Instrumentation:** 4–20 mA / 0–10 V scaler + 5-point calibration table, IEC 60751 RTD calculator (PT100/PT1000 Callendar–Van Dusen), NIST ITS-90 Thermocouple calculator (K/J/T/E/N/R/S/B + CJC), and Interactive Decoders for IP (IEC 60529), NEMA 250, and ATEX/IECEx (IEC 60079).
-- **Electrical:** IEC 60364-5-52 / NEC Cable Sizing & Voltage Drop, AC Power & PF Correction ($kW/kVA/kVAR$), Motor FLA (IEC 60034), NEC Conduit Fill gauge, and IEC 60062 interactive SVG Resistor Color Code decoder.
+- **Instrumentation:** 4–20 mA / 0–10 V scaler + 5-point calibration table, IEC 60751 RTD calculator (PT100/PT1000 Callendar–Van Dusen), NIST ITS-90 Thermocouple calculator (K/J/T/E/N/R/S/B + CJC), **SIL (IEC 61508/61511)** reference, and Interactive Decoders for **full IP (IEC 60529 up to IP69K)**, **IK (IEC 62262 IK00–IK10)**, **NEMA 250 ↔ IP matrix**, **ATEX/IECEx (IEC 60079)**, **VGB KKS power-plant coding**, and **ISA-5.1 tags**.
+- **Electrical:** IEC 60364-5-52 / NEC Cable Sizing & Voltage Drop + **ISIRI 607/3569 ↔ IEC cable cross-ref**, AC Power & PF Correction ($kW/kVA/kVAR$), **IEC 60076** transformer vector groups, Motor FLA (IEC 60034), NEC Conduit Fill gauge, **cable gland sizing**, **earthing (IEC 60364-5-54)**, and IEC 60062 interactive SVG Resistor Color Code decoder.
 
 **Acceptance Criteria (STOP POINT 4):**
 - Vitest confirms RTD (IEC 60751) and Thermocouple (ITS-90) inverse accuracy within `< 0.01 °C` across full standard ranges.
-- ATEX/IP/Resistor decoders work instantaneously offline with bilingual explanations.
+- IP/IK/NEMA/ATEX/KKS/ISA-5.1/Resistor decoders work instantaneously offline with bilingual explanations.
 
 ---
 
-## Phase 5 — Coatings, 213 RAL Classic, Corrosion & Reference Wiki (`coatings` & `reference-wiki`)
+## Phase 5 — Coatings, 213 RAL Classic, Corrosion & Reference Wiki (`coatings` / `MOD-06` & `reference-wiki` / `MOD-07`)
 **Scope:**
-- **Coatings:** ISO 2808 DFT/WFT & paint/thinner consumption calculator, ISO 8501-1 / SSPC / NACE surface prep cross-reference, ISO 12944 corrosivity guide, full **213 RAL Classic** interactive visual catalog (search, color family filter, Hex/RGB, comparison), ASME A13.1 / DIN 2403 pipe color coding, and ASTM G82 Galvanic Series compatibility matrix.
-- **Reference Wiki:** Interactive SVG cheat-sheets for GD&T (ASME Y14.5), Welding Symbols & Electrodes (AWS/ISO 2553), and NDT methods overview.
+- **Coatings:** ISO 2808 DFT/WFT & paint/thinner consumption calculator, ISO 8501-1 / SSPC / NACE surface prep cross-reference, ISO 12944 corrosivity guide, **IPS-M-TP & equipment storage preservation classes**, full **213 RAL Classic** interactive visual catalog (search, color family filter, Hex/RGB, comparison), ASME A13.1 / DIN 2403 pipe color coding, and ASTM G82 Galvanic Series compatibility matrix.
+- **Reference Wiki:** Interactive SVG cheat-sheets for GD&T (ASME Y14.5), Welding Symbols & Electrodes (AWS/ISO 2553), NDT methods overview, and **full interactive Standards Encyclopedia & Glossary** (35 entries from `@metra/standards-data/standards-guide`, searchable via `Ctrl+K`).
 
 **Acceptance Criteria (STOP POINT 5):**
 - All 213 RAL Classic entries validated against RAL gGmbH codes with clean swatch rendering in Light, Dark, and Outdoor modes.
-- Full bilingual `Ctrl+K` search indexes RAL codes, GD&T symbols, and surface prep grades.
+- Full bilingual `Ctrl+K` search indexes RAL codes, GD&T symbols, surface prep grades, and all 35 Standards Encyclopedia entries.
 
 ---
 
-## Phase 6 — Project Workbench, Bookmarks & PDF Calculation Sheet Export (`workbench`)
+## Phase 5.5 — Process, Power-Plant & Factory Equipment (`plant-equipment` / `MOD-09`)
 **Scope:**
-- Full Dexie-backed Project Workbench: organize saved calculations from any module into named projects, add field notes, manage pinned tables/bookmarks, and export/import project backups as JSON.
+- **TEMA Heat Exchangers:** Interactive SVG 3-letter designation decoder (`AES`, `BEM`, etc.), mechanical classes (`R`/`C`/`B`), and fouling resistance factors.
+- **API 520 / API 526 PSV Orifices:** Standard orifice letters (`D`–`T`) and effective area lookup.
+- **API 610 Pumps & Affinity Laws:** Flow/head/power scaling solver and `ANSI/HI 9.6.1` NPSH margin guide.
+- **API 650 Tanks & ASME BPVC Sec. VIII Div. 1:** Preliminary wall-thickness reference calculators.
+- **ISO 20816 Vibration Severity Zones (`A`–`D`)** & **ISO 15 Bearing Designation Decoder**.
+- **IAPWS-IF97 Saturated Steam Reference** & **ASME B30.9 Rigging / Sling Angle Tension Factor** calculator.
+
+**Acceptance Criteria (STOP POINT 5.5):**
+- Vitest verifies Affinity Laws, PSV orifice areas, ASME B30.9 sling factors, ISO 20816 zone thresholds, and IAPWS-IF97 saturation check-points against published reference tables.
+- All interactive SVGs (TEMA exchanger decoder, sling angle diagram) render cleanly across all 4 styles, Light/Dark, Outdoor High-Contrast, FA RTL / EN LTR, and `390x844` mobile.
+
+---
+
+## Phase 6 — Project Workbench, Bookmarks & PDF Calculation Sheet Export (`workbench` / `MOD-08`)
+**Scope:**
+- Full Dexie-backed Project Workbench: organize saved calculations from **all 8 engineering modules (`MOD-01` through `MOD-07` + `MOD-09`)** into named projects, add field notes, manage pinned tables/bookmarks, and export/import project backups as JSON.
 - Formal bilingual **PDF Engineering Calculation Sheet** generator (client-side print-CSS / vector PDF export) featuring METRA branding, project title block, calculation inputs/outputs, and verified `standardRef` citations.
 - Final comprehensive PWA offline audit, Lighthouse performance/PWA polish, and mobile ergonomics verification.
 
 **Acceptance Criteria (FINAL ACCEPTANCE):**
-- Clean RTL Persian and LTR English PDF calculation sheet output with self-hosted typography.
+- Clean RTL Persian and LTR English PDF calculation sheet output with self-hosted typography covering all 8 engineering modules (`MOD-01`–`MOD-07` + `MOD-09`).
 - Full offline airplane-mode test passes on mobile and desktop with all 6 `metra-checks` gates green.

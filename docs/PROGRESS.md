@@ -4,13 +4,14 @@
 
 | Phase | Milestone | Status | Automated 6 Gates | Independent Audit | Owner Sign-Off |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Phase 0** | Foundation, 4-Style Visual System & Offline PWA Shell | `READY FOR RE-AUDIT (STOP POINT 0)` | 6/6 PASSED (0 warnings) | Pending | Pending |
-| **Phase 1** | Universal Unit Converter (`converter`) | `NOT STARTED` | Pending | Pending | Pending |
+| **Phase 0** | Foundation, 4-Style Visual System & Offline PWA Shell | `APPROVED / COMPLETE` | 6/6 PASSED (0 warnings) | Passed / Closed | Signed Off (2026-12-19) |
+| **Phase 1** | Universal Unit Converter (`converter`) | `READY FOR RE-AUDIT (STOP POINT 1)` | 7/7 PASSED (incl. `build:pages`, 0 errors) | Pending Re-Audit | Pending |
 | **Phase 2** | Materials, Metallurgy & Polymers (`materials`) | `NOT STARTED` | Pending | Pending | Pending |
 | **Phase 3** | Mechanical, Piping & Fluids (`mechanical`) | `NOT STARTED` | Pending | Pending | Pending |
 | **Phase 4** | Instrumentation & Electrical (`instrumentation`, `electrical`) | `NOT STARTED` | Pending | Pending | Pending |
 | **Phase 5** | Coatings, 213 RAL Classic & Reference Wiki (`coatings`, `reference-wiki`) | `NOT STARTED` | Pending | Pending | Pending |
-| **Phase 6** | Project Workbench & Bilingual PDF Export (`workbench`) | `NOT STARTED` | Pending | Pending | Pending |
+| **Phase 5.5** | Process, Power-Plant & Factory Equipment (`plant-equipment` / `MOD-09`) | `NOT STARTED` | Pending | Pending | Pending |
+| **Phase 6** | Project Workbench & Bilingual PDF Export (`workbench` / `MOD-08` — all 8 modules) | `NOT STARTED` | Pending | Pending | Pending |
 
 ---
 
@@ -46,3 +47,53 @@
   - Aligned English-only `notes` inside the `StandardBadge.tsx` modal with `dir="ltr"` and `text-left` when `!hasPersianOrArabic(refData.notes)`.
   - Split `apps/web/tsconfig.test.json` for `src/**/*.test.ts` (DOM + JSX + Node types) so `tsconfig.node.json` stays Node-only for `vite.config.ts`.
   - Re-verified all 6 `metra-checks` gates (`guard:sources`: **83 files scanned**; `check`: **102 files checked**, 0 errors / 0 warnings / 0 info; `typecheck`: clean across all workspaces and `tsconfig.test.json`; `test`: **10 test files / 39 tests passed** including `chunkRecovery.test.ts` (4) and `AppErrorBoundary.test.ts` (5); `build`: zero-warning Vite 8.4.4 build, **38 SW precache entries / 981.39 KiB**; `test:e2e`: **9/9 Playwright E2E specs passed**). Ready for final Owner `pnpm run build:pages` check via `cmd.exe`.
+
+---
+
+## Phase 1 Verification Notes (`MOD-01` — Universal Unit Converter)
+- **2026-12-19 (Phase 1 Complete — Ready for Independent Audit / STOP POINT 1):**
+  - Marked **Phase 0** as `APPROVED / COMPLETE` (Owner sign-off received).
+  - Implemented subpath-isolated deterministic conversion engine (`@metra/engineering-core/converters`) using 40-digit `EngineeringDecimal` (`ROUND_HALF_EVEN`), `Decimal.acos(-1)` π derivation, exact affine temperature & `ΔT` modes, formula transparency strings, and bilingual expression parser (EN/FA + Persian/Arabic digits + case-sensitive symbols + ambiguous `in` connector handling).
+  - Implemented 21 authoritative, Zod-validated engineering quantities (**157 units** across `general`, `mechanical`, `fluid`, `thermal`, `kinematics`) under `@metra/standards-data/unit-converter` with pure-string rational factors and verified `StandardReference` metadata (`BIPM SI Brochure 9th Ed. (2019)`, `NIST SP 811 (2008 Ed.)`, `CODATA 2022`). Explicit reference temperatures documented on `mmHg (0 °C)`, `inHg (0 °C)`, `mmH₂O (4 °C)`, and `inH₂O (4 °C)`; `therm (US) = 105480400 J`; `eV = 1.602176634e-19 J`.
+  - Upgraded Dexie schema (`metra-offline-v1`) losslessly to **v3** adding `conversionHistory` and `pinnedUnits` tables; extended `MetraModuleManifest` with `"active"` status and optional lazy `resolveCommand`; extended `useHashRoute` with `?` query parsing and `metra:route-refresh`; wired live quick-conversion results into `CommandPalette` (`Ctrl+K`).
+  - Built full zero-coupling `apps/web/src/modules/converter/` UI (`QuantitySelector`, primary bi-directional converter with `ΔT` toggle, swap, copy/save, formula strip, sig-figs `2–8`/Full & `Auto`/`Fixed`/`Scientific` toggles, `MultiUnitMatrix`, and `HistoryPanel`) using existing core primitives with strict `<bdi dir="ltr">` BiDi isolation, zero `font-mono` on Persian text/digits, zero nested `backdrop-filter`, and `390×844` mobile ergonomics.
+  - **Verification Gates (`metra-checks`):**
+    - `guard:sources`: **PASSED** (**101 files scanned**; zero Wikipedia/CDN leaks; `standardRef` checks clean across datasets and `converters/`).
+    - `check`: **PASSED** (`biome check` across **121 files**, 0 errors / 0 warnings).
+    - `typecheck`: **PASSED** across `@metra/engineering-core`, `@metra/standards-data`, and `@metra/web` (`tsconfig.json`, `tsconfig.node.json`, `tsconfig.test.json`).
+    - `test`: **PASSED** (**12 test files / 49 tests**, including golden NIST/BIPM/CODATA vectors, affine & `ΔT` temperature tests, `A → B → A` round-trip accuracy across all 21 quantities, and bilingual parser edge cases).
+    - `build` (local `base: '/'`): **PASSED** with zero warnings (`index-DdUJCgjH.js`: `82.54 kB` / `22.83 kB` gzip; lazy `unit-converter-CaIxoERa.js`: `43.20 kB` / `11.70 kB` gzip; lazy `View-DSngwqiU.js`: `28.55 kB` / `8.75 kB` gzip; lazy `quickConvert-Bz0N24-Z.js`: `0.94 kB`; **41 SW precache entries / 1057.86 KiB**).
+    - `build:pages` (`GITHUB_ACTIONS=true`, `base: '/METRA/'`): **PASSED** with zero warnings (`index-CUS-ofzq.js`: `82.56 kB` / `22.84 kB` gzip; lazy `unit-converter-RhsGH4e5.js`: `43.20 kB`; lazy `View-BgHKqtWU.js`: `28.55 kB`; lazy `quickConvert-cgxSoJV8.js`: `0.94 kB`; **41 unique SW precache entries / 1058.01 KiB**; `manifest.webmanifest` `start_url`/`scope`/`id` = `/METRA/` with relative icons; `unit-converter` imported strictly by lazy `View` and `quickConvert` chunks).
+    - `test:e2e`: **PASSED** (**13/13 Playwright E2E specs**: 9 Phase 0 + 4 Phase 1 covering `25 bar → psi`, Persian-digit `۱۰۰ °C → °F`, `ΔT` toggle, `Ctrl+K` EN/FA live conversion & Enter pre-population, Dexie history/pins reload persistence, all 4 styles + Outdoor High-Contrast + FA RTL/EN LTR parity, zero external network origins, and `390×844` mobile layout).
+
+---
+
+## Standards Expansion & Built-in Help Upgrade Notes (Post-Phase 1)
+- **2026-12-19 (Complete — Zero Regressions to Phase 0 & Phase 1):**
+  - Expanded `APPROVED_PUBLISHERS` (`packages/engineering-core/src/standards.ts`) from 22 to **33** authoritative publishers (`API`, `TEMA`, `ISIRI`, `IPS`, `MSS`, `BS`, `GOST`, `VGB`, `IAPWS`, `ASHRAE`, `HI`), keeping `StandardReferenceSchema` (`verifiedByTest: true`) and `PlannedStandardReferenceSchema` (`verifiedByTest: false`) strict.
+  - Added lazy subpath dataset `@metra/standards-data/standards-guide` (`packages/standards-data/src/datasets/standards-guide.ts`, `LAZY_DATASET_IDS`) containing **35 beginner-friendly bilingual guides** (all 25 requested industrial/power-plant organizations & coding systems + 10 remaining approved publishers) with `findStandardGuide()` pattern-first matching (`IEC 60529` → IP, `IEC 62262` → IK, `IEC 60079`/`ATEX` → ATEX/IECEx, `KKS`/`VGB` → VGB/KKS).
+  - Enhanced `StandardBadge.tsx` with a lazy-loaded, collapsible **"About this Standard / راهنمای این استاندارد"** help panel (trigger button text unchanged for full backward compatibility).
+  - Created zero-coupling planned module `MOD-09` (`apps/web/src/modules/plant-equipment/`, `phase: 5.5`), auto-discovered by `moduleRegistry.ts` between Phase 5 and Phase 6 with zero edits to core shell or registry files.
+  - Updated `docs/04-standards-and-source-policy.md`, `docs/05-module-specifications.md`, and `docs/06-roadmap-and-acceptance.md` across Phases 2–6 (including Phase 5.5 `MOD-09` and Phase 6 `MOD-08` covering all 8 engineering modules `MOD-01`–`MOD-07` + `MOD-09`).
+  - Updated `e2e/phase1-converter.spec.ts` KPI check (`1/8` → `1/9`), stabilized `e2e/phase0.spec.ts` focus click (`main h3` instead of `main` at `(10, 10)` under sticky header), and added `e2e/standards-upgrade.spec.ts`.
+  - **Verification Gates (`metra-checks`):**
+    - `guard:sources`: **PASSED** (**105 files scanned**; zero Wikipedia/CDN leaks; `standardRef` checks clean).
+    - `check`: **PASSED** (`biome check` across **126 files**, 0 errors / 0 warnings).
+    - `typecheck`: **PASSED** across `@metra/engineering-core`, `@metra/standards-data`, and `@metra/web` (`tsconfig.json`, `tsconfig.node.json`, `tsconfig.test.json`).
+    - `test`: **PASSED** (**13 test files / 53 tests**, incl. expanded `standards.test.ts` (4) and `standards-guide.test.ts` (3)).
+    - `build:pages` (`GITHUB_ACTIONS=true`, `base: '/METRA/'`): **PASSED** with zero warnings (`index-BSOocD5m.js`: `86.73 kB` / `23.56 kB` gzip; lazy `standards-guide-CiLg0YLW.js`: `63.56 kB` / `20.61 kB` gzip; lazy `MOD-09` `View-CfP5uQHP.js`: `3.21 kB` / `1.58 kB` gzip; **43 unique SW precache entries / 1129.38 KiB**; `manifest.webmanifest` `start_url`/`scope`/`id` = `/METRA/` with relative icons; `standards-guide` excluded from `index.html` preloads).
+    - `build` (local `base: '/'`): **PASSED** with zero warnings (`index-D71LtzXs.js`: `86.71 kB` / `23.54 kB` gzip; lazy `standards-guide-vPaei3Zx.js`: `63.56 kB` / `20.61 kB` gzip; lazy `MOD-09` `View-BQzyBoLS.js`: `3.21 kB` / `1.58 kB` gzip; **43 SW precache entries / 1129.23 KiB**).
+    - `test:e2e`: **PASSED** (**15/15 Playwright E2E specs**: 9 Phase 0 + 4 Phase 1 + 2 `standards-upgrade.spec.ts`).
+- **2026-12-19 (Phase 1 Remediation Pass — 2 MAJOR, 6 MINOR, 3 ADVISORY, Readout Visual Polish & HTML Boot Watchdog):**
+  - **MAJOR-1 (SI-Prefix Case-Conflict Guard):** Added `isCaseSensitiveSiSymbol()` and `hasSiPrefixCaseConflict()` (`engine.ts`), `canonicalAlias` tracking (`schema.ts`), lowercase conflict filtering inside `resolveUnitCandidates()` (`parser.ts`), and removed opposite-prefix aliases `mhz`/`ghz` (`kinematics.ts`). Verified `"5 mPa to Pa"`, `"10 mJ to J"`, `"50 mHz to Hz"`, `"500 mWh to Wh"`, `"1 Mm to m"`, `"1 Mg to kg"`, `"1 ML to L"`, `"1 MPa·s to Pa·s"`, and `"10 nm to m"` return `null` while `"10 Nm to lbf·ft"` (torque), `"10 NM to km"` (`nmi`), `"1000 pa to bar"`, and `"12.5 kw in hp"` convert accurately.
+  - **MAJOR-2 (BiDi & `SegmentedControl`):** Expanded `INLINE_LTR_TOKEN_RE` (`bidi.ts`) for Greek symbols (`Δ`, `µ`, `ρ`, `Ω`, `ν`, `σ`), Unicode sub/superscripts, underscores, scientific multipliers (`×10²`, `×10⁻³`), slash/decimal/signed values, and `%`. Wired `SegmentedControl.tsx` labels through `renderBidiProse(opt.label, isRtl)` (respecting `allowNativeScript`).
+  - **MINOR-1..6:** Leading-dot/comma decimals & spaced/signed `ΔT` (`QUICK_CONVERT_TRIGGER_RE` in `modules/converter/index.ts`, `LEADING_NUMBER_RE` & `DELTA_PREFIX_RE` in `parser.ts`, `DECIMAL_COMMA_RE` in `normalize.ts`); canonical BIPM base-unit badge (`Pa`, `m`, `kg`, `m²/s`, `W/(m²·K)`) in `View.tsx`; removed misleading `"kg/m"` alias from `kg_min` (`fluid.ts`); `StorageResult<T>` in `storage.ts` preserving in-memory state and suppressing false `"Saved"` feedback on IndexedDB failure; word-boundary IP/IK regex matchers (`IP20`–`IP69K`, `IK00`–`IK10`, rejecting `PIP600`/`SIK08`) and Persian copy fixes (`دورقمی`, accurate API series breakdown) in `standards-guide.ts`; scrollable formula strip, LRI/PDI isolates in target `<select>` options (`View.tsx`), and `≈` vs `=` + `(< 0 K)` indicator (`quickConvert.ts`).
+  - **Visual Polish, Advisories & Boot Watchdog:** Eliminated unintended vertical scrollbar in `ReadoutDisplay.tsx` (`overflow-y-hidden leading-tight py-0.5`); wired `aria-invalid`, `aria-describedby`, and `role="alert"` in `UnitInput.tsx`; upgraded `symbolFormat.tsx` with token-level subscript regex and applied it in `StandardBadge.tsx` & `SurfaceCard.tsx` (`N_A` → `N`<sub>`A`</sub>); added lazy-subpath eager-import guard to `isolation.test.ts`; added inline zero-CDN bilingual boot watchdog (`apps/web/index.html` + `window.__METRA_BOOTED__` in `main.tsx` / `vite-env.d.ts`) and hardened `PwaUpdateToast.tsx` to wait for `controllerchange` with a 3s fallback timeout before reloading.
+  - **Verification Gates (`metra-checks`, 7/7 PASSED):**
+    - `build:pages` (`GITHUB_ACTIONS=true`, `base: '/METRA/'`): **PASSED** (`index-CaoRm9gf.js`: `87.84 kB` / `23.93 kB` gzip; `index.html`: `9.77 kB`; lazy `unit-converter-DBDeXsYi.js`: `44.13 kB`; lazy `standards-guide-DbbCQmEc.js`: `63.94 kB`; lazy `View-C_Is0VQk.js`: `28.96 kB`; lazy `quickConvert-C6Nrugh0.js`: `1.19 kB`; **43 unique SW precache entries / 1137.84 KiB**; `manifest.webmanifest` `/METRA/` paths with relative icons; `__METRA_BOOTED__` watchdog present; zero eager `unit-converter` / `standards-guide` imports).
+    - `guard:sources`: **PASSED** (**105 files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check`: **PASSED** (`biome check` across **126 files**, 0 errors / 0 warnings).
+    - `typecheck`: **PASSED** across `@metra/engineering-core`, `@metra/standards-data`, and `@metra/web` (`tsconfig.json`, `tsconfig.node.json`, `tsconfig.test.json`).
+    - `test`: **PASSED** (**13 test files / 56 tests**).
+    - `build` (local `base: '/'` restored): **PASSED** (`index-C3vLX7m-.js`: `87.82 kB` / `23.93 kB` gzip; **43 SW precache entries / 1137.69 KiB**; 0 bundle warnings).
+    - `test:e2e`: **PASSED** (**15/15 Playwright E2E specs**: 9 Phase 0 + 4 Phase 1 + 2 `standards-upgrade.spec.ts`).

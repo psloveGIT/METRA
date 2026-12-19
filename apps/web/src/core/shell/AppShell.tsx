@@ -3,6 +3,7 @@ import {
   getAllModuleSearchEntries,
   getModuleByRoute,
   MODULE_REGISTRY,
+  resolveModuleCommands,
 } from "@core/registry/moduleRegistry";
 import { useHashRoute } from "@core/router/useHashRoute";
 import { useCommandPalette } from "@core/state/CommandPaletteProvider";
@@ -242,7 +243,21 @@ export function AppShell() {
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{t(mod.title)}</span>
             </span>
-            {isRtl ? (
+            {mod.status === "active" ? (
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 text-[10px] font-medium ${
+                  active ? "text-accent-fg" : "text-status-ok"
+                }`.trim()}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    active ? "bg-accent-fg" : "bg-status-ok"
+                  }`.trim()}
+                />
+                <span>{t(dict.dashboard.phaseBadgeActive)}</span>
+              </span>
+            ) : isRtl ? (
               <span className="tabular-nums shrink-0 text-[10px] opacity-80">
                 {`فاز ${toPersianDigits(String(mod.phase))}`}
               </span>
@@ -424,11 +439,11 @@ export function AppShell() {
                 <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-subtle">
                   <TechValue>METRA v1.0</TechValue>
                   <span>·</span>
-                  <span>فاز ۰</span>
+                  <span>فاز ۱</span>
                 </span>
               ) : (
                 <TechValue className="shrink-0 text-[11px] text-ink-subtle">
-                  METRA v1.0 · Phase 0
+                  METRA v1.0 · Phase 1
                 </TechValue>
               )}
             </div>
@@ -461,7 +476,11 @@ export function AppShell() {
           }}
         >
           <Suspense fallback={null}>
-            <LazyCommandPalette entries={searchEntries} onExecuteEntry={handleExecuteSearchEntry} />
+            <LazyCommandPalette
+              entries={searchEntries}
+              onExecuteEntry={handleExecuteSearchEntry}
+              resolveCommands={resolveModuleCommands}
+            />
           </Suspense>
         </AppErrorBoundary>
       ) : null}

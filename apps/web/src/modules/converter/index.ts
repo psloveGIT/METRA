@@ -1,5 +1,5 @@
 import type { MetraModuleManifest } from "@core/registry/types";
-import type { SearchEntry } from "@metra/engineering-core";
+import type { Locale, SearchEntry } from "@metra/engineering-core";
 import {
   BIPM_SI_9TH,
   NIST_SP_811,
@@ -11,6 +11,17 @@ import { ArrowLeftRight } from "lucide-react";
 import { lazy } from "react";
 
 const STANDARDS = [BIPM_SI_9TH, NIST_SP_811] as const;
+const QUICK_CONVERT_TRIGGER_RE =
+  /^\s*(?:(?:Δ\s*|delta\s+|تفاوت\s+(?:دما\s+)?|اختلاف\s+(?:دما\s+)?)\s*)?[+-−–—]?(?:[0-9۰-۹٠-٩]|[.,٫][0-9۰-۹٠-٩])/i;
+
+let quickConvertModulePromise: Promise<typeof import("./quickConvert")> | null = null;
+
+function loadQuickConvert() {
+  if (!quickConvertModulePromise) {
+    quickConvertModulePromise = import("./quickConvert");
+  }
+  return quickConvertModulePromise;
+}
 
 function buildSearchEntries(): readonly SearchEntry[] {
   const moduleEntry: SearchEntry = {
@@ -83,15 +94,22 @@ export const converterModule: MetraModuleManifest = {
   code: "MOD-01",
   title: { fa: "مبدل جامع واحدها", en: "Universal Unit Converter" },
   subtitle: {
-    fa: "بیش از ۱۸ کمیت مهندسی با دقت Decimal.js",
-    en: "18+ engineering quantities via Decimal.js",
+    fa: "۲۱ کمیت مهندسی با دقت Decimal.js",
+    en: "21 engineering quantities via Decimal.js",
   },
   category: "core",
-  status: "planned",
+  status: "active",
   phase: 1,
   icon: ArrowLeftRight,
   route: "/converter",
   standards: STANDARDS,
   getSearchEntries: () => SEARCH_ENTRIES,
+  resolveCommand: async (query: string, locale: Locale): Promise<SearchEntry | null> => {
+    if (!QUICK_CONVERT_TRIGGER_RE.test(query)) {
+      return null;
+    }
+    const mod = await loadQuickConvert();
+    return mod.resolveQuickConversionCommand(query, locale);
+  },
   component: lazy(() => import("./View")),
 };

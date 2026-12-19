@@ -1,5 +1,5 @@
 import type { MetraModuleManifest } from "@core/registry/types";
-import type { SearchEntry } from "@metra/engineering-core";
+import type { Locale, SearchEntry } from "@metra/engineering-core";
 
 function isModuleManifest(value: unknown): value is MetraModuleManifest {
   if (!value || typeof value !== "object") return false;
@@ -44,4 +44,43 @@ export function getModuleByRoute(route: string): MetraModuleManifest | undefined
 
 export function getAllModuleSearchEntries(): readonly SearchEntry[] {
   return MODULE_REGISTRY.flatMap((mod) => mod.getSearchEntries());
+}
+
+type CommandModuleManifest = MetraModuleManifest & {
+  readonly resolveCommand: NonNullable<MetraModuleManifest["resolveCommand"]>;
+};
+
+export async function resolveModuleCommands(
+  query: string,
+  locale: Locale,
+): Promise<readonly SearchEntry[]> {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    return [];
+  }
+
+  const resolvers = MODULE_REGISTRY.filter(
+    (mod): mod is CommandModuleManifest => typeof mod.resolveCommand === "function",
+  );
+  if (resolvers.length === 0) {
+    return [];
+  }
+
+  const settled = await Promise.allSettled(
+    resolvers.map((mod) => mod.resolveCommand(trimmed, locale)),
+  );
+  const out: SearchEntry[] = [];
+  for (const res of settled) {
+    if (res.status !== "fulfilled" || !res.value) {
+      continue;
+    }
+    if (Array.isArray(res.value)) {
+      for (const entry of res.value) {
+        if (entry) out.push(entry);
+      }
+    } else {
+      out.push(res.value as SearchEntry);
+    }
+  }
+  return out;
 }

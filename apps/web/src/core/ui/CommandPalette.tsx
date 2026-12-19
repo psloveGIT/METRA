@@ -1,6 +1,11 @@
 import { useI18n } from "@core/i18n/useI18n";
 import { useCommandPalette } from "@core/state/CommandPaletteProvider";
-import { createSearchIndex, type SearchEntry, type SearchEntryKind } from "@metra/engineering-core";
+import {
+  createSearchIndex,
+  type Locale,
+  type SearchEntry,
+  type SearchEntryKind,
+} from "@metra/engineering-core";
 import { CornerDownLeft, Search, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -12,13 +17,21 @@ import { TechValue } from "./TechValue";
 export interface CommandPaletteProps {
   readonly entries: readonly SearchEntry[];
   readonly onExecuteEntry: (entry: SearchEntry) => void;
+  readonly resolveCommands?: (query: string, locale: Locale) => Promise<readonly SearchEntry[]>;
 }
 
-export function CommandPalette({ entries, onExecuteEntry }: CommandPaletteProps) {
+interface PaletteDisplayRow {
+  readonly entry: SearchEntry;
+  readonly isLive: boolean;
+}
+
+export function CommandPalette({ entries, onExecuteEntry, resolveCommands }: CommandPaletteProps) {
   const { isOpen, close } = useCommandPalette();
   const { t, dict, locale, isRtl } = useI18n();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [liveEntries, setLiveEntries] = useState<readonly SearchEntry[]>([]);
+  const reqIdRef = useRef(0);
   const [isCompactViewport, setIsCompactViewport] = useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function"
       ? window.matchMedia("(max-width: 639px)").matches
@@ -31,7 +44,7 @@ export function CommandPalette({ entries, onExecuteEntry }: CommandPaletteProps)
 
   const index = useMemo(() => createSearchIndex(entries), [entries]);
 
-  const results = useMemo(
+  const staticResults = useMemo(
     () =>
       index.search(query, {
         limit: 16,
@@ -41,9 +54,57 @@ export function CommandPalette({ entries, onExecuteEntry }: CommandPaletteProps)
   );
 
   useEffect(() => {
+    if (!isOpen || !resolveCommands) {
+      reqIdRef.current += 1;
+      setLiveEntries([]);
+      return;
+    }
+    const trimmed = query.trim();
+    if (!trimmed) {
+      reqIdRef.current += 1;
+      setLiveEntries([]);
+      return;
+    }
+    const currentReq = reqIdRef.current + 1;
+    reqIdRef.current = currentReq;
+    void resolveCommands(trimmed, locale)
+      .then((resolved) => {
+        if (reqIdRef.current !== currentReq) return;
+        setLiveEntries(resolved);
+        if (resolved.length > 0) {
+          setActiveIndex(0);
+        }
+      })
+      .catch(() => {
+        if (reqIdRef.current !== currentReq) return;
+        setLiveEntries([]);
+      });
+  }, [isOpen, query, locale, resolveCommands]);
+
+  const results = useMemo<readonly PaletteDisplayRow[]>(() => {
+    if (liveEntries.length === 0) {
+      return staticResults.map((r) => ({ entry: r.entry, isLive: false }));
+    }
+    const seen = new Set<string>();
+    const merged: PaletteDisplayRow[] = [];
+    for (const live of liveEntries) {
+      if (seen.has(live.id)) continue;
+      seen.add(live.id);
+      merged.push({ entry: live, isLive: true });
+    }
+    for (const res of staticResults) {
+      if (seen.has(res.entry.id)) continue;
+      seen.add(res.entry.id);
+      merged.push({ entry: res.entry, isLive: false });
+    }
+    return merged;
+  }, [liveEntries, staticResults]);
+
+  useEffect(() => {
     if (!isOpen) return;
     setQuery("");
     setActiveIndex(0);
+    setLiveEntries([]);
     pushOverlay(overlayId);
     const frame = window.requestAnimationFrame(() => {
       inputRef.current?.focus();
@@ -190,7 +251,7 @@ export function CommandPalette({ entries, onExecuteEntry }: CommandPaletteProps)
               role="listbox"
               aria-label={t(dict.commandPalette.title)}
             >
-              {results.map(({ entry }, idx) => {
+              {results.map(({ entry, isLive }, idx) => {
                 const active = idx === activeIndex;
                 const optionId = `${listboxId}-opt-${entry.id}`;
                 const subtitleText = entry.subtitle ? t(entry.subtitle) : "";
@@ -206,17 +267,26 @@ export function CommandPalette({ entries, onExecuteEntry }: CommandPaletteProps)
                     type="button"
                     role="option"
                     aria-selected={active}
+                    data-testid={isLive ? "command-palette-live-result" : undefined}
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => handleSelect(entry)}
                     className={`metra-transition flex w-full items-center justify-between gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-start cursor-pointer ${
                       active
                         ? "bg-accent-soft metra-border border-accent text-ink"
-                        : "metra-border border-transparent hover:bg-surface-recessed text-ink"
+                        : isLive
+                          ? "metra-border border-accent/60 bg-surface-recessed hover:bg-accent-soft text-ink"
+                          : "metra-border border-transparent hover:bg-surface-recessed text-ink"
                     }`.trim()}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-                        <span className="shrink-0 whitespace-nowrap rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                        <span
+                          className={`shrink-0 whitespace-nowrap rounded-[var(--radius-control)] metra-border px-1.5 py-0.5 text-[10px] font-medium ${
+                            isLive
+                              ? "border-accent bg-accent text-accent-fg"
+                              : "border-border bg-surface-recessed text-ink-muted"
+                          }`.trim()}
+                        >
                           {kindLabel(entry.kind)}
                         </span>
                         {entry.code ? (
@@ -224,9 +294,15 @@ export function CommandPalette({ entries, onExecuteEntry }: CommandPaletteProps)
                             {renderScientificSymbol(entry.code)}
                           </TechValue>
                         ) : null}
-                        <span className="min-w-0 truncate text-sm font-medium text-ink">
-                          {renderBidiProse(t(entry.title), isRtl)}
-                        </span>
+                        {entry.titleIsLtr ? (
+                          <TechValue className="min-w-0 truncate text-sm font-semibold text-ink">
+                            {t(entry.title)}
+                          </TechValue>
+                        ) : (
+                          <span className="min-w-0 truncate text-sm font-medium text-ink">
+                            {renderBidiProse(t(entry.title), isRtl)}
+                          </span>
+                        )}
                       </div>
                       {subtitleText ? (
                         <p className="mt-0.5 truncate text-xs text-ink-muted">

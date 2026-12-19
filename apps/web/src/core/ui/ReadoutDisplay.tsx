@@ -33,12 +33,16 @@ export function ReadoutDisplay({
         {status ? <MicroLedStatus status={status} textClassName="text-readout-muted" /> : null}
         <span className="text-[11px] font-medium text-readout-muted truncate">{label}</span>
       </div>
-      <div className="flex items-baseline justify-between gap-2">
-        <TechValue className={`${valueSizeClass} font-semibold tracking-tight text-readout-ink`}>
+      <div className="flex min-w-0 items-baseline justify-between gap-2">
+        <TechValue
+          className={`${valueSizeClass} min-w-0 overflow-x-auto overflow-y-hidden leading-tight py-0.5 whitespace-nowrap metra-scrollbar font-semibold tracking-tight text-readout-ink`}
+        >
           {value}
         </TechValue>
         {unit ? (
-          <TechValue className="text-xs font-medium text-readout-muted shrink-0">{unit}</TechValue>
+          <TechValue className="text-xs font-medium text-readout-muted shrink-0 whitespace-nowrap">
+            {unit}
+          </TechValue>
         ) : null}
       </div>
       {caption ? (

@@ -12,6 +12,7 @@ export interface SearchEntry {
   readonly code?: string;
   readonly order?: number;
   readonly title: BilingualText;
+  readonly titleIsLtr?: boolean;
   readonly subtitle?: BilingualText;
   readonly subtitleIsLtr?: boolean;
   readonly keywords?: readonly string[];

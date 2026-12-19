@@ -72,4 +72,33 @@ describe("Zero-Coupling Module Registry Isolation", () => {
       }
     }
   });
+
+  it("forbids eager static imports of lazy standards-data subpaths inside core and module manifests", () => {
+    const lazySubpaths = [
+      "@metra/standards-data/unit-converter",
+      "@metra/standards-data/standards-guide",
+    ];
+    const staticImportRe = /(?:^|\n)\s*import(?!\s+type\b)[\s\S]*?\bfrom\s+["']([^"']+)["']/g;
+
+    const targets = [
+      ...walkSourceFiles(CORE_DIR).filter((f) => !f.endsWith(".test.ts")),
+      ...fs
+        .readdirSync(MODULES_DIR, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => path.join(MODULES_DIR, d.name, "index.ts"))
+        .filter((f) => fs.existsSync(f)),
+    ];
+
+    for (const file of targets) {
+      const content = fs.readFileSync(file, "utf8");
+      for (const match of content.matchAll(staticImportRe)) {
+        const specifier = match[1] ?? "";
+        for (const lazySubpath of lazySubpaths) {
+          expect(specifier, `Eager import of ${lazySubpath} found in ${file}`).not.toBe(
+            lazySubpath,
+          );
+        }
+      }
+    }
+  });
 });

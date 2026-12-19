@@ -42,6 +42,39 @@ describe("StandardReferenceSchema governance", () => {
     expect(isVerifiedStandardRef(planned)).toBe(false);
   });
 
+  it("approves expanded industrial, power-plant, and regional publishers", () => {
+    const addedPublishers = [
+      "API",
+      "TEMA",
+      "ISIRI",
+      "IPS",
+      "MSS",
+      "BS",
+      "GOST",
+      "VGB",
+      "IAPWS",
+      "ASHRAE",
+      "HI",
+    ] as const;
+
+    for (const publisher of addedPublishers) {
+      const verified = defineStandardRef({
+        standard: `${publisher} Ref`,
+        edition: "2024",
+        publisher,
+        verifiedByTest: true,
+      });
+      const planned = definePlannedStandardRef({
+        standard: `${publisher} Planned`,
+        edition: "2024",
+        publisher,
+      });
+      expect(isVerifiedStandardRef(verified)).toBe(true);
+      expect(isVerifiedStandardRef(planned)).toBe(false);
+      expect(planned.status).toBe("planned");
+    }
+  });
+
   it("rejects unapproved publishers and unverified StandardReferenceSchema payloads", () => {
     for (const publisher of ["UnverifiedPress", "RAL", "ATEX"]) {
       const badPublisher = StandardReferenceSchema.safeParse({

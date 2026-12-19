@@ -247,7 +247,7 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
     await page.goto("./");
 
     await expect(page.getByTestId("command-palette-trigger")).toBeVisible();
-    await page.locator("main").click({ position: { x: 10, y: 10 } });
+    await page.locator("main h3").first().click();
 
     // Open Command Palette via Ctrl+K and navigate to converter module
     await page.keyboard.press("Control+k");

@@ -72,9 +72,11 @@ export interface TranslationDictionary {
     readonly operatorLabel: BilingualText;
     readonly exactResult: BilingualText;
     readonly arithmeticNote: BilingualText;
+    readonly phaseBadgeActive: BilingualText;
     readonly phaseBadgeReady: BilingualText;
     readonly phaseBadgeScheduled: BilingualText;
     readonly openModule: BilingualText;
+    readonly openActiveModule: BilingualText;
   };
   readonly table: {
     readonly searchPlaceholder: BilingualText;
@@ -97,6 +99,13 @@ export interface TranslationDictionary {
     readonly status: BilingualText;
     readonly verifiedText: BilingualText;
     readonly plannedText: BilingualText;
+    readonly aboutTitle: BilingualText;
+    readonly fullName: BilingualText;
+    readonly region: BilingualText;
+    readonly whatIsIt: BilingualText;
+    readonly howToRead: BilingualText;
+    readonly examples: BilingualText;
+    readonly loadingGuide: BilingualText;
     readonly close: BilingualText;
   };
   readonly commandPalette: {
@@ -239,8 +248,8 @@ export const TRANSLATIONS: TranslationDictionary = {
   },
   dashboard: {
     heroEyebrow: {
-      fa: "فاز ۰ — هسته و پوسته ابزار دقیق",
-      en: "PHASE 0 — PRECISION SHELL & KERNEL",
+      fa: "فاز ۱ — هسته و مبدل جامع واحدها",
+      en: "PHASE 1 — KERNEL & UNIT CONVERTER",
     },
     heroTitle: {
       fa: "میزکار مهندسی مبتنی بر استانداردهای معتبر و محاسبات دقیق",
@@ -292,9 +301,11 @@ export const TRANSLATIONS: TranslationDictionary = {
       fa: "برای مثال جمع ۰.۱ و ۰.۲ دقیقاً برابر ۰.۳ محاسبه می‌شود.",
       en: "Example: 0.1 + 0.2 evaluates cleanly to exact 0.3.",
     },
+    phaseBadgeActive: { fa: "فعال", en: "Active" },
     phaseBadgeReady: { fa: "پوسته آماده", en: "Shell Ready" },
     phaseBadgeScheduled: { fa: "برنامه‌ریزی‌شده", en: "Scheduled" },
     openModule: { fa: "مشاهده مشخصات ماژول", en: "Inspect Module" },
+    openActiveModule: { fa: "باز کردن ابزار", en: "Open Tool" },
   },
   table: {
     searchPlaceholder: {
@@ -332,6 +343,19 @@ export const TRANSLATIONS: TranslationDictionary = {
       fa: "برنامه‌ریزی‌شده — هنوز با تست واحد پشتیبانی نشده است",
       en: "Planned — not yet backed by unit tests",
     },
+    aboutTitle: { fa: "راهنمای این استاندارد", en: "About this Standard" },
+    fullName: { fa: "نام کامل نهاد / سامانه", en: "Full Name" },
+    region: { fa: "کشور / حوزه", en: "Country / Region" },
+    whatIsIt: { fa: "این استاندارد چیست؟", en: "What is this standard?" },
+    howToRead: { fa: "نحوه خواندن کدها", en: "How to read its codes" },
+    examples: {
+      fa: "مثال‌های صنعتی و نیروگاهی",
+      en: "Industrial & Power-Plant Examples",
+    },
+    loadingGuide: {
+      fa: "در حال بارگذاری راهنمای استاندارد...",
+      en: "Loading standard guide...",
+    },
     close: { fa: "بستن", en: "Close" },
   },
   commandPalette: {
@@ -346,8 +370,8 @@ export const TRANSLATIONS: TranslationDictionary = {
     },
     noResults: { fa: "نتیجه‌ای یافت نشد", en: "No matching commands or entries" },
     noResultsHint: {
-      fa: "عبارت دیگری امتحان کنید (مثلاً NIST، کلوین، تبدیل یا CAD).",
-      en: "Try another query such as NIST, Kelvin, converter, or CAD.",
+      fa: "عبارت دیگری امتحان کنید (مثلاً 25 bar to psi، NIST، کلوین یا CAD).",
+      en: "Try another query such as 25 bar to psi, NIST, Kelvin, or CAD.",
     },
     kinds: {
       module: { fa: "ماژول", en: "Module" },

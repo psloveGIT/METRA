@@ -60,6 +60,26 @@ export interface ProjectSheetRecord {
   readonly createdAt: number;
 }
 
+export interface ConversionHistoryRecord {
+  readonly id?: number;
+  readonly quantityId: string;
+  readonly inputValue: string;
+  readonly fromUnitId: string;
+  readonly toUnitId: string;
+  readonly outputValue: string;
+  readonly mode: "linear" | "absolute" | "delta";
+  readonly sigFigs: number | "full";
+  readonly notation: "auto" | "fixed" | "scientific";
+  readonly createdAt: number;
+}
+
+export interface PinnedUnitRecord {
+  readonly key: string;
+  readonly quantityId: string;
+  readonly unitId: string;
+  readonly pinnedAt: number;
+}
+
 export class MetraDatabase extends Dexie {
   preferences!: EntityTable<StoredPreferenceRecord, "key">;
   bookmarks!: EntityTable<BookmarkRecord, "id">;
@@ -67,6 +87,8 @@ export class MetraDatabase extends Dexie {
   history!: EntityTable<CalculationHistoryRecord, "id">;
   projects!: EntityTable<WorkbenchProjectRecord, "id">;
   projectSheets!: EntityTable<ProjectSheetRecord, "id">;
+  conversionHistory!: EntityTable<ConversionHistoryRecord, "id">;
+  pinnedUnits!: EntityTable<PinnedUnitRecord, "key">;
 
   constructor() {
     super("metra-offline-v1");
@@ -88,6 +110,16 @@ export class MetraDatabase extends Dexie {
         projectSheets: "id, projectId, moduleId, createdAt",
       })
       .upgrade((tx) => tx.table("comparisonItems").clear());
+    this.version(3).stores({
+      preferences: "key, updatedAt",
+      bookmarks: "id, moduleId, createdAt",
+      comparisonItems: "id, moduleId, addedAt",
+      history: "++id, moduleId, createdAt",
+      projects: "id, updatedAt",
+      projectSheets: "id, projectId, moduleId, createdAt",
+      conversionHistory: "++id, quantityId, createdAt",
+      pinnedUnits: "key, quantityId, pinnedAt",
+    });
   }
 }
 

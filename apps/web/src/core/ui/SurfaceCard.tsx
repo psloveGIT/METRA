@@ -1,6 +1,7 @@
 import { useI18n } from "@core/i18n/useI18n";
 import type { ReactNode } from "react";
 import { renderBidiProse } from "./BidiText";
+import { renderScientificSymbol } from "./symbolFormat";
 import { TechValue } from "./TechValue";
 
 export interface SurfaceCardProps {
@@ -72,7 +73,7 @@ export function SurfaceCard({
                     data-surface-card-code=""
                     className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-1.5 py-0.5 text-[11px] font-medium text-accent"
                   >
-                    <TechValue>{code}</TechValue>
+                    <TechValue>{renderScientificSymbol(code)}</TechValue>
                   </span>
                 ) : null}
                 {title ? (

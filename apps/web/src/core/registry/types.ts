@@ -1,9 +1,14 @@
-import type { AnyStandardReference, BilingualText, SearchEntry } from "@metra/engineering-core";
+import type {
+  AnyStandardReference,
+  BilingualText,
+  Locale,
+  SearchEntry,
+} from "@metra/engineering-core";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType, LazyExoticComponent } from "react";
 
 export type MetraModuleCategory = "core" | "discipline" | "reference";
-export type MetraModuleStatus = "ready" | "planned";
+export type MetraModuleStatus = "active" | "ready" | "planned";
 
 export interface MetraModuleManifest {
   readonly id: string;
@@ -17,5 +22,9 @@ export interface MetraModuleManifest {
   readonly route: string;
   readonly standards: readonly AnyStandardReference[];
   readonly getSearchEntries: () => readonly SearchEntry[];
+  readonly resolveCommand?: (
+    query: string,
+    locale: Locale,
+  ) => Promise<SearchEntry | readonly SearchEntry[] | null>;
   readonly component: LazyExoticComponent<ComponentType>;
 }

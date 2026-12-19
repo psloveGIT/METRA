@@ -3,13 +3,19 @@ export interface BidiSegment {
   readonly isLtr: boolean;
 }
 
-const LATIN_PAREN = String.raw`\([A-Za-z0-9°+/–—.,:&↔·=\s-]*[A-Za-z0-9°][A-Za-z0-9°+/–—.,:&↔·=\s-]*\)`;
-const LATIN_WORD = "[A-Za-z0-9°](?:[A-Za-z0-9°+/–—.&↔·:-]*[A-Za-z0-9°+])?";
-const LATIN_RUN_START = String.raw`(?:\d+(?:[–-]\d+)?\s+)?[A-Za-z°](?:[A-Za-z0-9°+/–—.&↔·:-]*[A-Za-z0-9°+])?`;
-const LATIN_OP_JOIN = String.raw`\s*[/&↔·=]\s*`;
+const GREEK = "ΔµρΩνσ";
+const SUBSUP = "₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻";
+const ALNUM = `A-Za-z0-9${GREEK}${SUBSUP}`;
+const SIGN = "[+-−]?";
+
+const LATIN_PAREN = String.raw`\([${ALNUM}°%+×/–—.,:_&↔·=\s-]*[${ALNUM}°%][${ALNUM}°%+×/–—.,:_&↔·=\s-]*\)`;
+const LATIN_WORD = `[${ALNUM}°%](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?`;
+const NUM_EXPR = String.raw`${SIGN}\d+(?:[.,]\d+)?(?:[–-]\d+(?:[.,]\d+)?|/\d+(?:[.,]\d+)?|×10[${SUBSUP}\d+-]+)?`;
+const LATIN_RUN_START = String.raw`(?:${NUM_EXPR}\s+)?[A-Za-z°${GREEK}](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?|${NUM_EXPR}%|(?<![A-Za-z0-9])[-−]\d+(?:[.,]\d+)?(?:\s+[A-Za-z°${GREEK}](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?)?`;
+const LATIN_OP_JOIN = String.raw`\s*[/&↔·=×]\s*`;
 
 const INLINE_LTR_TOKEN_RE = new RegExp(
-  `${LATIN_RUN_START}(?:${LATIN_OP_JOIN}(?:${LATIN_WORD}|${LATIN_PAREN})|\\s+${LATIN_WORD}|\\s*${LATIN_PAREN})*|${LATIN_PAREN}|\\b\\d+\\+`,
+  `(?:${LATIN_RUN_START})(?:${LATIN_OP_JOIN}(?:${LATIN_WORD}|${LATIN_PAREN})|\\s+(?:${LATIN_WORD})|\\s*${LATIN_PAREN})*|${LATIN_PAREN}|\\b\\d+\\+`,
   "g",
 );
 

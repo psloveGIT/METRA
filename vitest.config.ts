@@ -3,18 +3,45 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
-    alias: {
-      "@metra/engineering-core": path.resolve(
-        import.meta.dirname,
-        "packages/engineering-core/src/index.ts",
-      ),
-      "@metra/standards-data": path.resolve(
-        import.meta.dirname,
-        "packages/standards-data/src/index.ts",
-      ),
-      "@core": path.resolve(import.meta.dirname, "apps/web/src/core"),
-      "@modules": path.resolve(import.meta.dirname, "apps/web/src/modules"),
-    },
+    alias: [
+      {
+        find: "@metra/engineering-core/converters",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/engineering-core/src/converters/index.ts",
+        ),
+      },
+      {
+        find: "@metra/engineering-core",
+        replacement: path.resolve(import.meta.dirname, "packages/engineering-core/src/index.ts"),
+      },
+      {
+        find: "@metra/standards-data/unit-converter",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/standards-data/src/datasets/unit-converter/index.ts",
+        ),
+      },
+      {
+        find: "@metra/standards-data/standards-guide",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/standards-data/src/datasets/standards-guide.ts",
+        ),
+      },
+      {
+        find: "@metra/standards-data",
+        replacement: path.resolve(import.meta.dirname, "packages/standards-data/src/index.ts"),
+      },
+      {
+        find: "@core",
+        replacement: path.resolve(import.meta.dirname, "apps/web/src/core"),
+      },
+      {
+        find: "@modules",
+        replacement: path.resolve(import.meta.dirname, "apps/web/src/modules"),
+      },
+    ],
   },
   test: {
     environment: "node",
