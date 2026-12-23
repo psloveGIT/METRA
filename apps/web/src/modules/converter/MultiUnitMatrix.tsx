@@ -106,7 +106,7 @@ export function MultiUnitMatrix({
         header: t(CONVERTER_COPY.matrixColumns.pin),
         align: "center",
         nowrap: true,
-        widthClass: "w-14",
+        widthClass: "w-12 shrink-0",
         render: (row) => (
           <button
             type="button"
@@ -127,12 +127,14 @@ export function MultiUnitMatrix({
       {
         id: "unit",
         header: t(CONVERTER_COPY.matrixColumns.unit),
+        widthClass:
+          "min-w-[11rem] sm:min-w-[14rem] lg:min-w-[11rem] xl:min-w-[11.5rem] 2xl:min-w-[14rem]",
         sortValue: (row) => t(row.unit.name),
         render: (row) => (
           <button
             type="button"
             onClick={() => onSelectTargetUnit(row.unit.id)}
-            title={t(CONVERTER_COPY.setTargetUnit)}
+            aria-label={`${t(row.unit.name)} — ${t(CONVERTER_COPY.setTargetUnit)}`}
             className="metra-transition group flex min-w-0 flex-col items-start text-start cursor-pointer"
           >
             <span className="flex flex-wrap items-center gap-1.5">
@@ -172,13 +174,19 @@ export function MultiUnitMatrix({
       {
         id: "value",
         header: t(CONVERTER_COPY.matrixColumns.value),
-        align: "end",
+        align: isRtl ? "end" : "start",
         nowrap: true,
         sortValue: (row) => row.numericSortValue,
         render: (row) => (
-          <TechValue className="whitespace-nowrap font-semibold text-ink">
-            {row.formatted}
-          </TechValue>
+          <div
+            dir="ltr"
+            data-testid={`matrix-value-${row.unit.id}`}
+            className="max-w-[13rem] sm:max-w-[17rem] lg:max-w-[12.5rem] xl:max-w-[12.5rem] 2xl:max-w-[17rem] overflow-x-auto overflow-y-hidden metra-scrollbar text-left whitespace-nowrap py-0.5"
+          >
+            <TechValue className="whitespace-nowrap font-semibold text-ink">
+              {row.formatted}
+            </TechValue>
+          </div>
         ),
       },
       {
@@ -186,7 +194,7 @@ export function MultiUnitMatrix({
         header: t(CONVERTER_COPY.matrixColumns.copy),
         align: "center",
         nowrap: true,
-        widthClass: "w-14",
+        widthClass: "w-14 shrink-0",
         render: (row) => {
           const isCopied = copiedId === row.unit.id;
           return (

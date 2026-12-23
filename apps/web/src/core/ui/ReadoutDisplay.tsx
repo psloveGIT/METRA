@@ -1,4 +1,5 @@
 import { MicroLedStatus, type MicroLedTone } from "./MicroLedStatus";
+import { renderScientificSymbol } from "./symbolFormat";
 import { TechValue } from "./TechValue";
 
 export interface ReadoutDisplayProps {
@@ -41,7 +42,7 @@ export function ReadoutDisplay({
         </TechValue>
         {unit ? (
           <TechValue className="text-xs font-medium text-readout-muted shrink-0 whitespace-nowrap">
-            {unit}
+            {renderScientificSymbol(unit)}
           </TechValue>
         ) : null}
       </div>

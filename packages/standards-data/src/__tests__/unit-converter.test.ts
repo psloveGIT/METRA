@@ -141,6 +141,29 @@ describe("@metra/standards-data 21-quantity unit converter verification", () => 
       }),
     ).toBe(true);
     expect(convertUnit("25", pressure, "bar", "psi", { sigFigs: 6 }).formatted).toBe("362.594");
+    expect(convertUnit("1", pressure, "bar", "psi", { sigFigs: 2 }).formatted).toBe("15");
+    expect(convertUnit("1", pressure, "bar", "psi", { sigFigs: 3 }).formatted).toBe("14.5");
+    expect(convertUnit("1", pressure, "bar", "psi", { sigFigs: 4 }).formatted).toBe("14.50");
+    expect(convertUnit("1", pressure, "bar", "psi", { sigFigs: 5 }).formatted).toBe("14.504");
+    expect(convertUnit("1", pressure, "bar", "psi", { sigFigs: 6 }).formatted).toBe("14.5038");
+    expect(
+      convertUnit("1", pressure, "bar", "Pa", { sigFigs: 4, notation: "auto" }).formatted,
+    ).toBe("100000");
+    expect(
+      convertUnit("1", pressure, "bar", "Pa", { sigFigs: 4, notation: "fixed" }).formatted,
+    ).toBe("100000.0000");
+    expect(
+      convertUnit("1", pressure, "bar", "Pa", { sigFigs: 4, notation: "scientific" }).formatted,
+    ).toBe("1.000e+5");
+    expect(
+      convertUnit("1", pressure, "bar", "Pa", { sigFigs: 8, notation: "scientific" }).formatted,
+    ).toBe("1.0000000e+5");
+    expect(
+      convertUnit("1", pressure, "Pa", "GPa", { sigFigs: "full", notation: "fixed" }).formatted,
+    ).toBe("0.000000001");
+    expect(
+      convertUnit("1.2", length, "ft", "nmi", { sigFigs: 8, notation: "auto" }).formatted,
+    ).toBe("0.00019749460");
     expect(convertUnit("760", pressure, "Torr", "atm").value.toString()).toBe("1");
     expect(convertUnit("1", pressure, "mmHg", "Pa", { sigFigs: 7 }).formatted).toBe("133.3224");
     expect(convertUnit("1", pressure, "inHg", "Pa", { sigFigs: 7 }).formatted).toBe("3386.389");

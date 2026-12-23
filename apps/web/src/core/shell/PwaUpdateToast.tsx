@@ -5,6 +5,7 @@ import { RefreshCw, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const SW_RELOAD_FALLBACK_MS = 3000;
+const OFFLINE_READY_AUTO_DISMISS_MS = 4500;
 
 export function PwaUpdateToast() {
   const { t, dict } = useI18n();
@@ -48,6 +49,16 @@ export function PwaUpdateToast() {
   } = useRegisterSW({
     onNeedReload: triggerReloadOnce,
   });
+
+  useEffect(() => {
+    if (!offlineReady || needRefresh) return;
+    const timer = window.setTimeout(() => {
+      setOfflineReady(false);
+    }, OFFLINE_READY_AUTO_DISMISS_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [offlineReady, needRefresh, setOfflineReady]);
 
   if (!offlineReady && !needRefresh) {
     return null;

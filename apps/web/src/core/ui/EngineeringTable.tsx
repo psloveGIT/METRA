@@ -29,6 +29,7 @@ export interface EngineeringTableProps<T extends { readonly id: string }> {
   readonly searchPlaceholder?: string;
   readonly standardRef?: AnyStandardReference;
   readonly standardRefs?: readonly AnyStandardReference[];
+  readonly toolbarExtra?: ReactNode;
   readonly enableCompare?: boolean;
   readonly getCompareItem?: (row: T) => ComparisonCandidate;
   readonly initialSortColumnId?: string;
@@ -42,6 +43,7 @@ export function EngineeringTable<T extends { readonly id: string }>({
   searchPlaceholder,
   standardRef,
   standardRefs,
+  toolbarExtra,
   enableCompare = false,
   getCompareItem,
   initialSortColumnId,
@@ -162,41 +164,48 @@ export function EngineeringTable<T extends { readonly id: string }>({
 
   return (
     <div className={`flex flex-col gap-3 ${className}`.trim()}>
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full min-w-0 sm:flex-1 sm:max-w-xs">
-          <Search
-            className="pointer-events-none absolute top-1/2 start-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={searchPlaceholder ?? t(dict.table.searchPlaceholder)}
-            className="metra-transition metra-control-border border-border focus:border-accent bg-surface-recessed w-full rounded-[var(--radius-control)] py-1.5 ps-8 pe-3 text-xs text-ink outline-none placeholder:text-ink-subtle"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-          <span className="tabular-nums text-xs text-ink-muted">
-            {locale === "fa" ? (
-              toPersianDigits(String(filteredAndSortedRows.length))
-            ) : (
-              <TechValue>{filteredAndSortedRows.length}</TechValue>
-            )}{" "}
-            {t(dict.table.recordsCount)}
-          </span>
-          {scrollState.hasOverflow ? (
-            <span
-              data-testid="table-scroll-hint"
-              className="inline-flex items-center whitespace-nowrap rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2 py-0.5 text-[11px] font-medium text-accent"
-            >
-              {t(dict.table.swipeHint)}
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="relative min-w-[200px] flex-1 sm:max-w-sm">
+            <Search
+              className="pointer-events-none absolute top-1/2 start-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-subtle"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={searchPlaceholder ?? t(dict.table.searchPlaceholder)}
+              className="metra-transition metra-control-border border-border focus:border-accent bg-surface-recessed w-full rounded-[var(--radius-control)] py-1.5 ps-8 pe-3 text-xs text-ink outline-none placeholder:text-ink-subtle"
+            />
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <span className="tabular-nums text-xs text-ink-muted whitespace-nowrap">
+              {locale === "fa" ? (
+                toPersianDigits(String(filteredAndSortedRows.length))
+              ) : (
+                <TechValue>{filteredAndSortedRows.length}</TechValue>
+              )}{" "}
+              {t(dict.table.recordsCount)}
             </span>
-          ) : null}
-          {resolvedRefs.map((refItem) => (
-            <StandardBadge key={`${refItem.standard}-${refItem.edition}`} refData={refItem} />
-          ))}
+            {scrollState.hasOverflow ? (
+              <span
+                data-testid="table-scroll-hint"
+                className="inline-flex items-center whitespace-nowrap rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2 py-0.5 text-[11px] font-medium text-accent"
+              >
+                {t(dict.table.swipeHint)}
+              </span>
+            ) : null}
+          </div>
         </div>
+        {resolvedRefs.length > 0 || toolbarExtra ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {resolvedRefs.map((refItem) => (
+              <StandardBadge key={`${refItem.standard}-${refItem.edition}`} refData={refItem} />
+            ))}
+            {toolbarExtra}
+          </div>
+        ) : null}
       </div>
 
       <div className="relative metra-control-border border-border bg-surface overflow-hidden rounded-[var(--radius-control)]">
@@ -344,7 +353,7 @@ export function EngineeringTable<T extends { readonly id: string }>({
                         return (
                           <td
                             key={col.id}
-                            className={`px-2.5 py-2 sm:px-3.5 sm:py-2.5 align-middle text-ink ${alignClass} ${col.nowrap ? "whitespace-nowrap" : ""}`.trim()}
+                            className={`px-2.5 py-2 sm:px-3.5 sm:py-2.5 align-middle text-ink ${alignClass} ${col.nowrap ? "whitespace-nowrap" : ""} ${col.widthClass ?? ""}`.trim()}
                           >
                             {col.render(row)}
                           </td>

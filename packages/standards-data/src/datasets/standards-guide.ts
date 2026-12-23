@@ -1075,7 +1075,7 @@ export const standardsGuideDataset = defineDataset({
         {
           code: "NIST ITS-90 (Mono. 175)",
           meaning: {
-            fa: "چندجمله‌ای‌های رسمی تبدیل میلی‌ولت به دما برای ترموکوپل‌های نوع K، J، T، E، N، R، S و B",
+            fa: "چندجمله‌ای‌های رسمی تبدیل میلی‌ولت به دما برای ترموکوپل‌های نوع K, J, T, E, N, R, S و B",
             en: "Reference polynomial coefficients for Type K, J, T, E, N, R, S, and B thermocouples",
           },
         },

@@ -97,50 +97,14 @@ export function StandardBadge({ refData, compact = false, className = "" }: Stan
           </button>
         }
       >
-        <dl className="grid grid-cols-1 gap-3 text-sm">
-          <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3">
-            <dt className="text-xs text-ink-muted">{t(dict.standardModal.standard)}</dt>
-            <dd className="mt-1 font-semibold text-ink">
-              <TechValue>{refData.standard}</TechValue>
-            </dd>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3">
-              <dt className="text-xs text-ink-muted">{t(dict.standardModal.publisher)}</dt>
-              <dd className="mt-1 font-medium text-ink">
-                <TechValue>{refData.publisher}</TechValue>
+        <dl className="grid grid-cols-1 gap-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3 py-2">
+            <div>
+              <dt className="text-[11px] text-ink-muted">{t(dict.standardModal.standard)}</dt>
+              <dd className="mt-0.5 text-sm font-semibold text-ink">
+                <TechValue>{refData.standard}</TechValue>
               </dd>
             </div>
-            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3">
-              <dt className="text-xs text-ink-muted">{t(dict.standardModal.edition)}</dt>
-              <dd className="mt-1 font-medium text-ink">
-                <TechValue>{refData.edition}</TechValue>
-              </dd>
-            </div>
-          </div>
-          {refData.clause ? (
-            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3">
-              <dt className="text-xs text-ink-muted">{t(dict.standardModal.clause)}</dt>
-              <dd className="mt-1 text-ink">
-                <TechValue>{refData.clause}</TechValue>
-              </dd>
-            </div>
-          ) : null}
-          {refData.notes ? (
-            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3">
-              <dt className="text-xs text-ink-muted">{t(dict.standardModal.notes)}</dt>
-              <dd
-                dir={hasPersianOrArabic(refData.notes) ? undefined : "ltr"}
-                className={`mt-1 text-xs leading-relaxed text-ink ${
-                  hasPersianOrArabic(refData.notes) ? "" : "text-left"
-                }`.trim()}
-              >
-                {refData.notes}
-              </dd>
-            </div>
-          ) : null}
-          <div className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3 py-2.5">
-            <span className="text-xs text-ink-muted">{t(dict.standardModal.status)}</span>
             <MicroLedStatus
               status={verified ? "nominal" : "warning"}
               label={
@@ -148,6 +112,43 @@ export function StandardBadge({ refData, compact = false, className = "" }: Stan
               }
             />
           </div>
+          <div
+            className={`grid grid-cols-2 gap-2 ${refData.clause ? "sm:grid-cols-3" : ""}`.trim()}
+          >
+            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2.5 py-2">
+              <dt className="text-[11px] text-ink-muted">{t(dict.standardModal.publisher)}</dt>
+              <dd className="mt-0.5 font-medium text-ink">
+                <TechValue>{refData.publisher}</TechValue>
+              </dd>
+            </div>
+            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2.5 py-2">
+              <dt className="text-[11px] text-ink-muted">{t(dict.standardModal.edition)}</dt>
+              <dd className="mt-0.5 font-medium text-ink">
+                <TechValue>{refData.edition}</TechValue>
+              </dd>
+            </div>
+            {refData.clause ? (
+              <div className="col-span-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2.5 py-2 sm:col-span-1">
+                <dt className="text-[11px] text-ink-muted">{t(dict.standardModal.clause)}</dt>
+                <dd className="mt-0.5 font-medium text-ink">
+                  <TechValue>{refData.clause}</TechValue>
+                </dd>
+              </div>
+            ) : null}
+          </div>
+          {refData.notes ? (
+            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2.5 py-2">
+              <dt className="text-[11px] text-ink-muted">{t(dict.standardModal.notes)}</dt>
+              <dd
+                dir={hasPersianOrArabic(refData.notes) ? undefined : "ltr"}
+                className={`mt-0.5 text-xs leading-relaxed text-ink ${
+                  hasPersianOrArabic(refData.notes) ? "" : "text-left"
+                }`.trim()}
+              >
+                {refData.notes}
+              </dd>
+            </div>
+          ) : null}
         </dl>
 
         {guideLoading || guide ? (

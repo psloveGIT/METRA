@@ -586,11 +586,6 @@ body {
 }
 
 /* Slim Theme-Matched Scrollbars */
-.metra-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: var(--metra-border-strong) transparent;
-}
-
 .metra-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -603,6 +598,21 @@ body {
 .metra-scrollbar::-webkit-scrollbar-thumb {
   background-color: var(--metra-border-strong);
   border-radius: 999px;
+}
+
+.metra-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--metra-ink-subtle);
+}
+
+.metra-scrollbar::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .metra-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--metra-border-strong) transparent;
+  }
 }
 
 /* Swiss Precision Calibration Ruler Ticks */

@@ -198,8 +198,8 @@ export const MECHANICAL_QUANTITIES: readonly QuantityDefinition[] = [
         aliases: ["mmHg", "mmhg", "میلی‌متر جیوه", "میلیمتر جیوه"],
         exact: false,
         referenceCondition: {
-          fa: "مقدار قراردادی در 0 °C با چگالی جیوه 13595.1 kg/m³ و g_n = 9.80665 m/s² (NIST SP 811: 1.333224×10² Pa)",
-          en: "Conventional value at 0 °C (ρ = 13 595.1 kg/m³, g_n = 9.80665 m/s²; NIST SP 811 B.8: 1.333 224×10² Pa)",
+          fa: "مقدار قراردادی در 0 °C با چگالی جیوه 13595.1 kg/m³ و gₙ = 9.80665 m/s² (معادل 1.333224×10² Pa مطابق NIST SP 811)",
+          en: "Conventional value at 0 °C (ρ = 13 595.1 kg/m³, gₙ = 9.80665 m/s²; NIST SP 811 B.8: 1.333 224×10² Pa)",
         },
       },
       {
@@ -210,7 +210,7 @@ export const MECHANICAL_QUANTITIES: readonly QuantityDefinition[] = [
         aliases: ["inHg", "inhg", "اینچ جیوه"],
         exact: false,
         referenceCondition: {
-          fa: "مقدار قراردادی در 0 °C (25.4 × mmHg؛ NIST SP 811: 3.386389×10³ Pa)",
+          fa: "مقدار قراردادی در 0 °C برابر 25.4 × mmHg (معادل 3.386389×10³ Pa مطابق NIST SP 811)",
           en: "Conventional value at 0 °C (25.4 × mmHg; NIST SP 811 B.8: 3.386 389×10³ Pa)",
         },
       },
@@ -222,8 +222,8 @@ export const MECHANICAL_QUANTITIES: readonly QuantityDefinition[] = [
         aliases: ["mmH2O", "mmh2o", "mmwc", "میلی‌متر آب", "میلیمتر آب"],
         exact: true,
         referenceCondition: {
-          fa: "مقدار قراردادی دقیق در 4 °C با چگالی آب 1000 kg/m³ و g_n = 9.80665 m/s²",
-          en: "Exact conventional value at 4 °C (ρ = 1000 kg/m³, g_n = 9.80665 m/s²; NIST SP 811 B.8)",
+          fa: "مقدار قراردادی دقیق در 4 °C با چگالی آب 1000 kg/m³ و gₙ = 9.80665 m/s²",
+          en: "Exact conventional value at 4 °C (ρ = 1000 kg/m³, gₙ = 9.80665 m/s²; NIST SP 811 B.8)",
         },
       },
       {
@@ -234,7 +234,7 @@ export const MECHANICAL_QUANTITIES: readonly QuantityDefinition[] = [
         aliases: ["inH2O", "inh2o", "inwc", "اینچ آب"],
         exact: true,
         referenceCondition: {
-          fa: "مقدار قراردادی در 4 °C (25.4 × 9.80665 Pa؛ NIST SP 811: 2.490889×10² Pa)",
+          fa: "مقدار قراردادی در 4 °C برابر 25.4 × mmH₂O (معادل 2.490889×10² Pa مطابق NIST SP 811)",
           en: "Conventional value at 4 °C / 39.2 °F (25.4 × mmH₂O; NIST SP 811 B.8: 2.490 889×10² Pa)",
         },
       },

@@ -73,6 +73,31 @@ describe("Decimal.js engineering arithmetic", () => {
     expect(roundSigFigs("1234.56", 3).toString()).toBe("1230");
     expect(formatEngineering("299792458", { notation: "scientific", sigFigs: 4 })).toBe("2.998e+8");
     expect(formatPercent("0.985", 2, true)).toBe("98.5%");
+
+    // Preserve significant trailing zeros in auto mode for inexact rounded values
+    expect(formatEngineering("14.5037737730209222", { sigFigs: 4, notation: "auto" })).toBe(
+      "14.50",
+    );
+    expect(formatEngineering("0.00019749460043196544", { sigFigs: 8, notation: "auto" })).toBe(
+      "0.00019749460",
+    );
+    // Keep exact terminating values clean in auto mode
+    expect(formatEngineering("100000", { sigFigs: 4, notation: "auto" })).toBe("100000");
+    expect(formatEngineering("0.01", { sigFigs: 4, notation: "auto" })).toBe("0.01");
+    // Preserve N significant figures in scientific notation
+    expect(formatEngineering("100000", { sigFigs: 4, notation: "scientific" })).toBe("1.000e+5");
+    expect(formatEngineering("100000", { sigFigs: 8, notation: "scientific" })).toBe(
+      "1.0000000e+5",
+    );
+    // Guard extreme magnitudes in fixed notation
+    expect(formatEngineering("1e500", { notation: "fixed", decimalPlaces: 2 })).toBe("1e+500");
+    expect(
+      formatEngineering("1e500", {
+        notation: "fixed",
+        decimalPlaces: 2,
+        trimTrailingZeros: false,
+      }),
+    ).toBe("1.00e+500");
   });
 
   it("supports hybrid relative/absolute tolerances and rejects negative tolerance in approxEqual", () => {

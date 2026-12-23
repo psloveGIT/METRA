@@ -1,11 +1,5 @@
 import { useI18n } from "@core/i18n/useI18n";
-import {
-  renderBidiProse,
-  renderScientificSymbol,
-  SegmentedControl,
-  SurfaceCard,
-  TechValue,
-} from "@core/ui";
+import { renderBidiProse, renderScientificSymbol, SurfaceCard, TechValue } from "@core/ui";
 import { normalizeForSearch, toPersianDigits } from "@metra/engineering-core";
 import type { QuantityDefinition } from "@metra/engineering-core/converters";
 import { QUANTITY_GROUP_ORDER } from "@metra/standards-data/unit-converter";
@@ -64,15 +58,30 @@ export function QuantitySelector({
       subtitle={t(CONVERTER_COPY.quantitySelectorSubtitle)}
       code="21×"
     >
-      <div className="flex flex-col gap-3">
-        <SegmentedControl
-          options={groupOptions}
-          value={groupFilter}
-          onChange={setGroupFilter}
-          ariaLabel={t(CONVERTER_COPY.quantitySelectorTitle)}
-          size="sm"
-          gridClassName="grid-cols-3 sm:grid-cols-6 lg:grid-cols-2"
-        />
+      <div className="flex flex-col gap-2.5">
+        <fieldset
+          aria-label={t(CONVERTER_COPY.quantitySelectorTitle)}
+          className="flex flex-wrap gap-1.5 border-0 p-0 m-0"
+        >
+          {groupOptions.map((opt) => {
+            const selected = opt.value === groupFilter;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setGroupFilter(opt.value)}
+                className={`metra-transition metra-control-border rounded-[var(--radius-control)] px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                  selected
+                    ? "border-accent bg-accent text-accent-fg"
+                    : "border-border bg-surface-recessed text-ink-muted hover:border-border-strong hover:text-ink"
+                }`.trim()}
+              >
+                {renderBidiProse(opt.label, isRtl)}
+              </button>
+            );
+          })}
+        </fieldset>
 
         <div className="relative">
           <Search
@@ -110,7 +119,7 @@ export function QuantitySelector({
                   data-testid={`quantity-option-${qty.id}`}
                   aria-pressed={selected}
                   onClick={() => onSelectQuantity(qty.id)}
-                  className={`metra-transition flex w-full items-center justify-between gap-2 rounded-[var(--radius-control)] metra-control-border px-2.5 py-2 text-start cursor-pointer ${
+                  className={`metra-transition flex w-full items-center justify-between gap-2 rounded-[var(--radius-control)] metra-control-border px-2.5 py-1.5 text-start cursor-pointer ${
                     selected
                       ? "border-accent bg-accent-soft text-ink"
                       : "border-transparent hover:border-border hover:bg-surface-recessed text-ink-muted hover:text-ink"

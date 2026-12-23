@@ -52,12 +52,12 @@ export function UnitInput({
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`.trim()}>
-      <label htmlFor={inputId} className="text-xs font-medium text-ink-muted">
+      <label htmlFor={inputId} className="text-xs leading-4 font-medium text-ink-muted">
         {label}
       </label>
       <div
         dir="ltr"
-        className={`metra-transition metra-control-border ${borderClass} bg-surface-recessed flex items-stretch overflow-hidden rounded-[var(--radius-control)]`}
+        className={`metra-transition metra-control-border ${borderClass} bg-surface-recessed flex h-[38px] items-stretch overflow-hidden rounded-[var(--radius-control)]`}
       >
         <input
           id={inputId}
@@ -74,7 +74,7 @@ export function UnitInput({
             const raw = e.target.value;
             onChange(raw, normalizeNumericInput(raw));
           }}
-          className={`${hasPersianDigits ? "" : "font-mono"} tabular-nums min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-ink outline-none placeholder:text-ink-subtle disabled:opacity-50`.trim()}
+          className={`${hasPersianDigits ? "" : "font-mono"} tabular-nums min-w-0 flex-1 bg-transparent px-3 py-2 text-left text-sm text-ink outline-none placeholder:text-ink-subtle disabled:opacity-50`.trim()}
         />
         {units && units.length > 0 && onUnitChange ? (
           <select
@@ -84,7 +84,7 @@ export function UnitInput({
             value={selectedUnitId}
             disabled={disabled}
             onChange={(e) => onUnitChange(e.target.value)}
-            className="font-mono metra-border-s border-border bg-surface px-2.5 py-2 text-xs font-medium text-ink outline-none cursor-pointer"
+            className="font-mono metra-border-s border-border bg-surface max-w-[9.5rem] shrink-0 px-2.5 py-2 text-xs font-medium text-ink outline-none cursor-pointer"
           >
             {units.map((u) => (
               <option key={u.id} value={u.id}>

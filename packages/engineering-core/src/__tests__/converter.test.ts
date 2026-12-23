@@ -284,12 +284,42 @@ describe("@metra/engineering-core unit conversion engine", () => {
     expect(formatConversionValue(p25.value, { sigFigs: 3, notation: "scientific" })).toBe(
       "3.63e+2",
     );
-    expect(formatConversionValue(p25.value, { sigFigs: 6, notation: "fixed" })).toBe("362.594");
+    expect(formatConversionValue(p25.value, { sigFigs: 6, notation: "fixed" })).toBe("362.594344");
     expect(
       formatConversionValue(p25.value, { sigFigs: "full", notation: "auto" }).startsWith(
         "362.594344",
       ),
     ).toBe(true);
+
+    // 1 bar -> psi sig figs progression preserving trailing significant zeros
+    const p1 = convertUnit("1", pressure, "bar", "psi");
+    expect(formatConversionValue(p1.value, { sigFigs: 2, notation: "auto" })).toBe("15");
+    expect(formatConversionValue(p1.value, { sigFigs: 3, notation: "auto" })).toBe("14.5");
+    expect(formatConversionValue(p1.value, { sigFigs: 4, notation: "auto" })).toBe("14.50");
+    expect(formatConversionValue(p1.value, { sigFigs: 5, notation: "auto" })).toBe("14.504");
+    expect(formatConversionValue(p1.value, { sigFigs: 6, notation: "auto" })).toBe("14.5038");
+
+    // Fixed vs Auto distinction and Full + Fixed non-exponential output
+    expect(formatConversionValue("100000", { sigFigs: 4, notation: "auto" })).toBe("100000");
+    expect(formatConversionValue("100000", { sigFigs: 4, notation: "fixed" })).toBe("100000.0000");
+    expect(formatConversionValue(p1.value, { sigFigs: 4, notation: "fixed" })).toBe("14.5038");
+    expect(formatConversionValue("1e-9", { sigFigs: "full", notation: "fixed" })).toBe(
+      "0.000000001",
+    );
+
+    // Scientific notation preserves N significant figures
+    expect(formatConversionValue("100000", { sigFigs: 4, notation: "scientific" })).toBe(
+      "1.000e+5",
+    );
+    expect(formatConversionValue(p1.value, { sigFigs: 4, notation: "scientific" })).toBe(
+      "1.450e+1",
+    );
+    expect(formatConversionValue("100000", { sigFigs: 8, notation: "scientific" })).toBe(
+      "1.0000000e+5",
+    );
+    expect(formatConversionValue("100000", { sigFigs: "full", notation: "scientific" })).toBe(
+      "1e+5",
+    );
 
     const bar = pressure.units.find((u) => u.id === "bar");
     const pa = pressure.units.find((u) => u.id === "Pa");

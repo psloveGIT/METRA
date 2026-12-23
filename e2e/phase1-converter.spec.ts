@@ -79,18 +79,34 @@ test.describe("METRA Phase 1 — MOD-01 Universal Unit Converter E2E", () => {
       readoutScrollCheck.clientHeight + 1,
     );
 
-    // Sig-fig and notation controls
+    // Sig-fig and notation controls (including trailing significant zeros and Fixed vs Auto)
+    await input.fill("1");
     await page
       .getByTestId("sigfigs-control")
       .getByRole("button", { name: /^[3۳]$/ })
       .click();
-    await expect(readout).toContainText("363");
+    await expect(readout.locator('bdi[dir="ltr"]').first()).toHaveText("14.5");
+
+    await page
+      .getByTestId("sigfigs-control")
+      .getByRole("button", { name: /^[4۴]$/ })
+      .click();
+    await expect(readout.locator('bdi[dir="ltr"]').first()).toHaveText("14.50");
+    await expect(page.getByTestId("matrix-value-Pa")).toHaveText("100000");
+
+    await page
+      .getByTestId("notation-control")
+      .getByRole("button", { name: /ثابت|Fixed/ })
+      .click();
+    await expect(readout.locator('bdi[dir="ltr"]').first()).toHaveText("14.5038");
+    await expect(page.getByTestId("matrix-value-Pa")).toHaveText("100000.0000");
 
     await page
       .getByTestId("notation-control")
       .getByRole("button", { name: /علمی|Scientific/ })
       .click();
-    await expect(readout).toContainText("3.63e+2");
+    await expect(readout.locator('bdi[dir="ltr"]').first()).toHaveText("1.450e+1");
+    await expect(page.getByTestId("matrix-value-Pa")).toHaveText("1.000e+5");
 
     await page
       .getByTestId("notation-control")
@@ -100,6 +116,46 @@ test.describe("METRA Phase 1 — MOD-01 Universal Unit Converter E2E", () => {
       .getByTestId("sigfigs-control")
       .getByRole("button", { name: /کامل|Full/ })
       .click();
+    await expect(page.getByTestId("matrix-value-Pa")).toHaveAttribute("dir", "ltr");
+    const matrixPaMetrics = await page.getByTestId("matrix-value-Pa").evaluate((el) => ({
+      dir: el.getAttribute("dir"),
+      scrollLeft: el.scrollLeft,
+      text: el.textContent?.trim() ?? "",
+    }));
+    expect(matrixPaMetrics.dir).toBe("ltr");
+    expect(matrixPaMetrics.scrollLeft).toBe(0);
+    expect(matrixPaMetrics.text).toBe("100000");
+
+    const copyBtnBox = await page.getByTestId("copy-unit-psi").boundingBox();
+    const viewport = page.viewportSize();
+    expect(copyBtnBox).not.toBeNull();
+    expect(copyBtnBox?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((copyBtnBox?.x ?? 0) + (copyBtnBox?.width ?? 0)).toBeLessThanOrEqual(
+      viewport?.width ?? 1280,
+    );
+
+    const matrixSearchBox = await page.getByRole("searchbox").first().boundingBox();
+    expect(matrixSearchBox?.width ?? 0).toBeGreaterThanOrEqual(200);
+
+    const unitTitleCount = await page.locator("table tbody td button[title]").count();
+    expect(unitTitleCount).toBe(0);
+
+    // Empty input is neutral (no alert, readout shows —); invalid input shows alert without row shift
+    const swapBoxBefore = await page.getByTestId("swap-units-button").boundingBox();
+    const toSelectBoxBefore = await page.getByTestId("to-unit-select").boundingBox();
+    await input.fill("");
+    await expect(page.locator('[role="alert"]')).toHaveCount(0);
+    await expect(readout.locator('bdi[dir="ltr"]').first()).toHaveText("—");
+    await input.fill("kkjk");
+    await expect(page.locator('[role="alert"]')).toBeVisible();
+    const swapBoxAfter = await page.getByTestId("swap-units-button").boundingBox();
+    const toSelectBoxAfter = await page.getByTestId("to-unit-select").boundingBox();
+    expect(Math.abs((swapBoxAfter?.y ?? 0) - (swapBoxBefore?.y ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs((toSelectBoxAfter?.y ?? 0) - (toSelectBoxBefore?.y ?? 0))).toBeLessThanOrEqual(
+      1,
+    );
+
+    await input.fill("25");
     await expect(readout).toContainText("362.594344");
 
     // Switch to Temperature and enter Persian digits ۱۰۰

@@ -1,8 +1,9 @@
 import type { ConversionHistoryRecord } from "@core/db/metraDb";
 import { useI18n } from "@core/i18n/useI18n";
-import { renderBidiProse, SurfaceCard, TechValue } from "@core/ui";
+import { renderBidiProse, renderScientificSymbol, SurfaceCard } from "@core/ui";
+import { hasPersianOrArabic } from "@metra/engineering-core";
 import { getQuantityById } from "@metra/standards-data/unit-converter";
-import { History, Trash2 } from "lucide-react";
+import { ArrowRight, History, Trash2 } from "lucide-react";
 import { CONVERTER_COPY } from "./copy";
 
 export interface HistoryPanelProps {
@@ -68,9 +69,22 @@ export function HistoryPanel({ items, onRestore, onDelete, onClearAll }: History
                   aria-label={`${t(CONVERTER_COPY.restoreHistoryItem)}: ${expr}`}
                   className="metra-transition min-w-0 flex-1 rounded-[var(--radius-control)] px-2 py-1 text-start hover:bg-surface cursor-pointer"
                 >
-                  <TechValue className="block max-w-full overflow-x-auto whitespace-nowrap text-xs font-semibold text-ink metra-scrollbar">
-                    {expr}
-                  </TechValue>
+                  <bdi
+                    dir="ltr"
+                    className={`inline-flex max-w-full items-center gap-1.5 overflow-x-auto overflow-y-hidden whitespace-nowrap tabular-nums text-xs font-semibold text-ink metra-scrollbar py-0.5 ${
+                      hasPersianOrArabic(item.inputValue) ? "" : "font-mono"
+                    }`.trim()}
+                  >
+                    <span>
+                      {deltaPrefix}
+                      {item.inputValue} {renderScientificSymbol(fromLabel)}
+                    </span>
+                    <ArrowRight className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+                    <span>
+                      {deltaPrefix}
+                      {item.outputValue} {renderScientificSymbol(toLabel)}
+                    </span>
+                  </bdi>
                   {qty ? (
                     <span className="mt-0.5 block truncate text-[11px] text-ink-muted">
                       {renderBidiProse(t(qty.name), isRtl)}

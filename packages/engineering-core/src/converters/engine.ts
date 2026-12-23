@@ -269,10 +269,32 @@ export function formatConversionValue(
 ): string {
   const sigFigs = options.sigFigs === "full" ? undefined : (options.sigFigs ?? 6);
   const notation = options.notation ?? "auto";
+
+  if (notation === "fixed") {
+    if (sigFigs !== undefined) {
+      return formatEngineering(value, {
+        decimalPlaces: sigFigs,
+        notation: "fixed",
+        trimTrailingZeros: false,
+      });
+    }
+    return formatEngineering(value, {
+      notation: "fixed",
+      trimTrailingZeros: true,
+    });
+  }
+
+  if (notation === "scientific") {
+    return formatEngineering(value, {
+      sigFigs,
+      notation: "scientific",
+      trimTrailingZeros: sigFigs === undefined,
+    });
+  }
+
   return formatEngineering(value, {
     sigFigs,
-    notation,
-    trimTrailingZeros: true,
+    notation: "auto",
   });
 }
 

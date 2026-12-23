@@ -5,6 +5,7 @@ import {
   MicroLedStatus,
   ReadoutDisplay,
   renderBidiProse,
+  renderScientificSymbol,
   SegmentedControl,
   StandardBadge,
   SurfaceCard,
@@ -169,10 +170,12 @@ export default function ConverterModuleView() {
   }, [fromUnitId, toUnitId]);
 
   const normalizedInput = useMemo(() => normalizeNumericInput(inputValue), [inputValue]);
+  const isInputEmpty = inputValue.trim().length === 0;
   const isInputValid = useMemo(
-    () => normalizedInput.length > 0 && tryDec(normalizedInput) !== null,
-    [normalizedInput],
+    () => !isInputEmpty && normalizedInput.length > 0 && tryDec(normalizedInput) !== null,
+    [isInputEmpty, normalizedInput],
   );
+  const hasInputError = !isInputEmpty && !isInputValid;
 
   const activeMode: ConversionMode = activeQuantity?.supportsDelta
     ? mode === "delta"
@@ -545,7 +548,7 @@ export default function ConverterModuleView() {
               </div>
 
               <form onSubmit={handleFormSubmit} className="flex flex-col gap-4">
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-start">
                   <div className="md:col-span-5">
                     <UnitInput
                       label={t(CONVERTER_COPY.inputLabel)}
@@ -557,11 +560,17 @@ export default function ConverterModuleView() {
                       inputTestId="converter-input"
                       selectTestId="from-unit-select"
                       selectAriaLabel={t(CONVERTER_COPY.fromUnitAria)}
-                      error={isInputValid ? undefined : t(CONVERTER_COPY.invalidInputError)}
+                      error={hasInputError ? t(CONVERTER_COPY.invalidInputError) : undefined}
                     />
                   </div>
 
-                  <div className="flex justify-center md:col-span-2 md:pb-0.5">
+                  <div className="flex flex-col gap-1.5 md:col-span-2 md:items-center">
+                    <span
+                      aria-hidden="true"
+                      className="hidden text-xs leading-4 select-none md:block"
+                    >
+                      &nbsp;
+                    </span>
                     <button
                       type="button"
                       data-testid="swap-units-button"
@@ -578,7 +587,10 @@ export default function ConverterModuleView() {
                   </div>
 
                   <div className="flex flex-col gap-1.5 md:col-span-5">
-                    <label htmlFor={targetSelectId} className="text-xs font-medium text-ink-muted">
+                    <label
+                      htmlFor={targetSelectId}
+                      className="text-xs leading-4 font-medium text-ink-muted"
+                    >
                       {t(CONVERTER_COPY.targetUnitLabel)}
                     </label>
                     <select
@@ -605,11 +617,13 @@ export default function ConverterModuleView() {
                       value={conversion ? conversion.formatted : "—"}
                       unit={readoutUnitLabel}
                       status={
-                        !isInputValid
+                        hasInputError
                           ? "limit"
-                          : conversion?.belowAbsoluteZero
-                            ? "warning"
-                            : "nominal"
+                          : isInputEmpty
+                            ? "idle"
+                            : conversion?.belowAbsoluteZero
+                              ? "warning"
+                              : "nominal"
                       }
                       size="lg"
                     />
@@ -664,14 +678,15 @@ export default function ConverterModuleView() {
                     dir="ltr"
                     className="block max-w-full font-mono tabular-nums overflow-x-auto overflow-y-hidden whitespace-nowrap py-0.5 text-xs font-medium text-ink metra-scrollbar"
                   >
-                    {equation}
+                    {renderScientificSymbol(equation)}
                   </bdi>
                 </div>
                 {referenceConditions.map((note) => (
                   <p key={note.symbol} className="text-[11px] leading-relaxed text-ink-muted">
-                    <TechValue className="me-1.5 font-semibold text-accent">
-                      {note.symbol}
+                    <TechValue className="font-semibold text-accent">
+                      {renderScientificSymbol(note.symbol)}
                     </TechValue>
+                    <span>: </span>
                     {renderBidiProse(note.text, isRtl)}
                   </p>
                 ))}

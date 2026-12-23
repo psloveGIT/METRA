@@ -4,18 +4,25 @@ export interface BidiSegment {
 }
 
 const GREEK = "ΔµρΩνσ";
-const SUBSUP = "₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻";
+const SUBSUP = "₀-₉ₐₑₒₓₕₖₗₘₙₚₛₜ⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺";
 const ALNUM = `A-Za-z0-9${GREEK}${SUBSUP}`;
-const SIGN = "[+-−]?";
+const SIGN = "[-+−]?";
 
-const LATIN_PAREN = String.raw`\([${ALNUM}°%+×/–—.,:_&↔·=\s-]*[${ALNUM}°%][${ALNUM}°%+×/–—.,:_&↔·=\s-]*\)`;
+const LATIN_PAREN = String.raw`\((?=[${ALNUM}°%+×/–—.,:_&↔·=\s-]*[${ALNUM}°%])[${ALNUM}°%+×/–—.,:_&↔·=\s-]+\)`;
 const LATIN_WORD = `[${ALNUM}°%](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?`;
 const NUM_EXPR = String.raw`${SIGN}\d+(?:[.,]\d+)?(?:[–-]\d+(?:[.,]\d+)?|/\d+(?:[.,]\d+)?|×10[${SUBSUP}\d+-]+)?`;
-const LATIN_RUN_START = String.raw`(?:${NUM_EXPR}\s+)?[A-Za-z°${GREEK}](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?|${NUM_EXPR}%|(?<![A-Za-z0-9])[-−]\d+(?:[.,]\d+)?(?:\s+[A-Za-z°${GREEK}](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?)?`;
 const LATIN_OP_JOIN = String.raw`\s*[/&↔·=×]\s*`;
+const LATIN_RUN_START = [
+  String.raw`(?:${NUM_EXPR}\s+)?[A-Za-z°${GREEK}](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?`,
+  String.raw`${SIGN}\d+(?:[.,]\d+)?(?:/\d+(?:[.,]\d+)?|×10[${SUBSUP}\d+-]+)`,
+  `${NUM_EXPR}(?:${LATIN_OP_JOIN}(?:${NUM_EXPR}|${LATIN_WORD}))+`,
+  `${NUM_EXPR}%`,
+  String.raw`(?<![A-Za-z0-9])[-−]\d+(?:[.,]\d+)?(?:\s+[A-Za-z°${GREEK}](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?)?`,
+].join("|");
+const LATIN_CONTINUATION = String.raw`(?:${LATIN_OP_JOIN}|[,:]\s+)(?:${NUM_EXPR}|${LATIN_WORD}|${LATIN_PAREN})|\s+(?:${NUM_EXPR}|${LATIN_WORD})|\s*${LATIN_PAREN}`;
 
 const INLINE_LTR_TOKEN_RE = new RegExp(
-  `(?:${LATIN_RUN_START})(?:${LATIN_OP_JOIN}(?:${LATIN_WORD}|${LATIN_PAREN})|\\s+(?:${LATIN_WORD})|\\s*${LATIN_PAREN})*|${LATIN_PAREN}|\\b\\d+\\+`,
+  `(?:${LATIN_RUN_START})(?:${LATIN_CONTINUATION})*|${LATIN_PAREN}|\\b\\d+\\+`,
   "g",
 );
 

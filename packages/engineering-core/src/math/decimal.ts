@@ -202,19 +202,36 @@ function trimDecimalString(raw: string): string {
   return trimmed === "-0" || trimmed === "" ? "0" : trimmed;
 }
 
+const MAX_FIXED_EXPONENT = 120;
+
 function formatFixedValue(
   d: Decimal,
   decimalPlaces: number | undefined,
   sigFigs: number | undefined,
-  trimTrailingZeros: boolean,
+  shouldTrim: boolean,
   rounding: RoundingMode,
 ): string {
+  if (d.e > MAX_FIXED_EXPONENT) {
+    if (decimalPlaces !== undefined) {
+      return d.toExponential(decimalPlaces, rounding);
+    }
+    if (sigFigs !== undefined) {
+      return d.toExponential(Math.max(0, sigFigs - 1), rounding);
+    }
+    return d.toExponential();
+  }
   if (decimalPlaces !== undefined) {
     return d.toFixed(decimalPlaces, rounding);
   }
-  if (sigFigs !== undefined && !trimTrailingZeros) {
+  if (sigFigs !== undefined && !shouldTrim) {
+    if (d.e < -MAX_FIXED_EXPONENT) {
+      return d.toExponential(Math.max(0, sigFigs - 1), rounding);
+    }
     const dp = Math.max(0, sigFigs - 1 - d.e);
     return d.toFixed(dp, rounding);
+  }
+  if (d.e < -MAX_FIXED_EXPONENT) {
+    return d.toExponential();
   }
   return d.toFixed();
 }
@@ -226,22 +243,35 @@ export function formatEngineering(
   const {
     sigFigs,
     decimalPlaces,
-    trimTrailingZeros = true,
+    trimTrailingZeros,
     notation = "auto",
     expThresholdHigh = 1e9,
     expThresholdLow = 1e-4,
     rounding = Decimal.ROUND_HALF_EVEN,
   } = options;
 
-  let d = dec(value);
+  const raw = dec(value);
+  let d = raw;
   if (decimalPlaces !== undefined) {
-    d = roundDecimal(d, decimalPlaces, rounding);
+    d = roundDecimal(raw, decimalPlaces, rounding);
   } else if (sigFigs !== undefined) {
-    d = roundSigFigs(d, sigFigs, rounding);
+    d = roundSigFigs(raw, sigFigs, rounding);
   }
 
+  const isInexact = !d.equals(raw);
+  const shouldTrim =
+    trimTrailingZeros !== undefined
+      ? trimTrailingZeros
+      : decimalPlaces !== undefined
+        ? true
+        : sigFigs !== undefined
+          ? notation === "auto"
+            ? !isInexact
+            : false
+          : true;
+
   if (d.isZero()) {
-    if (!trimTrailingZeros) {
+    if (!shouldTrim) {
       if (decimalPlaces !== undefined && decimalPlaces > 0) {
         return `0.${"0".repeat(decimalPlaces)}`;
       }
@@ -262,7 +292,7 @@ export function formatEngineering(
       formatted = d.toExponential();
     }
   } else if (notation === "fixed") {
-    formatted = formatFixedValue(d, decimalPlaces, sigFigs, trimTrailingZeros, rounding);
+    formatted = formatFixedValue(d, decimalPlaces, sigFigs, shouldTrim, rounding);
   } else {
     const absD = d.abs();
     const useExp = absD.gte(expThresholdHigh) || absD.lt(expThresholdLow);
@@ -275,12 +305,12 @@ export function formatEngineering(
         formatted = d.toExponential();
       }
     } else {
-      formatted = formatFixedValue(d, decimalPlaces, sigFigs, trimTrailingZeros, rounding);
+      formatted = formatFixedValue(d, decimalPlaces, sigFigs, shouldTrim, rounding);
     }
   }
 
   const normalizedZero = formatted === "-0" ? "0" : formatted;
-  return trimTrailingZeros ? trimDecimalString(normalizedZero) : normalizedZero;
+  return shouldTrim ? trimDecimalString(normalizedZero) : normalizedZero;
 }
 
 export function formatPercent(value: DecimalInput, decimalPlaces = 2, isRatio = false): string {

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { splitBidiSegments } from "./bidi";
+import { renderScientificSymbol } from "./symbolFormat";
 
 export function renderBidiProse(text: string, isRtl: boolean): ReactNode {
   if (!isRtl) {
-    return text;
+    return renderScientificSymbol(text);
   }
 
   const segments = splitBidiSegments(text);
@@ -17,7 +18,7 @@ export function renderBidiProse(text: string, isRtl: boolean): ReactNode {
     offset += segment.text.length;
     return segment.isLtr ? (
       <bdi key={key} dir="ltr">
-        {segment.text}
+        {renderScientificSymbol(segment.text)}
       </bdi>
     ) : (
       segment.text
