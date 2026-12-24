@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { splitBidiSegments } from "./bidi";
+import { renderScientificSymbol } from "./symbolFormat";
 
 function ltrTokens(text: string): string[] {
   return splitBidiSegments(text)
@@ -80,6 +81,9 @@ describe("splitBidiSegments BiDi grouping", () => {
       ["دقیقاً برابر 1/760 اتمسفر استاندارد", ["1/760"]],
       ["مطابق NIST SP 811 دقیقاً برابر 1.054804×10⁸ ژول", ["NIST SP 811", "1.054804×10⁸"]],
       ["نواحی خطرناک گازی Class I, Division 1 در استاندارد آمریکا", ["Class I, Division 1"]],
+      ["خارج از محدوده مجاز (20–68 HRC)", ["(20–68 HRC)"]],
+      ["مجموع نباید از 100% بیشتر شود.", ["100%"]],
+      ["ASTM A335 P91 — ASTM A335 / A213 (T91)", ["ASTM A335 P91", "ASTM A335 / A213 (T91)"]],
       ["نسخه فاز1", []],
     ];
 
@@ -92,5 +96,14 @@ describe("splitBidiSegments BiDi grouping", () => {
 
   it("preserves pure Persian prose as a single non-LTR segment", () => {
     expect(splitBidiSegments("فقط متن فارسی")).toEqual([{ text: "فقط متن فارسی", isLtr: false }]);
+  });
+
+  it("renders PREN_W with a true W subscript without raw underscore", () => {
+    const rendered = renderScientificSymbol("PREN_W (با تنگستن)");
+    expect(Array.isArray(rendered)).toBe(true);
+    const json = JSON.stringify(rendered);
+    expect(json).toContain('"PREN"');
+    expect(json).toContain('"type":"sub"');
+    expect(json).toContain('"children":"W"');
   });
 });

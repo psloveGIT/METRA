@@ -9,6 +9,7 @@ import {
 } from "@metra/engineering-core";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, Plus, Search } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { renderBidiProse } from "./BidiText";
 import { StandardBadge } from "./StandardBadge";
 import { TechValue } from "./TechValue";
 
@@ -27,6 +28,7 @@ export interface EngineeringTableProps<T extends { readonly id: string }> {
   readonly columns: readonly EngineeringTableColumn<T>[];
   readonly searchTextForRow?: (row: T) => string;
   readonly searchPlaceholder?: string;
+  readonly initialQuery?: string;
   readonly standardRef?: AnyStandardReference;
   readonly standardRefs?: readonly AnyStandardReference[];
   readonly toolbarExtra?: ReactNode;
@@ -41,6 +43,7 @@ export function EngineeringTable<T extends { readonly id: string }>({
   columns,
   searchTextForRow,
   searchPlaceholder,
+  initialQuery,
   standardRef,
   standardRefs,
   toolbarExtra,
@@ -51,7 +54,13 @@ export function EngineeringTable<T extends { readonly id: string }>({
 }: EngineeringTableProps<T>) {
   const { t, dict, locale, isRtl } = useI18n();
   const { hasItem, toggleItem, isFull } = useComparison();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery ?? "");
+
+  useEffect(() => {
+    if (initialQuery !== undefined) {
+      setQuery(initialQuery);
+    }
+  }, [initialQuery]);
   const [sortColId, setSortColId] = useState<string | null>(initialSortColumnId ?? null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -268,7 +277,7 @@ export function EngineeringTable<T extends { readonly id: string }>({
                           onClick={() => handleSort(col.id)}
                           className="metra-transition inline-flex items-center gap-1 hover:text-ink cursor-pointer"
                         >
-                          <span>{col.header}</span>
+                          <span>{renderBidiProse(col.header, isRtl)}</span>
                           {isSorted ? (
                             sortDir === "asc" ? (
                               <ArrowUp className="h-3 w-3 text-accent" aria-hidden="true" />
@@ -280,7 +289,7 @@ export function EngineeringTable<T extends { readonly id: string }>({
                           )}
                         </button>
                       ) : (
-                        col.header
+                        renderBidiProse(col.header, isRtl)
                       )}
                     </th>
                   );

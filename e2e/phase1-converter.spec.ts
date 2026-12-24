@@ -183,8 +183,8 @@ test.describe("METRA Phase 1 — MOD-01 Universal Unit Converter E2E", () => {
   }) => {
     await page.goto("./");
 
-    // Dashboard shows MOD-01 active status and 1/9 KPI
-    await expect(page.getByText("1/9")).toBeVisible();
+    // Dashboard shows active status and 3/9 KPI
+    await expect(page.getByText("3/9")).toBeVisible();
     await expect(page.getByText("فعال").first()).toBeVisible();
 
     // Open Ctrl+K and convert "25 bar to psi"

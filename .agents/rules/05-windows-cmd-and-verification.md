@@ -3,7 +3,7 @@
 1. **Windows GPO Compliance:**
    - 64-bit Windows PowerShell is disabled by corporate Group Policy.
    - NEVER execute `powershell.exe` or `pwsh`.
-   - Always use `cmd.exe` syntax for terminal commands and scripts inside `D:\METRA-v1`.
+   - Always use `cmd.exe` syntax for terminal commands and scripts inside `C:\Users\Arash\Projects\METRA-v1`.
    - All packages MUST install cleanly on Node.js v26 LTS + pnpm 12 on Windows without requiring native C++ build toolchains (`node-gyp`).
 
 2. **Mandatory 6-Gate Verification Pipeline (`metra-checks` MCP):**

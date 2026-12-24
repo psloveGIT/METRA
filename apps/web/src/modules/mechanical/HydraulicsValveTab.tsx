@@ -1,0 +1,417 @@
+import { useI18n } from "@core/i18n/useI18n";
+import {
+  ReadoutDisplay,
+  renderBidiProse,
+  SegmentedControl,
+  StandardBadge,
+  SurfaceCard,
+  UnitInput,
+} from "@core/ui";
+import { formatEngineering } from "@metra/engineering-core";
+import {
+  CV_PER_KV,
+  calculateDarcyWeisbach,
+  calculateValveCvKv,
+  HYDRAULICS_STANDARD_REF,
+  PIPE_ROUGHNESS_PRESETS,
+  type ValveSolveMode,
+} from "@metra/engineering-core/mechanical";
+import { useMemo } from "react";
+import { MECHANICAL_COPY } from "./copy";
+
+export type HydraulicSubTab = "darcy" | "valve";
+
+export interface DarcyFormState {
+  readonly flowM3PerH: string;
+  readonly idMm: string;
+  readonly lengthM: string;
+  readonly roughnessMm: string;
+  readonly densityKgM3: string;
+  readonly viscosityCp: string;
+  readonly minorLossK: string;
+  readonly preloadedLabel: string;
+}
+
+export interface ValveFormState {
+  readonly mode: ValveSolveMode;
+  readonly flowM3PerH: string;
+  readonly deltaPBar: string;
+  readonly kv: string;
+  readonly sg: string;
+}
+
+export interface HydraulicsValveTabProps {
+  readonly subTab: HydraulicSubTab;
+  readonly onSubTabChange: (sub: HydraulicSubTab) => void;
+  readonly darcy: DarcyFormState;
+  readonly onDarcyChange: (next: DarcyFormState) => void;
+  readonly valve: ValveFormState;
+  readonly onValveChange: (next: ValveFormState) => void;
+}
+
+export function HydraulicsValveTab({
+  subTab,
+  onSubTabChange,
+  darcy,
+  onDarcyChange,
+  valve,
+  onValveChange,
+}: HydraulicsValveTabProps) {
+  const { t, isRtl } = useI18n();
+
+  const darcyEmpty =
+    darcy.flowM3PerH.trim() === "" ||
+    darcy.idMm.trim() === "" ||
+    darcy.lengthM.trim() === "" ||
+    darcy.roughnessMm.trim() === "" ||
+    darcy.densityKgM3.trim() === "" ||
+    darcy.viscosityCp.trim() === "";
+
+  const darcyResult = useMemo(() => {
+    if (darcyEmpty) return null;
+    return calculateDarcyWeisbach({
+      flowM3PerH: darcy.flowM3PerH,
+      idMm: darcy.idMm,
+      lengthM: darcy.lengthM,
+      roughnessMm: darcy.roughnessMm,
+      densityKgM3: darcy.densityKgM3,
+      dynamicViscosityCp: darcy.viscosityCp,
+      minorLossK: darcy.minorLossK.trim() === "" ? "0" : darcy.minorLossK,
+    });
+  }, [darcyEmpty, darcy]);
+
+  const darcyError =
+    darcyResult && !darcyResult.ok
+      ? darcyResult.error === "must-be-positive"
+        ? t(MECHANICAL_COPY.mustBePositive)
+        : t(MECHANICAL_COPY.invalidNumber)
+      : undefined;
+
+  const valveEmpty =
+    valve.sg.trim() === "" ||
+    (valve.mode === "cv-kv" && (valve.flowM3PerH.trim() === "" || valve.deltaPBar.trim() === "")) ||
+    (valve.mode === "flow" && (valve.kv.trim() === "" || valve.deltaPBar.trim() === "")) ||
+    (valve.mode === "delta-p" && (valve.flowM3PerH.trim() === "" || valve.kv.trim() === ""));
+
+  const valveResult = useMemo(() => {
+    if (valveEmpty) return null;
+    return calculateValveCvKv({
+      mode: valve.mode,
+      flowM3PerH: valve.flowM3PerH,
+      deltaPBar: valve.deltaPBar,
+      kv: valve.kv,
+      specificGravity: valve.sg,
+    });
+  }, [valveEmpty, valve]);
+
+  const valveError =
+    valveResult && !valveResult.ok
+      ? valveResult.error === "must-be-positive"
+        ? t(MECHANICAL_COPY.mustBePositive)
+        : t(MECHANICAL_COPY.invalidNumber)
+      : undefined;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <SegmentedControl<HydraulicSubTab>
+        ariaLabel={isRtl ? "زیربخش‌های هیدرولیک" : "Hydraulics sub-sections"}
+        value={subTab}
+        onChange={onSubTabChange}
+        size="sm"
+        fullWidth
+        options={[
+          { value: "darcy", label: t(MECHANICAL_COPY.hydraulicSubTabs.darcy) },
+          { value: "valve", label: t(MECHANICAL_COPY.hydraulicSubTabs.valve) },
+        ]}
+      />
+
+      {subTab === "darcy" ? (
+        <SurfaceCard
+          code="CRANE TP-410"
+          title={
+            isRtl
+              ? "افت فشار لوله با معادلات Darcy–Weisbach و Colebrook–White"
+              : "Darcy–Weisbach & Colebrook–White Pressure Drop"
+          }
+          subtitle={
+            darcy.preloadedLabel
+              ? isRtl
+                ? `قطر داخلی از ${darcy.preloadedLabel} بارگذاری شد.`
+                : `Pipe ID loaded from ${darcy.preloadedLabel}.`
+              : isRtl
+                ? "ΔP = f · (L/D) · (ρ·v²/2) • دقت همگرایی Colebrook–White < 10⁻¹²"
+                : "ΔP = f · (L/D) · (ρ·v²/2) • Colebrook–White convergence < 1e-12"
+          }
+          headerAction={<StandardBadge refData={HYDRAULICS_STANDARD_REF} />}
+        >
+          <div className="mb-3 flex flex-wrap items-center gap-1.5">
+            {PIPE_ROUGHNESS_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onDarcyChange({ ...darcy, roughnessMm: preset.roughnessMm })}
+                className="metra-control-border border-border bg-surface-recessed hover:border-accent rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] font-medium metra-transition"
+              >
+                {renderBidiProse(
+                  `${isRtl ? preset.labelFa : preset.labelEn} (${preset.roughnessMm} mm)`,
+                  isRtl,
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 md:items-start">
+            <UnitInput
+              label={isRtl ? "دبی حجمی (Q)" : "Volumetric Flow (Q)"}
+              value={darcy.flowM3PerH}
+              onChange={(raw) => onDarcyChange({ ...darcy, flowM3PerH: raw })}
+              unit="m³/h"
+              placeholder="50"
+              inputTestId="hyd-flow-input"
+              hasError={Boolean(darcyError)}
+            />
+            <UnitInput
+              label={isRtl ? "قطر داخلی لوله (ID)" : "Internal Diameter (ID)"}
+              value={darcy.idMm}
+              onChange={(raw) => onDarcyChange({ ...darcy, idMm: raw, preloadedLabel: "" })}
+              unit="mm"
+              placeholder="102.26"
+              inputTestId="hyd-id-input"
+              hasError={Boolean(darcyError)}
+            />
+            <UnitInput
+              label={isRtl ? "طول معادل لوله (L)" : "Pipe Length (L)"}
+              value={darcy.lengthM}
+              onChange={(raw) => onDarcyChange({ ...darcy, lengthM: raw })}
+              unit="m"
+              placeholder="100"
+              inputTestId="hyd-length-input"
+              hasError={Boolean(darcyError)}
+            />
+            <UnitInput
+              label={isRtl ? "زبری مطلق (ε)" : "Roughness (ε)"}
+              value={darcy.roughnessMm}
+              onChange={(raw) => onDarcyChange({ ...darcy, roughnessMm: raw })}
+              unit="mm"
+              placeholder="0.045"
+              hasError={Boolean(darcyError)}
+            />
+            <UnitInput
+              label={isRtl ? "چگالی سیال (ρ)" : "Fluid Density (ρ)"}
+              value={darcy.densityKgM3}
+              onChange={(raw) => onDarcyChange({ ...darcy, densityKgM3: raw })}
+              unit="kg/m³"
+              placeholder="998.2"
+              hasError={Boolean(darcyError)}
+            />
+            <UnitInput
+              label={isRtl ? "ویسکوزیته دینامیکی (µ)" : "Dynamic Viscosity (µ)"}
+              value={darcy.viscosityCp}
+              onChange={(raw) => onDarcyChange({ ...darcy, viscosityCp: raw })}
+              unit="cP"
+              placeholder="1.002"
+              hasError={Boolean(darcyError)}
+            />
+            <UnitInput
+              label={isRtl ? "افت موضعی (ΣK، اختیاری)" : "Minor Loss (ΣK, optional)"}
+              value={darcy.minorLossK}
+              onChange={(raw) => onDarcyChange({ ...darcy, minorLossK: raw })}
+              placeholder="0"
+              inputTestId="hyd-k-input"
+              hasError={Boolean(darcyError)}
+            />
+          </div>
+
+          {darcyError ? (
+            <p
+              role="alert"
+              className="mt-3 text-xs font-medium text-status-danger border border-status-danger/40 bg-status-danger/10 rounded-[var(--radius-control)] px-3 py-2"
+            >
+              {renderBidiProse(darcyError, isRtl)}
+            </p>
+          ) : null}
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ReadoutDisplay
+              label={isRtl ? "افت فشار (ΔP)" : "Pressure Drop (ΔP)"}
+              value={darcyResult?.ok ? darcyResult.pressureDropBarFormatted : "—"}
+              unit="bar"
+              caption={
+                darcyResult?.ok
+                  ? `${darcyResult.pressureDropKpaFormatted} kPa • ${darcyResult.pressureDropPsiFormatted} psi`
+                  : t(MECHANICAL_COPY.emptyHint)
+              }
+              status={darcyResult?.ok ? "nominal" : "idle"}
+              size="sm"
+            />
+            <ReadoutDisplay
+              label={isRtl ? "سرعت سیال (v)" : "Velocity (v)"}
+              value={darcyResult?.ok ? darcyResult.velocityFormatted : "—"}
+              unit="m/s"
+              caption={
+                darcyResult?.ok && darcyResult.highVelocityWarning
+                  ? isRtl
+                    ? "هشدار: سرعت > 3.0 m/s (ریسک فرسایش/صدا)"
+                    : "Warning: v > 3.0 m/s (erosion/noise risk)"
+                  : undefined
+              }
+              status={
+                darcyResult?.ok ? (darcyResult.highVelocityWarning ? "warning" : "nominal") : "idle"
+              }
+              size="sm"
+            />
+            <ReadoutDisplay
+              label={isRtl ? "عدد رینولدز (R_e)" : "Reynolds Number (R_e)"}
+              value={darcyResult?.ok ? darcyResult.reynoldsFormatted : "—"}
+              caption={
+                darcyResult?.ok
+                  ? darcyResult.regime === "transitional"
+                    ? isRtl
+                      ? "جریان انتقالی (2300–4000) — ناپایدار، تخمین Colebrook–White"
+                      : "Transitional (2300–4000) — unstable Colebrook–White estimate"
+                    : t(MECHANICAL_COPY.regime[darcyResult.regime])
+                  : undefined
+              }
+              status={
+                darcyResult?.ok
+                  ? darcyResult.regime === "transitional"
+                    ? "warning"
+                    : "nominal"
+                  : "idle"
+              }
+              size="sm"
+            />
+            <ReadoutDisplay
+              label={isRtl ? "ضریب اصطکاک (f) / افت هد" : "Friction (f) / Head Loss"}
+              value={darcyResult?.ok ? darcyResult.frictionFactorFormatted : "—"}
+              caption={
+                darcyResult?.ok
+                  ? `h_L = ${darcyResult.headLossFormatted} m (${darcyResult.iterations} iter)`
+                  : undefined
+              }
+              size="sm"
+            />
+          </div>
+        </SurfaceCard>
+      ) : (
+        <SurfaceCard
+          code="IEC 60534"
+          title={
+            isRtl ? "سایزینگ مایع شیر کنترل (C_v ↔ K_v)" : "Control Valve Liquid Sizing (C_v ↔ K_v)"
+          }
+          subtitle={
+            isRtl
+              ? `K_v = Q · √(SG / ΔP) • نسبت دقیق: C_v / K_v = ${formatEngineering(CV_PER_KV, { sigFigs: 7 })}`
+              : `K_v = Q · √(SG / ΔP) • Exact ratio: C_v / K_v = ${formatEngineering(CV_PER_KV, { sigFigs: 7 })}`
+          }
+          headerAction={<StandardBadge refData={HYDRAULICS_STANDARD_REF} />}
+        >
+          <div className="mb-3">
+            <SegmentedControl<ValveSolveMode>
+              ariaLabel={isRtl ? "متغیر مجهول" : "Solve for"}
+              value={valve.mode}
+              onChange={(mode) => onValveChange({ ...valve, mode })}
+              size="sm"
+              options={[
+                { value: "cv-kv", label: isRtl ? "محاسبه Cv / Kv" : "Solve Cv / Kv" },
+                { value: "flow", label: isRtl ? "محاسبه دبی (Q)" : "Solve Flow (Q)" },
+                { value: "delta-p", label: isRtl ? "محاسبه ΔP" : "Solve ΔP" },
+              ]}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:items-start">
+            {valve.mode !== "flow" ? (
+              <UnitInput
+                label={isRtl ? "دبی مایع (Q)" : "Liquid Flow (Q)"}
+                value={valve.flowM3PerH}
+                onChange={(raw) => onValveChange({ ...valve, flowM3PerH: raw })}
+                unit="m³/h"
+                placeholder="40"
+                inputTestId="valve-flow-input"
+                hasError={Boolean(valveError)}
+              />
+            ) : null}
+            {valve.mode !== "delta-p" ? (
+              <UnitInput
+                label={isRtl ? "افت فشار (ΔP)" : "Pressure Drop (ΔP)"}
+                value={valve.deltaPBar}
+                onChange={(raw) => onValveChange({ ...valve, deltaPBar: raw })}
+                unit="bar"
+                placeholder="1.5"
+                inputTestId="valve-dp-input"
+                hasError={Boolean(valveError)}
+              />
+            ) : null}
+            {valve.mode !== "cv-kv" ? (
+              <UnitInput
+                label={isRtl ? "ضریب جریان (K_v)" : "Flow Factor (K_v)"}
+                value={valve.kv}
+                onChange={(raw) => onValveChange({ ...valve, kv: raw })}
+                unit="m³/h"
+                placeholder="32"
+                inputTestId="valve-kv-input"
+                hasError={Boolean(valveError)}
+              />
+            ) : null}
+            <UnitInput
+              label={isRtl ? "وزن مخصوص (SG)" : "Specific Gravity (SG)"}
+              value={valve.sg}
+              onChange={(raw) => onValveChange({ ...valve, sg: raw })}
+              placeholder="1.0"
+              inputTestId="valve-sg-input"
+              hasError={Boolean(valveError)}
+            />
+          </div>
+
+          {valveError ? (
+            <p
+              role="alert"
+              className="mt-3 text-xs font-medium text-status-danger border border-status-danger/40 bg-status-danger/10 rounded-[var(--radius-control)] px-3 py-2"
+            >
+              {renderBidiProse(valveError, isRtl)}
+            </p>
+          ) : null}
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ReadoutDisplay
+              label="K_v (m³/h)"
+              value={valveResult?.ok ? valveResult.kvFormatted : "—"}
+              status={valveResult?.ok ? "nominal" : "idle"}
+              size="sm"
+            />
+            <ReadoutDisplay
+              label="C_v (US gpm)"
+              value={valveResult?.ok ? valveResult.cvFormatted : "—"}
+              status={valveResult?.ok ? "nominal" : "idle"}
+              size="sm"
+            />
+            <ReadoutDisplay
+              label={isRtl ? "دبی (Flow)" : "Flow Rate"}
+              value={valveResult?.ok ? valveResult.flowM3PerHFormatted : "—"}
+              unit="m³/h"
+              caption={valveResult?.ok ? `${valveResult.flowGpmFormatted} US gpm` : undefined}
+              size="sm"
+            />
+            <ReadoutDisplay
+              label={isRtl ? "افت فشار (ΔP)" : "Differential Pressure"}
+              value={valveResult?.ok ? valveResult.deltaPBarFormatted : "—"}
+              unit="bar"
+              caption={valveResult?.ok ? `${valveResult.deltaPPsiFormatted} psi` : undefined}
+              size="sm"
+            />
+          </div>
+
+          <p className="mt-3 text-[11px] leading-relaxed text-ink-subtle">
+            {renderBidiProse(
+              isRtl
+                ? "نکته مهندسی: این محاسبه برای جریان مایع تک‌فاز بدون کاویتاسیون (non-choked) مطابق IEC 60534-2-1 است."
+                : "Note: Valid for non-choked, non-cavitating single-phase liquid flow per IEC 60534-2-1.",
+              isRtl,
+            )}
+          </p>
+        </SurfaceCard>
+      )}
+    </div>
+  );
+}

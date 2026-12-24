@@ -4,6 +4,7 @@ import { useComparison } from "@core/state/ComparisonProvider";
 import type { BilingualText } from "@metra/engineering-core";
 import { GitCompareArrows, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { renderBidiProse } from "./BidiText";
 import { SlideDrawer } from "./SlideDrawer";
 import { StandardBadge } from "./StandardBadge";
 import { renderScientificSymbol } from "./symbolFormat";
@@ -13,10 +14,12 @@ function PropertyCell({
   prop,
   text,
   className,
+  isRtl,
 }: {
   readonly prop: ComparisonProperty;
   readonly text: string;
   readonly className: string;
+  readonly isRtl: boolean;
 }) {
   if (!text) {
     return <span className="text-ink-subtle">—</span>;
@@ -27,12 +30,16 @@ function PropertyCell({
   if (prop.isCode) {
     return <TechValue className={`text-xs ${className}`}>{formatted}</TechValue>;
   }
-  return <span className={`tabular-nums text-xs ${className}`}>{formatted}</span>;
+  return (
+    <span className={`tabular-nums text-xs ${className}`}>
+      {typeof formatted === "string" ? renderBidiProse(formatted, isRtl) : formatted}
+    </span>
+  );
 }
 
 export function ComparisonDrawer() {
   const { items, isOpen, setOpen, removeItem, clearAll } = useComparison();
-  const { t, dict } = useI18n();
+  const { t, dict, isRtl } = useI18n();
   const [diffOnly, setDiffOnly] = useState(false);
 
   const propertyDefs = useMemo(() => {
@@ -130,7 +137,7 @@ export function ComparisonDrawer() {
                             </TechValue>
                           ) : null}
                           <div className="mt-0.5 text-xs font-semibold text-ink">
-                            {t(item.title)}
+                            {renderBidiProse(t(item.title), isRtl)}
                           </div>
                           {item.standardRef ? (
                             <div className="mt-1.5">
@@ -160,7 +167,7 @@ export function ComparisonDrawer() {
                         row.differs ? "text-accent" : "text-ink-muted"
                       }`.trim()}
                     >
-                      {t(row.label)}
+                      {renderBidiProse(t(row.label), isRtl)}
                     </th>
                     {items.map((item, idx) => {
                       const cell = row.entries[idx];
@@ -177,6 +184,7 @@ export function ComparisonDrawer() {
                             prop={cell.prop}
                             text={cell.text}
                             className={row.differs ? "font-medium text-accent" : "text-ink"}
+                            isRtl={isRtl}
                           />
                         </td>
                       );

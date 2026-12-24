@@ -711,3 +711,61 @@ html[data-contrast="outdoor"] #metra-eyecare-overlay {
 .metra-slider:disabled {
   cursor: not-allowed;
 }
+
+/* ============================================================
+   THEME-TOKEN SVG DIAGRAMS (OUTDOOR HIGH-CONTRAST SAFE)
+   ============================================================ */
+.metra-svg-frame {
+  fill: var(--metra-surface-recessed);
+  fill-opacity: 0.4;
+  stroke: var(--metra-border);
+  stroke-width: var(--metra-border-width, 1px);
+}
+
+.metra-svg-band {
+  fill: var(--metra-accent-soft);
+  stroke: var(--metra-accent);
+  stroke-width: 2px;
+}
+
+.metra-svg-line {
+  stroke: var(--metra-ink-muted);
+  stroke-width: var(--metra-border-width, 1px);
+}
+
+.metra-svg-hatch-hole {
+  stroke: var(--metra-accent-secondary);
+  stroke-width: 1.5px;
+  stroke-opacity: 0.45;
+}
+
+.metra-svg-hatch-shaft {
+  stroke: var(--metra-accent);
+  stroke-width: 1.5px;
+  stroke-opacity: 0.45;
+}
+
+html[data-contrast="outdoor"] .metra-svg-frame {
+  fill: var(--metra-surface);
+  fill-opacity: 1;
+  stroke: var(--metra-border-strong);
+  stroke-width: 2px;
+}
+
+html[data-contrast="outdoor"] .metra-svg-band {
+  fill: var(--metra-surface-recessed);
+  fill-opacity: 1;
+  stroke: var(--metra-accent);
+  stroke-width: 2px;
+}
+
+html[data-contrast="outdoor"] .metra-svg-line {
+  stroke: var(--metra-ink);
+  stroke-width: 2px;
+}
+
+html[data-contrast="outdoor"] .metra-svg-hatch-hole,
+html[data-contrast="outdoor"] .metra-svg-hatch-shaft {
+  stroke-width: 2px;
+  stroke-opacity: 1;
+}

@@ -1,5 +1,7 @@
+import { useI18n } from "@core/i18n/useI18n";
 import { hasPersianOrArabic, normalizeNumericInput } from "@metra/engineering-core";
 import { useId } from "react";
+import { renderBidiProse } from "./BidiText";
 import { TechValue } from "./TechValue";
 
 export interface UnitOption {
@@ -19,6 +21,7 @@ export interface UnitInputProps {
   readonly placeholder?: string;
   readonly hint?: string;
   readonly error?: string;
+  readonly hasError?: boolean;
   readonly disabled?: boolean;
   readonly inputTestId?: string;
   readonly selectTestId?: string;
@@ -37,17 +40,22 @@ export function UnitInput({
   placeholder = "0.0",
   hint,
   error,
+  hasError = false,
   disabled = false,
   inputTestId,
   selectTestId,
   selectAriaLabel,
   className = "",
 }: UnitInputProps) {
+  const { isRtl } = useI18n();
   const inputId = useId();
   const unitSelectId = useId();
   const messageId = useId();
 
-  const borderClass = error ? "border-status-danger" : "border-border focus-within:border-accent";
+  const showErrorBorder = Boolean(error || hasError);
+  const borderClass = showErrorBorder
+    ? "border-status-danger"
+    : "border-border focus-within:border-accent";
   const hasPersianDigits = hasPersianOrArabic(value);
 
   return (
@@ -68,7 +76,7 @@ export function UnitInput({
           value={value}
           disabled={disabled}
           placeholder={placeholder}
-          aria-invalid={error ? true : undefined}
+          aria-invalid={showErrorBorder ? true : undefined}
           aria-describedby={error || hint ? messageId : undefined}
           onChange={(e) => {
             const raw = e.target.value;
@@ -100,11 +108,11 @@ export function UnitInput({
       </div>
       {error ? (
         <p id={messageId} role="alert" className="text-xs text-status-danger">
-          {error}
+          {renderBidiProse(error, isRtl)}
         </p>
       ) : hint ? (
         <p id={messageId} className="text-[11px] text-ink-subtle">
-          {hint}
+          {renderBidiProse(hint, isRtl)}
         </p>
       ) : null}
     </div>

@@ -3,12 +3,12 @@
 ## 1. Model Roles in Google Antigravity
 - **Builder / Orchestrator:** `Orchestrator Gemini 4 Neon Extra High`
 - **Independent Auditor:** `Gemini 4 Neon` (ALWAYS in a separate **New Conversation**)
-- **Automated Gate Runner:** `metra-checks` MCP + `cmd.exe` in `D:\METRA-v1`
+- **Automated Gate Runner:** `metra-checks` MCP + `cmd.exe` in `C:\Users\Arash\Projects\METRA-v1`
 - *(Zero Claude usage — 100% Gemini 4 Neon end-to-end.)*
 
 ## 2. Standard End-of-Phase Cycle (4 Steps)
 1. Send the Phase Prompt to **Orchestrator Gemini 4 Neon Extra High**.
-2. Verify in `cmd.exe` inside `D:\METRA-v1`:
+2. Verify in `cmd.exe` inside `C:\Users\Arash\Projects\METRA-v1`:
    ```cmd
    pnpm run guard:sources
    pnpm check
@@ -36,7 +36,7 @@ Read AGENTS.md, all files in docs/ (01 through 07 + PROGRESS.md), and all rules 
 Implement Phase 0 (Foundation, 4-Style Signature Visual System, Core UI Primitives, Zero-Coupling Plugin Registry & Offline PWA Shell) of METRA v1.0 completely and cleanly.
 
 Requirements for Phase 0:
-1. Initialize pnpm 12 monorepo workspace in D:\METRA-v1 (packages/engineering-core, packages/standards-data, apps/web, e2e/) with strict TypeScript, Biome (pnpm check), Vitest (pnpm test), Playwright using local msedge/chrome (pnpm test:e2e), Zod, Decimal.js, and root script "guard:sources": "node scripts/guard-sources.mjs".
+1. Initialize pnpm 12 monorepo workspace in C:\Users\Arash\Projects\METRA-v1 (packages/engineering-core, packages/standards-data, apps/web, e2e/) with strict TypeScript, Biome (pnpm check), Vitest (pnpm test), Playwright using local msedge/chrome (pnpm test:e2e), Zod, Decimal.js, and root script "guard:sources": "node scripts/guard-sources.mjs".
 2. Ensure 100% clean pnpm install on Windows Node.js v26 without native C++ build tools. Do NOT introduce any backend server, Fastify, or SQL database — METRA is a 100% static offline-first PWA.
 3. packages/engineering-core: Decimal.js precision wrappers, StandardReferenceSchema (Zod), Persian/Arabic text normalization helpers, and bilingual search engine core.
 4. packages/standards-data: Typed registry skeleton with verified StandardReference metadata helper and sample verified unit/constant reference metadata passing guard:sources.
@@ -52,7 +52,7 @@ Requirements for Phase 0:
 9. Add Playwright E2E tests verifying ZERO external origin requests, clean rendering across all 4 styles + Outdoor Contrast + FA RTL / EN LTR, no font-mono on Persian text/digits, and mobile viewport (390x844) ergonomics.
 10. Run all 6 verification gates via metra-checks MCP and update docs/PROGRESS.md.
 
-IMPORTANT: NEVER invoke 64-bit Windows PowerShell (blocked by Group Policy). Use cmd.exe exclusively and provide exact cmd.exe commands for me to verify in D:\METRA-v1.
+IMPORTANT: NEVER invoke 64-bit Windows PowerShell (blocked by Group Policy). Use cmd.exe exclusively and provide exact cmd.exe commands for me to verify in C:\Users\Arash\Projects\METRA-v1.
 ```
 
 ### B) Phases 1–6 Prompt Template (Send to Orchestrator Gemini 4 Neon Extra High)

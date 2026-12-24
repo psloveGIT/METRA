@@ -15,6 +15,14 @@
     "./standards-guide": {
       "types": "./src/datasets/standards-guide.ts",
       "default": "./src/datasets/standards-guide.ts"
+    },
+    "./materials": {
+      "types": "./src/datasets/materials/index.ts",
+      "default": "./src/datasets/materials/index.ts"
+    },
+    "./mechanical": {
+      "types": "./src/datasets/mechanical/index.ts",
+      "default": "./src/datasets/mechanical/index.ts"
     }
   },
   "scripts": {

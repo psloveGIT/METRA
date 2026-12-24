@@ -1,8 +1,8 @@
 # 02 — Technical Architecture, Monorepo & Offline PWA
 
-## 2.1 Workspace Topology (`D:\METRA-v1`)
+## 2.1 Workspace Topology (`C:\Users\Arash\Projects\METRA-v1`)
 ```text
-D:\METRA-v1
+C:\Users\Arash\Projects\METRA-v1
 ├── AGENTS.md                         # Master governance constitution for Gemini 4 Neon
 ├── .agents/
 │   ├── rules/                        # 5 locked METRA engineering & design rules

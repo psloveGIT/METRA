@@ -2,13 +2,17 @@ import { useI18n } from "@core/i18n/useI18n";
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { renderBidiProse } from "./BidiText";
 import { isTopOverlay, pushOverlay, removeOverlay } from "./overlayStack";
+import { renderScientificSymbol } from "./symbolFormat";
+import { TechValue } from "./TechValue";
 
 export interface AppModalProps {
   readonly open: boolean;
   readonly onClose: () => void;
   readonly title: string;
   readonly subtitle?: string;
+  readonly subtitleIsLtr?: boolean;
   readonly maxWidthClass?: string;
   readonly children: ReactNode;
   readonly footer?: ReactNode;
@@ -19,11 +23,12 @@ export function AppModal({
   onClose,
   title,
   subtitle,
+  subtitleIsLtr = false,
   maxWidthClass = "max-w-lg",
   children,
   footer,
 }: AppModalProps) {
-  const { t, dict } = useI18n();
+  const { t, dict, isRtl } = useI18n();
   const titleId = useId();
   const overlayId = useId();
   const onCloseRef = useRef(onClose);
@@ -71,9 +76,17 @@ export function AppModal({
         <header className="flex items-start justify-between gap-3 metra-border-b border-border px-4 py-3">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-ink">
-              {title}
+              {renderBidiProse(title, isRtl)}
             </h2>
-            {subtitle ? <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mt-0.5 text-xs text-ink-muted">
+                {subtitleIsLtr ? (
+                  <TechValue>{renderScientificSymbol(subtitle)}</TechValue>
+                ) : (
+                  renderBidiProse(subtitle, isRtl)
+                )}
+              </p>
+            ) : null}
           </div>
           <button
             type="button"

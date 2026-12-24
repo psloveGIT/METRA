@@ -12,6 +12,20 @@ export default defineConfig({
         ),
       },
       {
+        find: "@metra/engineering-core/materials",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/engineering-core/src/calculators/materials/index.ts",
+        ),
+      },
+      {
+        find: "@metra/engineering-core/mechanical",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/engineering-core/src/calculators/mechanical/index.ts",
+        ),
+      },
+      {
         find: "@metra/engineering-core",
         replacement: path.resolve(import.meta.dirname, "packages/engineering-core/src/index.ts"),
       },
@@ -27,6 +41,20 @@ export default defineConfig({
         replacement: path.resolve(
           import.meta.dirname,
           "packages/standards-data/src/datasets/standards-guide.ts",
+        ),
+      },
+      {
+        find: "@metra/standards-data/materials",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/standards-data/src/datasets/materials/index.ts",
+        ),
+      },
+      {
+        find: "@metra/standards-data/mechanical",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/standards-data/src/datasets/mechanical/index.ts",
         ),
       },
       {

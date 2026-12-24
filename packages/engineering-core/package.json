@@ -11,6 +11,14 @@
     "./converters": {
       "types": "./src/converters/index.ts",
       "default": "./src/converters/index.ts"
+    },
+    "./materials": {
+      "types": "./src/calculators/materials/index.ts",
+      "default": "./src/calculators/materials/index.ts"
+    },
+    "./mechanical": {
+      "types": "./src/calculators/mechanical/index.ts",
+      "default": "./src/calculators/mechanical/index.ts"
     }
   },
   "scripts": {

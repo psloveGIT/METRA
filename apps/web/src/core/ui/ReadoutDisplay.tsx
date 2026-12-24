@@ -1,3 +1,5 @@
+import { useI18n } from "@core/i18n/useI18n";
+import { renderBidiProse } from "./BidiText";
 import { MicroLedStatus, type MicroLedTone } from "./MicroLedStatus";
 import { renderScientificSymbol } from "./symbolFormat";
 import { TechValue } from "./TechValue";
@@ -21,6 +23,7 @@ export function ReadoutDisplay({
   size = "md",
   className = "",
 }: ReadoutDisplayProps) {
+  const { isRtl } = useI18n();
   const valueSizeClass =
     size === "lg"
       ? "text-2xl sm:text-3xl"
@@ -32,7 +35,9 @@ export function ReadoutDisplay({
     <div className={`metra-readout px-3.5 py-2.5 flex flex-col gap-1 ${className}`.trim()}>
       <div className="flex items-center gap-1.5 min-w-0">
         {status ? <MicroLedStatus status={status} textClassName="text-readout-muted" /> : null}
-        <span className="text-[11px] font-medium text-readout-muted truncate">{label}</span>
+        <span className="text-[11px] font-medium text-readout-muted truncate">
+          {renderBidiProse(label, isRtl)}
+        </span>
       </div>
       <div className="flex min-w-0 items-baseline justify-between gap-2">
         <TechValue
@@ -47,7 +52,9 @@ export function ReadoutDisplay({
         ) : null}
       </div>
       {caption ? (
-        <p className="text-[11px] leading-relaxed text-readout-subtle">{caption}</p>
+        <p className="text-[11px] leading-relaxed text-readout-subtle">
+          {renderBidiProse(caption, isRtl)}
+        </p>
       ) : null}
     </div>
   );

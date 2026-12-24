@@ -12,6 +12,8 @@ export const STANDARD_DATASETS: readonly VerifiedDataset<unknown>[] = Object.fre
 export const LAZY_DATASET_IDS: readonly string[] = Object.freeze([
   "unit-converter-quantities",
   "standards-guide",
+  "materials-catalog",
+  "mechanical-catalog",
 ]);
 
 export const datasetRegistry = createDatasetRegistry(STANDARD_DATASETS);

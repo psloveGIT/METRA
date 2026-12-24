@@ -2,7 +2,7 @@
 
 > **Orchestrator / Builder:** Gemini 4 Neon Extra High (`Orchestrator Gemini 4 Neon Extra High`)
 > **Independent Auditor:** Gemini 4 Neon (separate fresh conversation at the end of every phase)
-> **Workspace Path:** `D:\METRA-v1`
+> **Workspace Path:** `C:\Users\Arash\Projects\METRA-v1`
 > **Repository:** `https://github.com/psloveGIT/METRA` | **PWA URL:** `https://psloveGIT.github.io/METRA/`
 
 ---
@@ -82,7 +82,7 @@ METRA MUST NOT copy SAMAAN's visual identity. Instead, METRA ships with **4 dist
 
 ## 5. Windows `cmd.exe` & 6 Automated `metra-checks` Gates
 
-- **CRITICAL WINDOWS GPO RULE:** NEVER invoke 64-bit Windows PowerShell (`powershell.exe` / `pwsh`). Always run commands via **`cmd.exe`** inside `D:\METRA-v1`.
+- **CRITICAL WINDOWS GPO RULE:** NEVER invoke 64-bit Windows PowerShell (`powershell.exe` / `pwsh`). Always run commands via **`cmd.exe`** inside `C:\Users\Arash\Projects\METRA-v1`.
 - **Mandatory 6 Verification Gates (via `metra-checks` MCP and `cmd.exe`):**
   1. `pnpm run guard:sources` — Zero Wikipedia/forbidden sources + mandatory `standardRef` validation.
   2. `pnpm check` — Biome lint & format check.

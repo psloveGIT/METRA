@@ -77,6 +77,8 @@ describe("Zero-Coupling Module Registry Isolation", () => {
     const lazySubpaths = [
       "@metra/standards-data/unit-converter",
       "@metra/standards-data/standards-guide",
+      "@metra/standards-data/materials",
+      "@metra/standards-data/mechanical",
     ];
     const staticImportRe = /(?:^|\n)\s*import(?!\s+type\b)[\s\S]*?\bfrom\s+["']([^"']+)["']/g;
 
