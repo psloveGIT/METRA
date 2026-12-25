@@ -463,6 +463,13 @@ export const standardsGuideDataset = defineDataset({
             en: "General requirements for coating selection, surface preparation, and inspection",
           },
         },
+        {
+          code: "IPS-G-GN-200",
+          meaning: {
+            fa: "استاندارد عمومی بسته‌بندی، حفظ و نگهداری (انبارداری)، علامت‌گذاری و حمل تجهیزات",
+            en: "General standard for packaging, preservation, marking and shipping of plant equipment",
+          },
+        },
       ],
       disciplines: ["coatings", "mechanical"],
       standardRef: STANDARD_REF,

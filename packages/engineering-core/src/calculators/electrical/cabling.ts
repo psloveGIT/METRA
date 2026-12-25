@@ -147,6 +147,15 @@ export interface CableSizingResult {
   readonly candidates: readonly EvaluatedCableRow[];
 }
 
+export type CableSizingField =
+  | "loadCurrentA"
+  | "lengthM"
+  | "voltageV"
+  | "powerFactor"
+  | "ambientC"
+  | "circuitsCount"
+  | "maxDropPct";
+
 export interface CableSizingFailure {
   readonly ok: false;
   readonly error:
@@ -155,6 +164,7 @@ export interface CableSizingFailure {
     | "invalid-pf"
     | "ambient-out-of-range"
     | "circuits-out-of-range";
+  readonly field: CableSizingField;
   readonly validRangeLabel?: string;
 }
 
@@ -166,10 +176,16 @@ export function calculateCableSizing(
   groupingRows: readonly GroupingFactorRow[],
 ): CableSizingResult | CableSizingFailure {
   const amps = tryDec(input.currentA);
+  if (!amps) return { ok: false, error: "invalid-number", field: "loadCurrentA" };
+  if (amps.lte(0)) return { ok: false, error: "must-be-positive", field: "loadCurrentA" };
+
   const lenM = tryDec(input.lengthM);
+  if (!lenM) return { ok: false, error: "invalid-number", field: "lengthM" };
+  if (lenM.lte(0)) return { ok: false, error: "must-be-positive", field: "lengthM" };
+
   const v = tryDec(input.voltageV);
-  if (!amps || !lenM || !v) return { ok: false, error: "invalid-number" };
-  if (amps.lte(0) || lenM.lte(0) || v.lte(0)) return { ok: false, error: "must-be-positive" };
+  if (!v) return { ok: false, error: "invalid-number", field: "voltageV" };
+  if (v.lte(0)) return { ok: false, error: "must-be-positive", field: "voltageV" };
 
   const pfRaw =
     input.system === "dc"
@@ -179,8 +195,8 @@ export function calculateCableSizing(
         ? "0.85"
         : input.powerFactor;
   const pf = tryDec(pfRaw);
-  if (!pf) return { ok: false, error: "invalid-number" };
-  if (pf.lte(0) || pf.gt(1)) return { ok: false, error: "invalid-pf" };
+  if (!pf) return { ok: false, error: "invalid-number", field: "powerFactor" };
+  if (pf.lte(0) || pf.gt(1)) return { ok: false, error: "invalid-pf", field: "powerFactor" };
 
   const ambDefault = input.method === "D1" ? "20" : "30";
   const ambRaw =
@@ -189,7 +205,7 @@ export function calculateCableSizing(
       ? ambDefault
       : input.ambientC;
   const ambC = tryDec(ambRaw);
-  if (!ambC) return { ok: false, error: "invalid-number" };
+  if (!ambC) return { ok: false, error: "invalid-number", field: "ambientC" };
 
   const tempRows = input.method === "D1" ? groundTempRows : airTempRows;
   const k1 = interpTempFactor(ambC, tempRows, input.insulation);
@@ -197,6 +213,7 @@ export function calculateCableSizing(
     return {
       ok: false,
       error: "ambient-out-of-range",
+      field: "ambientC",
       validRangeLabel: "10–60 °C",
     };
   }
@@ -207,12 +224,13 @@ export function calculateCableSizing(
       ? "1"
       : input.circuitsCount;
   const grp = tryDec(grpRaw);
-  if (!grp) return { ok: false, error: "invalid-number" };
+  if (!grp) return { ok: false, error: "invalid-number", field: "circuitsCount" };
   const k2 = lookupGroupingFactor(grp, groupingRows, input.method);
   if (!k2) {
     return {
       ok: false,
       error: "circuits-out-of-range",
+      field: "circuitsCount",
       validRangeLabel: "1–12",
     };
   }
@@ -223,7 +241,8 @@ export function calculateCableSizing(
       ? "3"
       : input.maxDropPct;
   const maxDropPct = tryDec(dropRaw);
-  if (!maxDropPct || maxDropPct.lte(0)) return { ok: false, error: "must-be-positive" };
+  if (!maxDropPct) return { ok: false, error: "invalid-number", field: "maxDropPct" };
+  if (maxDropPct.lte(0)) return { ok: false, error: "must-be-positive", field: "maxDropPct" };
 
   const opTempC = input.insulation === "PVC" ? 70 : 90;
   const alpha = input.material === "cu" ? ALPHA_CU : ALPHA_AL;

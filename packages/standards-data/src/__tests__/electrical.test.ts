@@ -237,5 +237,42 @@ describe("MOD-05 Electrical Lazy Datasets & Integrated Checks", () => {
         expect(c10.voltageDropV.toNumber()).toBeCloseTo(expectedDropV, 6);
       }
     }
+
+    // NA-02: Per-field CableSizingFailure discriminants
+    const baseInput = {
+      system: "3ph" as const,
+      material: "cu" as const,
+      insulation: "XLPE" as const,
+      method: "C" as const,
+      currentA: "50",
+      lengthM: "50",
+      voltageV: "400",
+      powerFactor: "0.85",
+      ambientC: "30",
+      circuitsCount: "1",
+      maxDropPct: "3",
+    };
+    const badCases = [
+      [{ ...baseInput, currentA: "0" }, "loadCurrentA"],
+      [{ ...baseInput, lengthM: "0" }, "lengthM"],
+      [{ ...baseInput, voltageV: "0" }, "voltageV"],
+      [{ ...baseInput, powerFactor: "1.2" }, "powerFactor"],
+      [{ ...baseInput, ambientC: "90" }, "ambientC"],
+      [{ ...baseInput, circuitsCount: "20" }, "circuitsCount"],
+      [{ ...baseInput, maxDropPct: "0" }, "maxDropPct"],
+    ] as const;
+    for (const [inp, expectedField] of badCases) {
+      const fail = calculateCableSizing(
+        inp,
+        VALIDATED_IEC_CABLES,
+        VALIDATED_AIR_TEMP,
+        VALIDATED_GROUND_TEMP,
+        VALIDATED_GROUPING,
+      );
+      expect(fail.ok).toBe(false);
+      if (!fail.ok) {
+        expect(fail.field).toBe(expectedField);
+      }
+    }
   });
 });

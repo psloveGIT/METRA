@@ -1,0 +1,217 @@
+import { useI18n } from "@core/i18n/useI18n";
+import {
+  EngineeringTable,
+  type EngineeringTableColumn,
+  ReadoutDisplay,
+  SegmentedControl,
+  StandardBadge,
+  SurfaceCard,
+  TechValue,
+  UnitInput,
+} from "@core/ui";
+import {
+  calculateTapDrill,
+  TAP_DRILL_CALC_REF,
+  type TapDrillRowEntry,
+} from "@metra/engineering-core/reference-wiki";
+import {
+  DRILL_REF,
+  VALIDATED_METRIC_DRILLS,
+  VALIDATED_UNC_DRILLS,
+} from "@metra/standards-data/reference-wiki";
+import { useMemo } from "react";
+import { WIKI_COPY } from "./copy";
+
+export interface WorkshopFormState {
+  readonly system: "metric" | "unc";
+  readonly majorDia: string;
+  readonly pitch: string;
+  readonly threadPct: string;
+}
+
+export interface WorkshopTabProps {
+  readonly form: WorkshopFormState;
+  readonly onChange: (patch: Partial<WorkshopFormState>) => void;
+  readonly initialQuery?: string;
+}
+
+export function WorkshopTab({ form, onChange, initialQuery }: WorkshopTabProps) {
+  const { t, isRtl } = useI18n();
+  const errs = WIKI_COPY.errors;
+  const { system, majorDia, pitch, threadPct } = form;
+
+  const calc = useMemo(() => {
+    if (majorDia.trim() === "" || pitch.trim() === "") {
+      return { idle: true as const };
+    }
+    return {
+      idle: false as const,
+      res: calculateTapDrill({ majorDiaMm: majorDia, pitchMm: pitch, threadPct }),
+    };
+  }, [majorDia, pitch, threadPct]);
+
+  const errField = !calc.idle && !calc.res.ok ? calc.res.field : undefined;
+  const errMsg =
+    !calc.idle && !calc.res.ok
+      ? calc.res.error === "pitch-exceeds-dia"
+        ? t(errs.pitchExceedsDia)
+        : calc.res.error === "out-of-range"
+          ? t(errs.outOfRange)
+          : calc.res.error === "must-be-positive"
+            ? t(errs.mustBePositive)
+            : t(errs.invalidNumber)
+      : undefined;
+
+  const columns: readonly EngineeringTableColumn<TapDrillRowEntry>[] = useMemo(
+    () => [
+      {
+        id: "desig",
+        header: isRtl ? "رزوه" : "Thread",
+        nowrap: true,
+        render: (r) => <TechValue className="font-semibold text-accent">{r.designation}</TechValue>,
+      },
+      {
+        id: "pitch",
+        header: isRtl ? "گام / TPI" : "Pitch / TPI",
+        nowrap: true,
+        render: (r) => <TechValue>{r.pitchOrTpi}</TechValue>,
+      },
+      {
+        id: "tap",
+        header: isRtl ? "مته قلاویز (75%)" : "Tap Drill (~75%)",
+        nowrap: true,
+        render: (r) => <TechValue className="font-semibold">{`${r.tapDrillMm} mm`}</TechValue>,
+      },
+      {
+        id: "note",
+        header: isRtl ? "سایز مته استاندارد" : "Standard Drill",
+        nowrap: true,
+        render: (r) => <TechValue>{r.tapDrillNote}</TechValue>,
+      },
+      {
+        id: "close",
+        header: isRtl ? "آزاد دقیق" : "Close (mm)",
+        align: "end",
+        nowrap: true,
+        render: (r) => <TechValue>{r.clearanceCloseMm}</TechValue>,
+      },
+      {
+        id: "med",
+        header: isRtl ? "آزاد متوسط" : "Medium (mm)",
+        align: "end",
+        nowrap: true,
+        render: (r) => <TechValue>{r.clearanceMediumMm}</TechValue>,
+      },
+      {
+        id: "free",
+        header: isRtl ? "آزاد گشاد" : "Free (mm)",
+        align: "end",
+        nowrap: true,
+        render: (r) => <TechValue>{r.clearanceFreeMm}</TechValue>,
+      },
+    ],
+    [isRtl],
+  );
+
+  return (
+    <div className="flex flex-col gap-5">
+      <SurfaceCard
+        code="TAP-CALC"
+        title={
+          isRtl ? "محاسبه‌گر دقیق مته قلاویز (ISO 261 / ASME B1.1)" : "Custom Tap Drill Calculator"
+        }
+        subtitle="D_drill = D_major − (%Thread / 100) × 1.2990 × P"
+        headerAction={<StandardBadge refData={TAP_DRILL_CALC_REF} />}
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <UnitInput
+            inputTestId="tap-major-input"
+            label={isRtl ? "قطر نامی (D_major)" : "Major Diameter"}
+            unit="mm"
+            value={majorDia}
+            onChange={(v) => onChange({ majorDia: v })}
+            error={errField === "majorDia" ? errMsg : undefined}
+            placeholder="10"
+          />
+          <UnitInput
+            inputTestId="tap-pitch-input"
+            label={isRtl ? "گام رزوه (P)" : "Thread Pitch (P)"}
+            unit="mm"
+            value={pitch}
+            onChange={(v) => onChange({ pitch: v })}
+            error={errField === "pitch" ? errMsg : undefined}
+            placeholder="1.5"
+          />
+          <UnitInput
+            inputTestId="tap-pct-input"
+            label={isRtl ? "درصد درگیری رزوه" : "% Thread Engagement"}
+            unit="%"
+            value={threadPct}
+            onChange={(v) => onChange({ threadPct: v })}
+            error={errField === "threadPct" ? errMsg : undefined}
+            placeholder="75"
+          />
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <ReadoutDisplay
+            label={isRtl ? "قطر مته محاسبه‌شده (D_drill)" : "Calculated Tap Drill"}
+            value={!calc.idle && calc.res.ok ? calc.res.exactDrillFormatted : "—"}
+            unit="mm"
+            status={!calc.idle && calc.res.ok ? "nominal" : "idle"}
+            size="sm"
+            dataTestId="tap-readout-drill"
+          />
+          <ReadoutDisplay
+            label={isRtl ? "نزدیک‌ترین مته (0.1 mm)" : "Nearest 0.1 mm Drill"}
+            value={!calc.idle && calc.res.ok ? calc.res.nearestTenthFormatted : "—"}
+            unit="mm"
+            status={!calc.idle && calc.res.ok ? "nominal" : "idle"}
+            size="sm"
+          />
+          <ReadoutDisplay
+            label={isRtl ? "قاعده سریع متریک (D − P)" : "ISO Rule (D − P)"}
+            value={!calc.idle && calc.res.ok ? calc.res.isoStandardDrillFormatted : "—"}
+            unit="mm"
+            status={!calc.idle && calc.res.ok ? "nominal" : "idle"}
+            size="sm"
+            dataTestId="tap-readout-iso"
+          />
+        </div>
+      </SurfaceCard>
+
+      <SurfaceCard
+        code="DRILLS"
+        title={
+          isRtl
+            ? "جدول مته قلاویز و سوراخ‌های آزاد (متریک / UNC)"
+            : "Tap Drill & Clearance Hole Tables"
+        }
+        headerAction={<StandardBadge refData={DRILL_REF} />}
+      >
+        <div className="mb-4 max-w-sm">
+          <SegmentedControl
+            ariaLabel={isRtl ? "سیستم رزوه" : "Thread System"}
+            size="sm"
+            fullWidth
+            value={system}
+            onChange={(v) => onChange({ system: v })}
+            options={[
+              { value: "metric", label: "Metric (M3–M36)" },
+              { value: "unc", label: 'Imperial UNC (#6–1")' },
+            ]}
+            dataTestId="workshop-system-toggle"
+          />
+        </div>
+
+        <EngineeringTable
+          rows={system === "metric" ? VALIDATED_METRIC_DRILLS : VALIDATED_UNC_DRILLS}
+          columns={columns}
+          initialQuery={initialQuery}
+          searchTextForRow={(r) => `${r.designation} ${r.tapDrillMm} ${r.tapDrillNote}`}
+          standardRef={DRILL_REF}
+        />
+      </SurfaceCard>
+    </div>
+  );
+}

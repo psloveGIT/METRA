@@ -216,7 +216,7 @@ test.describe("Phase 4 — MOD-04 Instrumentation & MOD-05 Electrical", () => {
     page,
   }) => {
     await page.goto("./");
-    await expect(page.getByText("5/9")).toBeVisible();
+    await expect(page.getByText("7/9")).toBeVisible();
     const dialog = page.getByRole("dialog");
 
     for (const [query, expected] of [

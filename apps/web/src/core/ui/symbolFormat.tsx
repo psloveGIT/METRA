@@ -15,10 +15,10 @@ const UNICODE_SUBSCRIPT_MAP: Readonly<Record<string, string>> = {
 };
 
 const SUBSCRIPT_TEST_RE =
-  /(?<![A-Za-z0-9_])[A-Za-zΔνΩµρσαφ]{1,4}_[A-Za-z0-9]{1,3}(?![A-Za-z0-9_])|H2O|[A-Za-zΔνΩµρσαφ][₀-₉ₙ]+/;
+  /(?<![A-Za-z0-9_])[A-Za-zΔνΩµρσαφ]{1,4}_[A-Za-z0-9]{1,7}(?![A-Za-z0-9_])|H2O|[A-Za-zΔνΩµρσαφ][₀-₉ₙ]+/;
 
 const SUBSCRIPT_TOKEN_RE =
-  /(?<![A-Za-z0-9_])([A-Za-zΔνΩµρσαφ]{1,4})_([A-Za-z0-9]{1,3})(?![A-Za-z0-9_])|(H2O)|([A-Za-zΔνΩµρσαφ])([₀-₉ₙ]+)/g;
+  /(?<![A-Za-z0-9_])([A-Za-zΔνΩµρσαφ]{1,4})_([A-Za-z0-9]{1,7})(?![A-Za-z0-9_])|(H2O)|([A-Za-zΔνΩµρσαφ])([₀-₉ₙ]+)/g;
 
 function normalizeUnicodeSubscript(raw: string): string {
   let out = "";

@@ -236,7 +236,11 @@ export interface LoopLoadBudgetResult {
 
 export interface LoopLoadBudgetFailure {
   readonly ok: false;
-  readonly error: "invalid-number" | "must-be-positive" | "insufficient-supply";
+  readonly error:
+    | "invalid-number"
+    | "supply-must-be-positive"
+    | "must-be-non-negative"
+    | "insufficient-supply";
   readonly field?: "supply" | "minTx" | "cable" | "load";
 }
 
@@ -249,11 +253,11 @@ export function calculateLoopLoadBudget(input: {
 }): LoopLoadBudgetResult | LoopLoadBudgetFailure {
   const supply = tryDec(input.supplyV);
   if (!supply) return { ok: false, error: "invalid-number", field: "supply" };
-  if (supply.lte(0)) return { ok: false, error: "must-be-positive", field: "supply" };
+  if (supply.lte(0)) return { ok: false, error: "supply-must-be-positive", field: "supply" };
 
   const minTx = tryDec(input.minTxV);
   if (!minTx) return { ok: false, error: "invalid-number", field: "minTx" };
-  if (minTx.lt(0)) return { ok: false, error: "must-be-positive", field: "minTx" };
+  if (minTx.lt(0)) return { ok: false, error: "must-be-non-negative", field: "minTx" };
   if (supply.lte(minTx)) {
     return { ok: false, error: "insufficient-supply", field: "supply" };
   }
@@ -267,7 +271,7 @@ export function calculateLoopLoadBudget(input: {
         : input.cableResistanceOhm;
     const rCable = tryDec(cableRaw);
     if (!rCable) return { ok: false, error: "invalid-number", field: "cable" };
-    if (rCable.lt(0)) return { ok: false, error: "must-be-positive", field: "cable" };
+    if (rCable.lt(0)) return { ok: false, error: "must-be-non-negative", field: "cable" };
 
     const loadRaw =
       input.loadResistanceOhm === undefined ||
@@ -276,7 +280,7 @@ export function calculateLoopLoadBudget(input: {
         : input.loadResistanceOhm;
     const rLoad = tryDec(loadRaw);
     if (!rLoad) return { ok: false, error: "invalid-number", field: "load" };
-    if (rLoad.lt(0)) return { ok: false, error: "must-be-positive", field: "load" };
+    if (rLoad.lt(0)) return { ok: false, error: "must-be-non-negative", field: "load" };
 
     rLoop = rCable.plus(rLoad);
   } else {
@@ -287,7 +291,7 @@ export function calculateLoopLoadBudget(input: {
         : input.loopResistanceOhm;
     const parsedLoop = tryDec(rRaw);
     if (!parsedLoop) return { ok: false, error: "invalid-number", field: "load" };
-    if (parsedLoop.lt(0)) return { ok: false, error: "must-be-positive", field: "load" };
+    if (parsedLoop.lt(0)) return { ok: false, error: "must-be-non-negative", field: "load" };
     rLoop = parsedLoop;
   }
 

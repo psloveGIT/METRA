@@ -27,6 +27,14 @@
     "./electrical": {
       "types": "./src/calculators/electrical/index.ts",
       "default": "./src/calculators/electrical/index.ts"
+    },
+    "./coatings": {
+      "types": "./src/calculators/coatings/index.ts",
+      "default": "./src/calculators/coatings/index.ts"
+    },
+    "./reference-wiki": {
+      "types": "./src/calculators/reference-wiki/index.ts",
+      "default": "./src/calculators/reference-wiki/index.ts"
     }
   },
   "scripts": {

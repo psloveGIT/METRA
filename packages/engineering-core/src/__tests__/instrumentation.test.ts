@@ -128,7 +128,32 @@ describe("MOD-04 Instrumentation Calculators", () => {
       });
       expect(negLoad.ok).toBe(false);
       if (!negLoad.ok) {
+        expect(negLoad.error).toBe("must-be-non-negative");
         expect(negLoad.field).toBe("load");
+      }
+
+      const zeroSupply = calculateLoopLoadBudget({
+        supplyV: "0",
+        minTxV: "12",
+        cableResistanceOhm: "25",
+        loadResistanceOhm: "250",
+      });
+      expect(zeroSupply.ok).toBe(false);
+      if (!zeroSupply.ok) {
+        expect(zeroSupply.error).toBe("supply-must-be-positive");
+        expect(zeroSupply.field).toBe("supply");
+      }
+
+      const negCableOne = calculateLoopLoadBudget({
+        supplyV: "24",
+        minTxV: "12",
+        cableResistanceOhm: "-1",
+        loadResistanceOhm: "250",
+      });
+      expect(negCableOne.ok).toBe(false);
+      if (!negCableOne.ok) {
+        expect(negCableOne.error).toBe("must-be-non-negative");
+        expect(negCableOne.field).toBe("cable");
       }
     });
 

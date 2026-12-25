@@ -1,59 +1,155 @@
-import { ModuleBlueprintView } from "@core/ui";
-import { definePlannedStandardRef } from "@metra/engineering-core";
+import { useI18n } from "@core/i18n/useI18n";
+import { useHashRoute } from "@core/router/useHashRoute";
+import { SegmentedControl, StandardBadge, SurfaceCard } from "@core/ui";
+import { defineStandardRef } from "@metra/engineering-core";
+import { useEffect, useState } from "react";
+import { COATINGS_COPY, type CoatingsTabId } from "./copy";
+import { DftDewPointTab, type DftFormState } from "./DftDewPointTab";
+import { type PipeMarkingStandard, PipeMarkingTab } from "./PipeMarkingTab";
+import { PreservationTab } from "./PreservationTab";
+import { RalPaletteTab } from "./RalPaletteTab";
+import { SurfacePrepCorrosionTab } from "./SurfacePrepCorrosionTab";
 
-const COATINGS_STANDARDS = [
-  definePlannedStandardRef({
-    standard: "ISO 2808",
-    edition: "2019",
-    publisher: "ISO",
-  }),
-  definePlannedStandardRef({
-    standard: "ISO 8501-1",
-    edition: "2007",
-    publisher: "ISO",
-  }),
-  definePlannedStandardRef({
-    standard: "SSPC-SP / NACE",
-    edition: "2020",
-    publisher: "SSPC",
-  }),
-  definePlannedStandardRef({
-    standard: "ISO 12944",
-    edition: "2018",
-    publisher: "ISO",
-  }),
-  definePlannedStandardRef({
-    standard: "RAL Classic Registry",
-    edition: "213 Standard Colors",
+const VALID_TABS: readonly CoatingsTabId[] = ["ral", "dft", "prep", "piping", "preservation"];
+
+const HEADER_STANDARDS = [
+  defineStandardRef({
+    standard: "RAL Classic Registry (Industrial Palette)",
+    edition: "RAL gGmbH Classic",
     publisher: "RAL gGmbH",
+    clause: "72 Core Industrial Shades",
+    verifiedByTest: true,
   }),
-];
+  defineStandardRef({
+    standard: "ISO 2808 / ISO 8502-4",
+    edition: "2019 / 2017",
+    publisher: "ISO",
+    clause: "DFT/WFT & Dew Point",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "ISO 8501-1 / SSPC / NACE",
+    edition: "2007 / 2020",
+    publisher: "ISO",
+    clause: "Surface Prep Grades",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "ISO 12944 / ASTM G82",
+    edition: "2018 / 2021",
+    publisher: "ASTM",
+    clause: "Corrosivity & Galvanic Series",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "ASME A13.1 / DIN 2403",
+    edition: "2020 / 2018",
+    publisher: "ASME",
+    clause: "Pipe Color Coding",
+    verifiedByTest: true,
+  }),
+] as const;
 
-export default function CoatingsModuleView() {
+function parseTab(raw: string | null): CoatingsTabId {
+  if (raw && (VALID_TABS as readonly string[]).includes(raw)) {
+    return raw as CoatingsTabId;
+  }
+  return "ral";
+}
+
+export default function CoatingsView() {
+  const { t } = useI18n();
+  const { search } = useHashRoute();
+  const initialParams = new URLSearchParams(search);
+
+  const [activeTab, setActiveTab] = useState<CoatingsTabId>(() =>
+    parseTab(initialParams.get("tab")),
+  );
+  const [ralQuery, setRalQuery] = useState<string>(() =>
+    initialParams.get("tab") === "ral" ? (initialParams.get("q") ?? "") : "",
+  );
+  const [prepQuery, setPrepQuery] = useState<string>(() =>
+    initialParams.get("tab") === "prep" ? (initialParams.get("q") ?? "") : "",
+  );
+  const [corrosivityInit, setCorrosivityInit] = useState<string>(
+    () => initialParams.get("corr") ?? "all",
+  );
+  const [pipeStd, setPipeStd] = useState<PipeMarkingStandard>(() =>
+    initialParams.get("std") === "din" ? "din" : "asme",
+  );
+
+  const [dftForm, setDftForm] = useState<DftFormState>({
+    mode: "dft-to-wft",
+    thicknessUm: "100",
+    volumeSolidsPct: "60",
+    thinnerPct: "0",
+    lossPct: "30",
+    areaM2: "420",
+    airTempC: "25",
+    rhPct: "60",
+    steelTempC: "22",
+  });
+
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const tab = params.get("tab");
+    if (tab && (VALID_TABS as readonly string[]).includes(tab)) {
+      setActiveTab(tab as CoatingsTabId);
+    }
+    const q = params.get("q");
+    if (tab === "ral" && q) setRalQuery(q);
+    if (tab === "prep" && q) setPrepQuery(q);
+    const corr = params.get("corr");
+    if (corr) setCorrosivityInit(corr);
+    const std = params.get("std");
+    if (std === "din" || std === "asme") setPipeStd(std);
+  }, [search]);
+
   return (
-    <ModuleBlueprintView
-      code="MOD-06"
-      phase={5}
-      title={{ fa: "پوشش‌ها، ۲۱۳ رنگ RAL و خوردگی", en: "Coatings, 213 RAL Classic & Corrosion" }}
-      subtitle={{
-        fa: "محاسبه‌گر ضخامت فیلم DFT/WFT و مصرف رنگ، آماده‌سازی سطح ISO 8501 / SSPC و کاتالوگ کامل ۲۱۳ رنگ RAL Classic",
-        en: "ISO 2808 DFT/WFT paint consumption, ISO 8501-1 / SSPC surface prep, and complete 213 RAL Classic catalog",
-      }}
-      capabilities={[
-        {
-          fa: "محاسبه دقیق DFT ↔ WFT بر اساس درصد جامدات حجمی، رقیق‌کننده و ضریب اتلاف کارگاهی",
-          en: "Exact DFT ↔ WFT calculation with volume solids %, thinner addition, and practical loss factor",
-        },
-        {
-          fa: "کاتالوگ تعاملی کامل ۲۱۳ رنگ رسمی RAL Classic با کد سه‌گانه، Hex/RGB و مقایسه کناری",
-          en: "Complete 213 RAL Classic interactive swatch catalog with sRGB Hex/RGB and side-by-side compare",
-        },
-        {
-          fa: "کد رنگ لوله‌کشی ASME A13.1 / DIN 2403 و ماتریس سازگاری خوردگی گالوانیک ASTM G82",
-          en: "ASME A13.1 / DIN 2403 pipe identification colors and ASTM G82 galvanic compatibility matrix",
-        },
-      ]}
-      standards={COATINGS_STANDARDS}
-    />
+    <div className="flex flex-col gap-5">
+      <SurfaceCard
+        code="MOD-06"
+        title={t(COATINGS_COPY.header.title)}
+        subtitle={t(COATINGS_COPY.header.subtitle)}
+        calibrationTicks
+      >
+        <div className="flex flex-wrap items-center gap-2" data-testid="coatings-standards-strip">
+          {HEADER_STANDARDS.map((ref) => (
+            <StandardBadge key={ref.standard} refData={ref} />
+          ))}
+        </div>
+      </SurfaceCard>
+
+      <SegmentedControl
+        ariaLabel={t(COATINGS_COPY.header.title)}
+        size="sm"
+        gridClassName="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+        value={activeTab}
+        onChange={setActiveTab}
+        options={VALID_TABS.map((tabId) => ({
+          value: tabId,
+          label: t(COATINGS_COPY.tabs[tabId]),
+        }))}
+        dataTestId="coatings-tabs"
+      />
+
+      {activeTab === "ral" ? <RalPaletteTab initialQuery={ralQuery} /> : null}
+      {activeTab === "dft" ? (
+        <DftDewPointTab
+          form={dftForm}
+          onChange={(patch) => setDftForm((prev) => ({ ...prev, ...patch }))}
+        />
+      ) : null}
+      {activeTab === "prep" ? (
+        <SurfacePrepCorrosionTab
+          initialPrepQuery={prepQuery}
+          initialCorrosivity={corrosivityInit}
+        />
+      ) : null}
+      {activeTab === "piping" ? (
+        <PipeMarkingTab standard={pipeStd} onChangeStandard={setPipeStd} />
+      ) : null}
+      {activeTab === "preservation" ? <PreservationTab /> : null}
+    </div>
   );
 }

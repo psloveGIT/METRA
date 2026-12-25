@@ -439,11 +439,11 @@ export function AppShell() {
                 <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-subtle">
                   <TechValue>METRA v1.0</TechValue>
                   <span>·</span>
-                  <span>فاز ۴</span>
+                  <span>فاز ۵</span>
                 </span>
               ) : (
                 <TechValue className="shrink-0 text-[11px] text-ink-subtle">
-                  METRA v1.0 · Phase 4
+                  METRA v1.0 · Phase 5
                 </TechValue>
               )}
             </div>

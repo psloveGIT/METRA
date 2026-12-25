@@ -120,11 +120,11 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
     !budget.idle && !budget.res.ok
       ? budget.res.error === "insufficient-supply"
         ? t(errs.insufficientSupply)
-        : budget.res.error === "must-be-positive"
-          ? isRtl
-            ? "مقدار نباید منفی باشد."
-            : "Value must be non-negative."
-          : t(errs.invalidNumber)
+        : budget.res.error === "supply-must-be-positive"
+          ? t(errs.supplyMustBePositive)
+          : budget.res.error === "must-be-non-negative"
+            ? t(errs.mustBeNonNegative)
+            : t(errs.invalidNumber)
       : undefined;
   const budgetErrorField = !budget.idle && !budget.res.ok ? budget.res.field : undefined;
 

@@ -16,6 +16,8 @@ export const LAZY_DATASET_IDS: readonly string[] = Object.freeze([
   "mechanical-catalog",
   "instrumentation-catalog",
   "electrical-catalog",
+  "coatings-catalog",
+  "reference-wiki-catalog",
 ]);
 
 export const datasetRegistry = createDatasetRegistry(STANDARD_DATASETS);

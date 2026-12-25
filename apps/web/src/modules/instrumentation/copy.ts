@@ -49,6 +49,14 @@ export const INSTRUMENTATION_COPY = {
       fa: "ولتاژ تغذیه کمتر از حداقل ولتاژ کاری ترانسمیتر است.",
       en: "Supply voltage is below the transmitter minimum voltage.",
     },
+    supplyMustBePositive: {
+      fa: "مقدار باید بزرگ‌تر از صفر باشد.",
+      en: "Value must be greater than zero.",
+    },
+    mustBeNonNegative: {
+      fa: "مقدار نمی‌تواند منفی باشد.",
+      en: "Value must be non-negative.",
+    },
   },
   signal: {
     title: { fa: "مقیاس‌بندی سیگنال آنالوگ", en: "Analog Signal Scaling" },

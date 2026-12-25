@@ -151,6 +151,7 @@ export function CableSizingTab({
   }, [form]);
 
   const errorCode = !sizing.idle && !sizing.res.ok ? sizing.res.error : undefined;
+  const errorField = !sizing.idle && !sizing.res.ok ? sizing.res.field : undefined;
   const errorMsg =
     errorCode === "ambient-out-of-range"
       ? t(errs.ambientOor)
@@ -414,25 +415,25 @@ export function CableSizingTab({
                 unit="A"
                 value={form.currentA}
                 onChange={(v) => onChange({ currentA: v })}
-                error={
-                  errorCode === "must-be-positive" || errorCode === "invalid-number"
-                    ? errorMsg
-                    : undefined
-                }
+                error={errorField === "loadCurrentA" ? errorMsg : undefined}
                 placeholder="55"
               />
               <UnitInput
+                inputTestId="cbl-length-input"
                 label={isRtl ? "طول (m)" : "Length (m)"}
                 unit="m"
                 value={form.lengthM}
                 onChange={(v) => onChange({ lengthM: v })}
+                error={errorField === "lengthM" ? errorMsg : undefined}
                 placeholder="80"
               />
               <UnitInput
+                inputTestId="cbl-voltage-input"
                 label={isRtl ? "ولتاژ (V)" : "Voltage (V)"}
                 unit="V"
                 value={form.voltageV}
                 onChange={(v) => onChange({ voltageV: v })}
+                error={errorField === "voltageV" ? errorMsg : undefined}
                 placeholder="400"
               />
               <UnitInput
@@ -449,7 +450,7 @@ export function CableSizingTab({
                 unit="°C"
                 value={form.ambientC}
                 onChange={(v) => onChange({ ambientC: v })}
-                error={errorCode === "ambient-out-of-range" ? errorMsg : undefined}
+                error={errorField === "ambientC" ? errorMsg : undefined}
                 placeholder={form.method === "D1" ? "20" : "30"}
               />
               <UnitInput
@@ -457,14 +458,16 @@ export function CableSizingTab({
                 label={isRtl ? "مدار هم‌گروه" : "Circuits"}
                 value={form.circuitsCount}
                 onChange={(v) => onChange({ circuitsCount: v })}
-                error={errorCode === "circuits-out-of-range" ? errorMsg : undefined}
+                error={errorField === "circuitsCount" ? errorMsg : undefined}
                 placeholder="1"
               />
               <UnitInput
+                inputTestId="cbl-maxdrop-input"
                 label={isRtl ? "حداکثر ΔV%" : "Max ΔV%"}
                 unit="%"
                 value={form.maxDropPct}
                 onChange={(v) => onChange({ maxDropPct: v })}
+                error={errorField === "maxDropPct" ? errorMsg : undefined}
                 placeholder="3"
               />
             </div>

@@ -248,8 +248,8 @@ export const TRANSLATIONS: TranslationDictionary = {
   },
   dashboard: {
     heroEyebrow: {
-      fa: "فاز ۴ — هسته، مبدل، مواد، مکانیک، ابزار دقیق و برق صنعتی",
-      en: "PHASE 4 — KERNEL, CONVERTER, MATERIALS, MECHANICAL, INSTRUMENTATION & ELECTRICAL",
+      fa: "فاز ۵ — هسته، مبدل، مواد، مکانیک، ابزار دقیق، برق، پوشش/RAL و دانشنامه مرجع",
+      en: "PHASE 5 — CORE, CONVERTER, MATERIALS, MECHANICAL, E&I, COATINGS/RAL & WIKI",
     },
     heroTitle: {
       fa: "میزکار مهندسی مبتنی بر استانداردهای معتبر و محاسبات دقیق",
