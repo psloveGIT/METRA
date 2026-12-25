@@ -19,6 +19,14 @@
     "./mechanical": {
       "types": "./src/calculators/mechanical/index.ts",
       "default": "./src/calculators/mechanical/index.ts"
+    },
+    "./instrumentation": {
+      "types": "./src/calculators/instrumentation/index.ts",
+      "default": "./src/calculators/instrumentation/index.ts"
+    },
+    "./electrical": {
+      "types": "./src/calculators/electrical/index.ts",
+      "default": "./src/calculators/electrical/index.ts"
     }
   },
   "scripts": {

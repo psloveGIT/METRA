@@ -262,7 +262,7 @@ export function DashboardView() {
     <div className="flex flex-col gap-6">
       {/* Hero Instrument Card */}
       <SurfaceCard
-        code="METRA-P3"
+        code="METRA-P4"
         title={t(dict.dashboard.heroTitle)}
         subtitle={t(dict.dashboard.heroDescription)}
         calibrationTicks

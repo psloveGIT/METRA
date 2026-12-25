@@ -79,6 +79,8 @@ describe("Zero-Coupling Module Registry Isolation", () => {
       "@metra/standards-data/standards-guide",
       "@metra/standards-data/materials",
       "@metra/standards-data/mechanical",
+      "@metra/standards-data/instrumentation",
+      "@metra/standards-data/electrical",
     ];
     const staticImportRe = /(?:^|\n)\s*import(?!\s+type\b)[\s\S]*?\bfrom\s+["']([^"']+)["']/g;
 

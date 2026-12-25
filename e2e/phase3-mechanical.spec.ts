@@ -245,7 +245,7 @@ test.describe("Phase 3 — MOD-03 Mechanical, Piping, Fluids & ISO 286", () => {
     page,
   }) => {
     await page.goto("./");
-    await expect(page.getByText("3/9")).toBeVisible();
+    await expect(page.getByText("5/9")).toBeVisible();
     const dialog = page.getByRole("dialog");
 
     for (const [query, expected] of [

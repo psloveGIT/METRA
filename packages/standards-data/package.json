@@ -23,6 +23,14 @@
     "./mechanical": {
       "types": "./src/datasets/mechanical/index.ts",
       "default": "./src/datasets/mechanical/index.ts"
+    },
+    "./instrumentation": {
+      "types": "./src/datasets/instrumentation/index.ts",
+      "default": "./src/datasets/instrumentation/index.ts"
+    },
+    "./electrical": {
+      "types": "./src/datasets/electrical/index.ts",
+      "default": "./src/datasets/electrical/index.ts"
     }
   },
   "scripts": {

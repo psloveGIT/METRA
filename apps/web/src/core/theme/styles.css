@@ -23,6 +23,7 @@
   --color-status-warn: var(--metra-status-warn);
   --color-status-danger: var(--metra-status-danger);
   --color-status-idle: var(--metra-status-idle);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-card: var(--metra-radius-card);
   --radius-control: var(--metra-radius-control);
 }

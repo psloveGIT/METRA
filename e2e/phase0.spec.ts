@@ -501,9 +501,7 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
     ).toBeVisible();
 
     await page.goto("./#/instrumentation");
-    await expect(
-      page.locator('bdi[dir="ltr"]', { hasText: /^RTD \(PT100\/PT1000\)$/ }),
-    ).toBeVisible();
+    await expect(page.locator('bdi[dir="ltr"]', { hasText: /^4–20 mA$/ }).first()).toBeVisible();
 
     // Assert in EN LTR
     await page.goto("./");

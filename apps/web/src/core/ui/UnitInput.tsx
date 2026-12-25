@@ -24,6 +24,7 @@ export interface UnitInputProps {
   readonly hasError?: boolean;
   readonly disabled?: boolean;
   readonly inputTestId?: string;
+  readonly inputMode?: "decimal" | "text";
   readonly selectTestId?: string;
   readonly selectAriaLabel?: string;
   readonly className?: string;
@@ -43,6 +44,7 @@ export function UnitInput({
   hasError = false,
   disabled = false,
   inputTestId,
+  inputMode = "decimal",
   selectTestId,
   selectAriaLabel,
   className = "",
@@ -61,7 +63,7 @@ export function UnitInput({
   return (
     <div className={`flex flex-col gap-1.5 ${className}`.trim()}>
       <label htmlFor={inputId} className="text-xs leading-4 font-medium text-ink-muted">
-        {label}
+        {renderBidiProse(label, isRtl)}
       </label>
       <div
         dir="ltr"
@@ -71,7 +73,7 @@ export function UnitInput({
           id={inputId}
           data-testid={inputTestId}
           type="text"
-          inputMode="decimal"
+          inputMode={inputMode}
           dir="ltr"
           value={value}
           disabled={disabled}

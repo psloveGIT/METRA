@@ -1,3 +1,6 @@
+import { useI18n } from "@core/i18n/useI18n";
+import { renderBidiProse } from "./BidiText";
+
 export type MicroLedTone = "nominal" | "warning" | "limit" | "idle";
 
 export interface MicroLedStatusProps {
@@ -22,6 +25,8 @@ export function MicroLedStatus({
   textClassName = "text-ink-muted",
   className = "",
 }: MicroLedStatusProps) {
+  const { isRtl } = useI18n();
+
   return (
     <span
       className={`inline-flex items-center gap-1.5 text-xs ${textClassName} ${className}`.trim()}
@@ -38,7 +43,7 @@ export function MicroLedStatus({
           className={`relative inline-flex h-2 w-2 rounded-full ${DOT_STYLES[status]}`}
         />
       </span>
-      {label ? <span>{label}</span> : null}
+      {label ? <span>{renderBidiProse(label, isRtl)}</span> : null}
     </span>
   );
 }

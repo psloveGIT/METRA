@@ -11,6 +11,7 @@ export interface ReadoutDisplayProps {
   readonly caption?: string;
   readonly status?: MicroLedTone;
   readonly size?: "sm" | "md" | "lg";
+  readonly dataTestId?: string;
   readonly className?: string;
 }
 
@@ -21,6 +22,7 @@ export function ReadoutDisplay({
   caption,
   status,
   size = "md",
+  dataTestId,
   className = "",
 }: ReadoutDisplayProps) {
   const { isRtl } = useI18n();
@@ -32,7 +34,10 @@ export function ReadoutDisplay({
         : "text-xl sm:text-2xl";
 
   return (
-    <div className={`metra-readout px-3.5 py-2.5 flex flex-col gap-1 ${className}`.trim()}>
+    <div
+      data-testid={dataTestId}
+      className={`metra-readout px-3.5 py-2.5 flex flex-col gap-1 ${className}`.trim()}
+    >
       <div className="flex items-center gap-1.5 min-w-0">
         {status ? <MicroLedStatus status={status} textClassName="text-readout-muted" /> : null}
         <span className="text-[11px] font-medium text-readout-muted truncate">

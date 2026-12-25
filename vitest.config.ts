@@ -26,6 +26,20 @@ export default defineConfig({
         ),
       },
       {
+        find: "@metra/engineering-core/instrumentation",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/engineering-core/src/calculators/instrumentation/index.ts",
+        ),
+      },
+      {
+        find: "@metra/engineering-core/electrical",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/engineering-core/src/calculators/electrical/index.ts",
+        ),
+      },
+      {
         find: "@metra/engineering-core",
         replacement: path.resolve(import.meta.dirname, "packages/engineering-core/src/index.ts"),
       },
@@ -55,6 +69,20 @@ export default defineConfig({
         replacement: path.resolve(
           import.meta.dirname,
           "packages/standards-data/src/datasets/mechanical/index.ts",
+        ),
+      },
+      {
+        find: "@metra/standards-data/instrumentation",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/standards-data/src/datasets/instrumentation/index.ts",
+        ),
+      },
+      {
+        find: "@metra/standards-data/electrical",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/standards-data/src/datasets/electrical/index.ts",
         ),
       },
       {
