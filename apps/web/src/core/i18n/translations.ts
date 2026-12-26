@@ -248,8 +248,8 @@ export const TRANSLATIONS: TranslationDictionary = {
   },
   dashboard: {
     heroEyebrow: {
-      fa: "فاز ۵ — هسته، مبدل، مواد، مکانیک، ابزار دقیق، برق، پوشش/RAL و دانشنامه مرجع",
-      en: "PHASE 5 — CORE, CONVERTER, MATERIALS, MECHANICAL, E&I, COATINGS/RAL & WIKI",
+      fa: "فاز ۵.۵ — هسته، مبدل، مواد، مکانیک، ابزار دقیق، برق، پوشش/RAL، دانشنامه و تجهیزات نیروگاهی",
+      en: "PHASE 5.5 — CORE, CONVERTER, MATERIALS, MECHANICAL, E&I, COATINGS/RAL, WIKI & PLANT EQUIPMENT",
     },
     heroTitle: {
       fa: "میزکار مهندسی مبتنی بر استانداردهای معتبر و محاسبات دقیق",

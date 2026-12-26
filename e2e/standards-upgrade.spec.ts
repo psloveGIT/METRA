@@ -95,7 +95,7 @@ test.describe("METRA Standards Expansion & Built-in Help E2E", () => {
     });
 
     await page.goto("./");
-    await expect(page.getByText("7/9")).toBeVisible();
+    await expect(page.getByText("8/9")).toBeVisible();
 
     // Check module ordering in desktop sidebar: MOD-07 (P5) < MOD-09 (P5.5) < MOD-08 (P6)
     const navOrder = await page.evaluate(() => {
@@ -126,7 +126,7 @@ test.describe("METRA Standards Expansion & Built-in Help E2E", () => {
     await expect(palette.getByText("MOD-09")).toBeVisible();
     await page.keyboard.press("Enter");
 
-    await expect(page).toHaveURL(/#\/plant-equipment$/);
+    await expect(page).toHaveURL(/#\/plant-equipment(\?.*)?$/);
     await expect(page.getByText("MOD-09")).toBeVisible();
     await expect(page.getByText("فاز ۵.۵").first()).toBeVisible();
     await assertNoMonoPersian(page);

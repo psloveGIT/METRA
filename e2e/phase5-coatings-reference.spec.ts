@@ -163,7 +163,7 @@ test.describe("Phase 5 — MOD-06 Coatings & MOD-07 Reference Wiki", () => {
     page,
   }) => {
     await page.goto("./");
-    await expect(page.getByText("7/9")).toBeVisible();
+    await expect(page.getByText("8/9")).toBeVisible();
     const dialog = page.getByRole("dialog");
 
     for (const [query, expected] of [

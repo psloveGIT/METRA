@@ -35,6 +35,10 @@
     "./reference-wiki": {
       "types": "./src/calculators/reference-wiki/index.ts",
       "default": "./src/calculators/reference-wiki/index.ts"
+    },
+    "./plant-equipment": {
+      "types": "./src/calculators/plant-equipment/index.ts",
+      "default": "./src/calculators/plant-equipment/index.ts"
     }
   },
   "scripts": {

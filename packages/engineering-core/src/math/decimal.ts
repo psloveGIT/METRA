@@ -24,7 +24,7 @@ export interface ApproxEqualOptions {
   readonly absTol?: DecimalInput;
 }
 
-function normalizeZero(d: Decimal): Decimal {
+export function normalizeZero(d: Decimal): Decimal {
   return d.isZero() ? new EngineeringDecimal(0) : d;
 }
 

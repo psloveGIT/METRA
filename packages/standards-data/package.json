@@ -39,6 +39,10 @@
     "./reference-wiki": {
       "types": "./src/datasets/reference-wiki/index.ts",
       "default": "./src/datasets/reference-wiki/index.ts"
+    },
+    "./plant-equipment": {
+      "types": "./src/datasets/plant-equipment/index.ts",
+      "default": "./src/datasets/plant-equipment/index.ts"
     }
   },
   "scripts": {
