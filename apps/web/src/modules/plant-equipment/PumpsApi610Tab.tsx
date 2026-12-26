@@ -11,6 +11,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   type Api610PumpTypeEntry,
   calculateNpsha,
@@ -207,7 +208,105 @@ export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabP
         code="AFFINITY"
         title={t(PLANT_COPY.pumps.title)}
         subtitle={t(PLANT_COPY.pumps.subtitle)}
-        headerAction={<StandardBadge refData={API_610_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={API_610_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-pump"
+              disabled={!affinityRes?.ok && !powerRes?.ok && !npshaRes?.ok}
+              buildPayload={() => {
+                if (!affinityRes?.ok && !powerRes?.ok && !npshaRes?.ok) return null;
+                return {
+                  moduleId: "plant-equipment",
+                  toolTitle: {
+                    fa: "محاسبات پمپ API 610 (تشابه، توان و NPSHa)",
+                    en: "API 610 Pump Sizing (Affinity, Power & NPSHa)",
+                  },
+                  route: "/plant-equipment?tab=pumps",
+                  standardRefs: [API_610_REF],
+                  inputs: [
+                    ...(affinityRes?.ok || powerRes?.ok
+                      ? [
+                          {
+                            label: { fa: "دبی (Q_1)", en: "Flow (Q_1)" },
+                            value: form.q1,
+                            unit: "m³/h",
+                            isCode: true,
+                          },
+                          {
+                            label: { fa: "هد (H_1)", en: "Head (H_1)" },
+                            value: form.h1,
+                            unit: "m",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                    ...(affinityRes?.ok
+                      ? [
+                          {
+                            label: { fa: "سرعت (N_1 → N_2)", en: "Speed (N_1 → N_2)" },
+                            value: `${form.n1} → ${form.n2}`,
+                            unit: "rpm",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                    ...(npshaRes?.ok
+                      ? [
+                          {
+                            label: { fa: "فشار سطح / بخار", en: "Surface / Vapor P" },
+                            value: `${form.surfacePressureBar} / ${form.vaporPressureBar}`,
+                            unit: "bar",
+                            isCode: true,
+                          },
+                          {
+                            label: { fa: "هد استاتیک (H_s)", en: "Static Head (H_s)" },
+                            value: form.staticHeadM,
+                            unit: "m",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                  ],
+                  outputs: [
+                    ...(affinityRes?.ok
+                      ? [
+                          {
+                            label: { fa: "دبی جدید (Q_2)", en: "New Flow (Q_2)" },
+                            value: affinityRes.q2,
+                            unit: "m³/h",
+                            highlight: true,
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                    ...(powerRes?.ok
+                      ? [
+                          {
+                            label: { fa: "توان شفت (BHP)", en: "Shaft Power" },
+                            value: powerRes.shaftPowerKw,
+                            unit: "kW",
+                            highlight: true,
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                    ...(npshaRes?.ok
+                      ? [
+                          {
+                            label: { fa: "NPSHa", en: "NPSHa" },
+                            value: npshaRes.npshaM,
+                            unit: "m",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">

@@ -7,6 +7,7 @@ import {
   SurfaceCard,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import { formatEngineering } from "@metra/engineering-core";
 import {
   CV_PER_KV,
@@ -142,7 +143,87 @@ export function HydraulicsValveTab({
                 ? "ΔP = f · (L/D) · (ρ·v²/2) • دقت همگرایی Colebrook–White < 10⁻¹²"
                 : "ΔP = f · (L/D) · (ρ·v²/2) • Colebrook–White convergence < 1e-12"
           }
-          headerAction={<StandardBadge refData={HYDRAULICS_STANDARD_REF} />}
+          headerAction={
+            <div className="flex flex-wrap items-center gap-2">
+              <StandardBadge refData={HYDRAULICS_STANDARD_REF} />
+              <SaveToProjectButton
+                dataTestId="save-calc-hydraulics"
+                disabled={!darcyResult?.ok}
+                buildPayload={() => {
+                  if (!darcyResult?.ok) return null;
+                  return {
+                    moduleId: "mechanical",
+                    toolTitle: {
+                      fa: "افت فشار Darcy–Weisbach (Crane TP-410)",
+                      en: "Darcy–Weisbach Pressure Drop (Crane TP-410)",
+                    },
+                    route: "/mechanical?tab=hydraulics&sub=darcy",
+                    standardRefs: [HYDRAULICS_STANDARD_REF],
+                    inputs: [
+                      {
+                        label: { fa: "دبی (Q)", en: "Flow (Q)" },
+                        value: darcy.flowM3PerH,
+                        unit: "m³/h",
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "قطر داخلی (ID)", en: "Pipe ID" },
+                        value: darcy.idMm,
+                        unit: "mm",
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "طول (L)", en: "Length (L)" },
+                        value: darcy.lengthM,
+                        unit: "m",
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "زبری (ε)", en: "Roughness (ε)" },
+                        value: darcy.roughnessMm,
+                        unit: "mm",
+                        isCode: true,
+                      },
+                    ],
+                    outputs: [
+                      {
+                        label: { fa: "افت فشار (ΔP)", en: "Pressure Drop (ΔP)" },
+                        value: darcyResult.pressureDropBarFormatted,
+                        unit: "bar",
+                        highlight: true,
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "سرعت سیال (v)", en: "Velocity (v)" },
+                        value: darcyResult.velocityFormatted,
+                        unit: "m/s",
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "عدد رینولدز (R_e)", en: "Reynolds (R_e)" },
+                        value: darcyResult.reynoldsFormatted,
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "ضریب اصطکاک (f)", en: "Friction Factor (f)" },
+                        value: darcyResult.frictionFactorFormatted,
+                        isCode: true,
+                      },
+                    ],
+                    verdict: darcyResult.highVelocityWarning
+                      ? {
+                          status: "warning",
+                          label: { fa: "سرعت بالا (> 3 m/s)", en: "High velocity (> 3 m/s)" },
+                        }
+                      : {
+                          status: "nominal",
+                          label: MECHANICAL_COPY.regime[darcyResult.regime],
+                        },
+                  };
+                }}
+              />
+            </div>
+          }
         >
           <div className="mb-3 flex flex-wrap items-center gap-1.5">
             {PIPE_ROUGHNESS_PRESETS.map((preset) => (
@@ -304,7 +385,67 @@ export function HydraulicsValveTab({
               ? `K_v = Q · √(SG / ΔP) • نسبت دقیق: C_v / K_v = ${formatEngineering(CV_PER_KV, { sigFigs: 7 })}`
               : `K_v = Q · √(SG / ΔP) • Exact ratio: C_v / K_v = ${formatEngineering(CV_PER_KV, { sigFigs: 7 })}`
           }
-          headerAction={<StandardBadge refData={HYDRAULICS_STANDARD_REF} />}
+          headerAction={
+            <div className="flex flex-wrap items-center gap-2">
+              <StandardBadge refData={HYDRAULICS_STANDARD_REF} />
+              <SaveToProjectButton
+                dataTestId="save-calc-cv"
+                disabled={!valveResult?.ok}
+                buildPayload={() => {
+                  if (!valveResult?.ok) return null;
+                  return {
+                    moduleId: "mechanical",
+                    toolTitle: {
+                      fa: "سایزینگ شیر کنترل (C_v / K_v)",
+                      en: "Control Valve Sizing (C_v / K_v)",
+                    },
+                    route: "/mechanical?tab=hydraulics&sub=valve",
+                    standardRefs: [HYDRAULICS_STANDARD_REF],
+                    inputs: [
+                      {
+                        label: { fa: "حالت محاسبه", en: "Solve Mode" },
+                        value: valve.mode,
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "وزن مخصوص (SG)", en: "Specific Gravity" },
+                        value: valve.sg,
+                        isCode: true,
+                      },
+                    ],
+                    outputs: [
+                      {
+                        label: { fa: "K_v", en: "K_v" },
+                        value: valveResult.kvFormatted,
+                        unit: "m³/h",
+                        highlight: true,
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "C_v", en: "C_v" },
+                        value: valveResult.cvFormatted,
+                        unit: "US gpm",
+                        highlight: true,
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "دبی (Q)", en: "Flow (Q)" },
+                        value: valveResult.flowM3PerHFormatted,
+                        unit: "m³/h",
+                        isCode: true,
+                      },
+                      {
+                        label: { fa: "افت فشار (ΔP)", en: "ΔP" },
+                        value: valveResult.deltaPBarFormatted,
+                        unit: "bar",
+                        isCode: true,
+                      },
+                    ],
+                  };
+                }}
+              />
+            </div>
+          }
         >
           <div className="mb-3">
             <SegmentedControl<ValveSolveMode>

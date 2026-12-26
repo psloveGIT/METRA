@@ -9,6 +9,8 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
+import { toLatinDigits } from "@metra/engineering-core";
 import {
   calculateTapDrill,
   TAP_DRILL_CALC_REF,
@@ -121,7 +123,64 @@ export function WorkshopTab({ form, onChange, initialQuery }: WorkshopTabProps) 
           isRtl ? "محاسبه‌گر دقیق مته قلاویز (ISO 261 / ASME B1.1)" : "Custom Tap Drill Calculator"
         }
         subtitle="D_drill = D_major − (%Thread / 100) × 1.2990 × P"
-        headerAction={<StandardBadge refData={TAP_DRILL_CALC_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={TAP_DRILL_CALC_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-tap"
+              disabled={calc.idle || !calc.res.ok}
+              buildPayload={() => {
+                if (calc.idle || !calc.res.ok) return null;
+                const cleanDia = toLatinDigits(majorDia.trim());
+                const cleanPitch = toLatinDigits(pitch.trim());
+                return {
+                  moduleId: "reference-wiki",
+                  toolTitle: {
+                    fa: `محاسبه مته قلاویز M${cleanDia}×${cleanPitch}`,
+                    en: `Tap Drill — M${cleanDia}×${cleanPitch}`,
+                  },
+                  route: "/reference-wiki?tab=workshop",
+                  standardRefs: [TAP_DRILL_CALC_REF],
+                  inputs: [
+                    {
+                      label: { fa: "قطر نامی", en: "Major Diameter" },
+                      value: majorDia,
+                      unit: "mm",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "گام رزوه", en: "Pitch" },
+                      value: pitch,
+                      unit: "mm",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "درصد درگیری", en: "% Thread" },
+                      value: threadPct,
+                      unit: "%",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "قطر مته دقیق (D_drill)", en: "Calculated Drill (D_drill)" },
+                      value: calc.res.exactDrillFormatted,
+                      unit: "mm",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "نزدیک‌ترین مته (0.1 mm)", en: "Nearest 0.1 mm" },
+                      value: calc.res.nearestTenthFormatted,
+                      unit: "mm",
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <UnitInput

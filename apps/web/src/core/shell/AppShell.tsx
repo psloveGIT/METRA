@@ -20,11 +20,14 @@ import {
   SurfaceCard,
   TechValue,
 } from "@core/ui";
-import { type SearchEntry, toPersianDigits } from "@metra/engineering-core";
+import { useWorkbench } from "@core/workbench";
+import { type SearchEntry, toPersianDigits, type WorkbenchModuleId } from "@metra/engineering-core";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Bookmark,
+  ClipboardList,
   GitCompareArrows,
   LayoutDashboard,
   Menu,
@@ -51,7 +54,8 @@ export function AppShell() {
     setDisplayControlsOpen,
   } = useTheme();
   const { t, dict, toggleLocale, isRtl } = useI18n();
-  const { route, navigate } = useHashRoute();
+  const { route, search, navigate } = useHashRoute();
+  const { projects, activeProjectId, isBookmarked, toggleBookmark } = useWorkbench();
   const {
     isOpen: paletteOpen,
     open: openCommandPalette,
@@ -82,6 +86,12 @@ export function AppShell() {
 
   const activeModule = useMemo(() => getModuleByRoute(route), [route]);
   const isUnknownRoute = route !== "/" && !activeModule;
+  const fullRoute = `${route}${search}`;
+  const currentBookmarked = activeModule ? isBookmarked(fullRoute) : false;
+  const activeProject = useMemo(
+    () => projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null,
+    [activeProjectId, projects],
+  );
 
   const searchEntries = useMemo<readonly SearchEntry[]>(() => {
     if (!paletteMounted) {
@@ -271,11 +281,11 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-dvh flex flex-col bg-transparent text-ink">
+    <div className="min-h-dvh flex flex-col bg-transparent text-ink print:block print:h-auto print:min-h-0 print:overflow-visible">
       <DynamicFavicon />
 
       {/* Top Navigation Bar */}
-      <header className="metra-header-glass sticky top-0 z-30 h-[var(--metra-header-height)] metra-border-b border-border">
+      <header className="print:hidden metra-no-print metra-header-glass sticky top-0 z-30 h-[var(--metra-header-height)] metra-border-b border-border">
         <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-5">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
@@ -384,26 +394,92 @@ export function AppShell() {
       </header>
 
       {/* Main Workspace Container */}
-      <div className="mx-auto flex w-full max-w-[1600px] flex-1">
-        <aside className="hidden lg:flex w-64 shrink-0 sticky top-[var(--metra-header-height)] h-[calc(100dvh-var(--metra-header-height))] overflow-y-auto metra-scrollbar flex-col justify-between metra-border-e border-border bg-surface p-3.5">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-1 print:block print:max-w-none print:h-auto print:overflow-visible">
+        <aside className="print:hidden metra-no-print hidden lg:flex w-64 shrink-0 sticky top-[var(--metra-header-height)] h-[calc(100dvh-var(--metra-header-height))] overflow-y-auto metra-scrollbar flex-col justify-between metra-border-e border-border bg-surface p-3.5">
           {navItems}
           <div className="mt-6">{offlineStatusCard}</div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <main className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-6">
+        <div className="flex min-w-0 flex-1 flex-col print:block print:h-auto print:overflow-visible">
+          <main className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-6 print:block print:h-auto print:overflow-visible print:p-0">
             {activeModule ? (
-              <AppErrorBoundary key={route} variant="inline">
-                <Suspense
-                  fallback={
-                    <div className="metra-surface p-6 text-xs text-ink-muted">
-                      <TechValue>Loading...</TechValue>
-                    </div>
-                  }
-                >
-                  <activeModule.component />
-                </Suspense>
-              </AppErrorBoundary>
+              <>
+                <div className="print:hidden metra-no-print mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3 py-1.5 text-xs">
+                  <div className="flex min-w-0 items-center gap-1.5 text-ink-muted">
+                    <button
+                      type="button"
+                      onClick={() => navigate("/")}
+                      className="hover:text-accent cursor-pointer whitespace-nowrap"
+                    >
+                      {t(dict.nav.dashboard)}
+                    </button>
+                    <span aria-hidden="true">/</span>
+                    <span className="truncate font-medium text-ink">{t(activeModule.title)}</span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      data-testid="global-bookmark-toggle"
+                      aria-pressed={currentBookmarked}
+                      onClick={() =>
+                        toggleBookmark({
+                          route: fullRoute,
+                          moduleId: activeModule.id as WorkbenchModuleId,
+                          title: activeModule.title,
+                          subtitle: activeModule.subtitle,
+                          standardCode: activeModule.standards[0]?.standard,
+                        })
+                      }
+                      className={`metra-transition metra-control-border inline-flex items-center gap-1 rounded-[var(--radius-control)] px-2 py-1 text-[11px] font-medium cursor-pointer ${
+                        currentBookmarked
+                          ? "border-accent bg-accent-soft text-accent"
+                          : "border-border bg-surface text-ink-muted hover:border-accent hover:text-ink"
+                      }`.trim()}
+                    >
+                      <Bookmark
+                        className="h-3.5 w-3.5"
+                        fill={currentBookmarked ? "currentColor" : "none"}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {currentBookmarked
+                          ? isRtl
+                            ? "نشانک‌شده"
+                            : "Bookmarked"
+                          : isRtl
+                            ? "نشانک"
+                            : "Bookmark"}
+                      </span>
+                    </button>
+                    {activeModule.id !== "workbench" && (
+                      <button
+                        type="button"
+                        onClick={() => navigate("/workbench")}
+                        className="metra-transition metra-control-border border-border bg-surface hover:border-accent text-ink-muted hover:text-ink inline-flex items-center gap-1 rounded-[var(--radius-control)] px-2 py-1 text-[11px] font-medium cursor-pointer"
+                      >
+                        <ClipboardList className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                        <span className="hidden sm:inline">{isRtl ? "میزکار" : "Workbench"}</span>
+                        {activeProject && (
+                          <TechValue className="text-[10px] text-accent">
+                            {activeProject.code}
+                          </TechValue>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <AppErrorBoundary key={route} variant="inline">
+                  <Suspense
+                    fallback={
+                      <div className="metra-surface p-6 text-xs text-ink-muted">
+                        <TechValue>Loading...</TechValue>
+                      </div>
+                    }
+                  >
+                    <activeModule.component />
+                  </Suspense>
+                </AppErrorBoundary>
+              </>
             ) : isUnknownRoute ? (
               <SurfaceCard
                 code="404"
@@ -430,7 +506,7 @@ export function AppShell() {
           </main>
 
           {/* Footer */}
-          <footer className="metra-border-t border-border bg-surface px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-[11px] text-ink-muted sm:px-6 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          <footer className="print:hidden metra-no-print metra-border-t border-border bg-surface px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-[11px] text-ink-muted sm:px-6 sm:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
               <span className="leading-relaxed">
                 {renderBidiProse(t(dict.footer.architecture), isRtl)}
@@ -439,11 +515,11 @@ export function AppShell() {
                 <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-subtle">
                   <TechValue>METRA v1.0</TechValue>
                   <span>·</span>
-                  <span>فاز ۵.۵</span>
+                  <span>فاز ۶ · نسخه ۱.۰</span>
                 </span>
               ) : (
                 <TechValue className="shrink-0 text-[11px] text-ink-subtle">
-                  METRA v1.0 · Phase 5.5
+                  METRA v1.0 · Phase 6
                 </TechValue>
               )}
             </div>

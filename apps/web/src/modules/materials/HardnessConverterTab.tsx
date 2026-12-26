@@ -8,6 +8,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   ASTM_E140_STANDARD_REF,
   convertHardness,
@@ -128,7 +129,96 @@ export function HardnessConverterTab({
         code="E140"
         title={t(MATERIALS_COPY.hardness.cardTitle)}
         subtitle={t(MATERIALS_COPY.hardness.cardSubtitle)}
-        headerAction={<StandardBadge refData={ASTM_E140_STANDARD_REF} compact />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={ASTM_E140_STANDARD_REF} compact />
+            <SaveToProjectButton
+              dataTestId="save-calc-hardness"
+              disabled={!result?.ok}
+              buildPayload={() => {
+                if (!result?.ok) return null;
+                return {
+                  moduleId: "materials",
+                  toolTitle: {
+                    fa: "تبدیل سختی ASTM E140",
+                    en: "ASTM E140 Hardness Conversion",
+                  },
+                  route: `/materials?tab=hardness&table=${tableId}&scale=${fromScale}&v=${encodeURIComponent(inputValue)}`,
+                  standardRefs: [ASTM_E140_STANDARD_REF],
+                  inputs: [
+                    {
+                      label: { fa: "جدول", en: "Table" },
+                      value: tableId,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "سختی ورودی", en: "Input Hardness" },
+                      value: inputValue,
+                      unit: fromScale,
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    ...(result.hrc
+                      ? [
+                          {
+                            label: { fa: "HRC", en: "HRC" },
+                            value: result.hrc.formatted,
+                            unit: "HRC",
+                            highlight: fromScale === "HRC",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                    ...(result.hrb
+                      ? [
+                          {
+                            label: { fa: "HRB", en: "HRB" },
+                            value: result.hrb.formatted,
+                            unit: "HRB",
+                            highlight: fromScale === "HRB",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                    ...(result.hbw
+                      ? [
+                          {
+                            label: { fa: "HBW", en: "HBW" },
+                            value: result.hbw.formatted,
+                            unit: "HBW",
+                            highlight: fromScale === "HBW",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                    ...(result.hv
+                      ? [
+                          {
+                            label: { fa: "HV", en: "HV" },
+                            value: result.hv.formatted,
+                            unit: "HV",
+                            highlight: fromScale === "HV",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                    ...(result.utsMpa
+                      ? [
+                          {
+                            label: { fa: "استحکام کششی تقریبی (MPa)", en: "Approx. UTS (MPa)" },
+                            value: result.utsMpa.formatted,
+                            unit: "MPa",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">

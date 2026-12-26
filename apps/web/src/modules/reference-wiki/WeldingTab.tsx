@@ -10,6 +10,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   decodeAwsElectrode,
   ELECTRODE_DECODER_REF,
@@ -136,7 +137,47 @@ export function WeldingTab({ electrodeCode, onChangeElectrode }: WeldingTabProps
             ? "تحلیل استحکام کششی، وضعیت جوشکاری، نوع پوشش/قطبیت و پسوندهای آلیاژی و هیدروژن"
             : "Decodes tensile strength (ksi/MPa), position, flux/polarity, and alloy/hydrogen suffixes"
         }
-        headerAction={<StandardBadge refData={ELECTRODE_DECODER_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={ELECTRODE_DECODER_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-welding"
+              disabled={decoded.idle || !decoded.res.ok}
+              buildPayload={() => {
+                if (decoded.idle || !decoded.res.ok) return null;
+                return {
+                  moduleId: "reference-wiki",
+                  toolTitle: {
+                    fa: `رمزگشایی الکترود ${decoded.res.normalizedCode}`,
+                    en: `AWS Electrode ${decoded.res.normalizedCode}`,
+                  },
+                  route: `/reference-wiki?tab=welding&electrode=${encodeURIComponent(decoded.res.normalizedCode)}`,
+                  standardRefs: [ELECTRODE_DECODER_REF],
+                  inputs: [
+                    {
+                      label: { fa: "کد الکترود", en: "Electrode Code" },
+                      value: decoded.res.normalizedCode,
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "استحکام کششی", en: "Min Tensile Strength" },
+                      value: `${decoded.res.tensileKsi} ksi / ${decoded.res.tensileMpaFormatted} MPa`,
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "قطبیت جریان", en: "Current / Polarity" },
+                      value: decoded.res.currentPolarity,
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="w-full sm:w-64">

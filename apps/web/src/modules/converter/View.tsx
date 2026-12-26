@@ -12,6 +12,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   type AnyStandardReference,
   normalizeNumericInput,
@@ -670,16 +671,70 @@ export default function ConverterModuleView() {
 
               {/* Formula Transparency Strip */}
               <div className="flex flex-col gap-1.5 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3 py-2.5">
-                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="shrink-0 text-[11px] font-medium text-ink-muted">
                     {t(CONVERTER_COPY.formulaLabel)}
                   </span>
-                  <bdi
-                    dir="ltr"
-                    className="block max-w-full font-mono tabular-nums overflow-x-auto overflow-y-hidden whitespace-nowrap py-0.5 text-xs font-medium text-ink metra-scrollbar"
-                  >
-                    {renderScientificSymbol(equation)}
-                  </bdi>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <bdi
+                      dir="ltr"
+                      className="block max-w-full font-mono tabular-nums overflow-x-auto overflow-y-hidden whitespace-nowrap py-0.5 text-xs font-medium text-ink metra-scrollbar"
+                    >
+                      {renderScientificSymbol(equation)}
+                    </bdi>
+                    <SaveToProjectButton
+                      dataTestId="save-calc-converter"
+                      disabled={!conversion || !activeQuantity}
+                      buildPayload={() => {
+                        if (!conversion || !activeQuantity) return null;
+                        return {
+                          moduleId: "converter",
+                          toolTitle: {
+                            fa: `تبدیل یکای ${activeQuantity.name.fa}`,
+                            en: `Unit Conversion — ${activeQuantity.name.en}`,
+                          },
+                          route: `/converter?q=${activeQuantity.id}&from=${fromUnit.id}&to=${toUnit.id}&v=${encodeURIComponent(normalizedInput)}`,
+                          standardRefs: [activeQuantity.standardRef],
+                          inputs: [
+                            {
+                              label: { fa: "مقدار ورودی", en: "Input Value" },
+                              value: normalizedInput,
+                              unit: fromUnit.symbol,
+                              isCode: true,
+                            },
+                            {
+                              label: { fa: "حالت", en: "Mode" },
+                              value: activeMode,
+                              isCode: true,
+                            },
+                          ],
+                          outputs: [
+                            {
+                              label: { fa: "نتیجه تبدیل", en: "Converted Result" },
+                              value: conversion.formatted,
+                              unit: readoutUnitLabel,
+                              highlight: true,
+                              isCode: true,
+                            },
+                            {
+                              label: { fa: "معادله", en: "Equation" },
+                              value: equation,
+                              isCode: true,
+                            },
+                          ],
+                          verdict: conversion.belowAbsoluteZero
+                            ? {
+                                status: "warning",
+                                label: {
+                                  fa: "زیر صفر مطلق (0 K)",
+                                  en: "Below absolute zero (0 K)",
+                                },
+                              }
+                            : undefined,
+                        };
+                      }}
+                    />
+                  </div>
                 </div>
                 {referenceConditions.map((note) => (
                   <p key={note.symbol} className="text-[11px] leading-relaxed text-ink-muted">

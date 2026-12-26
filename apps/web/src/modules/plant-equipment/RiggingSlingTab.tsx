@@ -11,6 +11,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   type AsmeB309SlingAngleEntry,
   calculateSlingRigging,
@@ -104,7 +105,84 @@ export function RiggingSlingTab({ form, onChange }: RiggingSlingTabProps) {
         code="ASME B30.9"
         title={t(PLANT_COPY.rigging.title)}
         subtitle={t(PLANT_COPY.rigging.subtitle)}
-        headerAction={<StandardBadge refData={ASME_B309_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={ASME_B309_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-rigging"
+              disabled={!res?.ok}
+              buildPayload={() => {
+                if (!res?.ok) return null;
+                return {
+                  moduleId: "plant-equipment",
+                  toolTitle: {
+                    fa: "باربرداری و زاویه اسلینگ (ASME B30.9)",
+                    en: "Sling Rigging Calculation (ASME B30.9)",
+                  },
+                  route: `/plant-equipment?tab=rigging&angle=${encodeURIComponent(res.appliedAngleDeg)}`,
+                  standardRefs: [ASME_B309_REF],
+                  inputs: [
+                    {
+                      label: { fa: "جرم بار", en: "Load Mass" },
+                      value: form.loadMassKg,
+                      unit: "kg",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "زاویه از افق", en: "Sling Angle" },
+                      value: res.appliedAngleDeg,
+                      unit: "°",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "کشش هر رشته", en: "Tension / Leg" },
+                      value: res.tensionPerLegKgf,
+                      unit: "kgf",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "حداقل WLL", en: "Min WLL / Leg" },
+                      value: res.minRequiredWllKgf,
+                      unit: "kgf",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ضریب زاویه", en: "Angle Multiplier" },
+                      value: `${res.angleMultiplier}×`,
+                      isCode: true,
+                    },
+                  ],
+                  verdict: {
+                    status:
+                      res.status === "safe"
+                        ? "nominal"
+                        : res.status === "caution"
+                          ? "warning"
+                          : "limit",
+                    label: {
+                      fa:
+                        res.status === "prohibited"
+                          ? "ممنوع (< 30°)"
+                          : res.status === "caution"
+                            ? "احتیاط (30°–45°)"
+                            : "ایمن",
+                      en:
+                        res.status === "prohibited"
+                          ? "Prohibited (< 30°)"
+                          : res.status === "caution"
+                            ? "Caution (30°–45°)"
+                            : "Safe",
+                    },
+                  },
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-4">
           <SegmentedControl

@@ -11,6 +11,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   decodeBearingCode,
   evaluateIso20816Vibration,
@@ -109,7 +110,60 @@ export function VibrationBearingsTab({ form, onChange }: VibrationBearingsTabPro
         code="ISO 20816-3"
         title={t(PLANT_COPY.vibration.vibTitle)}
         subtitle={t(PLANT_COPY.vibration.vibSubtitle)}
-        headerAction={<StandardBadge refData={ISO_20816_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={ISO_20816_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-vibration"
+              disabled={!vibRes?.ok}
+              buildPayload={() => {
+                if (!vibRes?.ok) return null;
+                return {
+                  moduleId: "plant-equipment",
+                  toolTitle: {
+                    fa: "ارزیابی شدت ارتعاش (ISO 20816-3)",
+                    en: "Vibration Severity (ISO 20816-3)",
+                  },
+                  route: `/plant-equipment?tab=vibration&vel=${encodeURIComponent(form.velocityRmsMmS)}`,
+                  standardRefs: [ISO_20816_REF],
+                  inputs: [
+                    {
+                      label: { fa: "سرعت RMS", en: "RMS Velocity" },
+                      value: vibRes.velocityRmsMmS,
+                      unit: "mm/s",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "گروه / فونداسیون", en: "Group / Support" },
+                      value: `${form.group} / ${form.foundation}`,
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "زون ارزیابی", en: "Zone" },
+                      value: `Zone ${vibRes.zone}`,
+                      highlight: true,
+                      isCode: true,
+                    },
+                  ],
+                  verdict: {
+                    status:
+                      vibRes.zone === "A" || vibRes.zone === "B"
+                        ? "nominal"
+                        : vibRes.zone === "C"
+                          ? "warning"
+                          : "limit",
+                    label: {
+                      fa: `زون ${vibRes.zone} (ISO 20816-3)`,
+                      en: `Zone ${vibRes.zone} (ISO 20816-3)`,
+                    },
+                  },
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">

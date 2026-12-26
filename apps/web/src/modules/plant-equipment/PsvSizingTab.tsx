@@ -12,6 +12,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   type Api526OrificeEntry,
   calculatePsvGas,
@@ -195,7 +196,68 @@ export function PsvSizingTab({ form, onChange, initialOrifice }: PsvSizingTabPro
         code="API 520"
         title={t(PLANT_COPY.psv.title)}
         subtitle={t(PLANT_COPY.psv.subtitle)}
-        headerAction={<StandardBadge refData={API_526_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={API_526_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-psv"
+              disabled={!activeRes?.ok}
+              buildPayload={() => {
+                if (!activeRes?.ok) return null;
+                return {
+                  moduleId: "plant-equipment",
+                  toolTitle: {
+                    fa: `سایزینگ شیر اطمینان PSV (${form.service === "gas" ? "گاز/بخار" : "مایع"})`,
+                    en: `PSV Sizing (${form.service === "gas" ? "Gas/Vapor" : "Liquid"})`,
+                  },
+                  route: "/plant-equipment?tab=psv",
+                  standardRefs: [API_526_REF],
+                  inputs: [
+                    {
+                      label: { fa: "فشار ست (P_set)", en: "Set Pressure" },
+                      value: form.setPressureBarg,
+                      unit: "bar(g)",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "فشار پشت شیر", en: "Back Pressure" },
+                      value: form.backPressureBarg || "0",
+                      unit: "bar(g)",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "مساحت لازم", en: "Required Area" },
+                      value: activeRes.requiredAreaMm2,
+                      unit: "mm²",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "اوریفیس API 526", en: "API 526 Orifice" },
+                      value: activeRes.selectedOrifice
+                        ? `${activeRes.selectedOrifice.letter} (${activeRes.selectedOrifice.areaMm2} mm²)`
+                        : "> T",
+                      highlight: true,
+                      isCode: true,
+                    },
+                  ],
+                  verdict:
+                    activeRes.highBackpressureAdvisory !== "none"
+                      ? {
+                          status: "warning",
+                          label: {
+                            fa: "فشار پشت بالا — بررسی K_b / K_w",
+                            en: "High backpressure — verify K_b / K_w",
+                          },
+                        }
+                      : undefined,
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-4">
           <SegmentedControl

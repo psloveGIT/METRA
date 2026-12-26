@@ -10,6 +10,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import { tryDec } from "@metra/engineering-core";
 import {
   ANALOG_SIGNAL_RANGES,
@@ -134,7 +135,66 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
         code="4–20 mA"
         title={t(copy.title)}
         subtitle={t(copy.subtitle)}
-        headerAction={<StandardBadge refData={SIGNAL_LOOP_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={SIGNAL_LOOP_STANDARD_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-signal"
+              disabled={scaling.idle || !scaling.res.ok}
+              buildPayload={() => {
+                if (scaling.idle || !scaling.res.ok) return null;
+                return {
+                  moduleId: "instrumentation",
+                  toolTitle: {
+                    fa: `مقیاس‌بندی سیگنال ${activeRange?.label ?? form.signalType}`,
+                    en: `Signal Loop Scaling (${activeRange?.label ?? form.signalType})`,
+                  },
+                  route: `/instrumentation?tab=signal`,
+                  standardRefs: [SIGNAL_LOOP_STANDARD_REF],
+                  inputs: [
+                    {
+                      label: { fa: "بازه (LRV–URV)", en: "Range (LRV–URV)" },
+                      value: `${form.lrv} to ${form.urv}`,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "حالت", en: "Mode" },
+                      value: form.mode,
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "مقدار فرآیند (PV)", en: "Process Value (PV)" },
+                      value: scaling.res.processFormatted,
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "سیگنال", en: "Signal" },
+                      value: scaling.res.signalFormatted,
+                      unit: activeRange?.unit ?? "mA",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "درصد بازه", en: "% Span" },
+                      value: scaling.res.pctSpanFormatted,
+                      unit: "%",
+                      isCode: true,
+                    },
+                  ],
+                  verdict: directNamurStatus
+                    ? {
+                        status: namurTone(directNamurStatus),
+                        label: copy.namurBands[directNamurStatus],
+                      }
+                    : undefined,
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="flex flex-col gap-1.5">

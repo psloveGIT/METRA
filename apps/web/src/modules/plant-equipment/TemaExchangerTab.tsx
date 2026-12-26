@@ -12,6 +12,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   calculateLmtd,
   decodeTemaCode,
@@ -356,6 +357,80 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
         code="LMTD"
         title={t(PLANT_COPY.tema.lmtdTitle)}
         subtitle={t(PLANT_COPY.tema.lmtdSubtitle)}
+        headerAction={
+          <SaveToProjectButton
+            dataTestId="save-calc-tema"
+            disabled={!lmtdResult?.ok}
+            buildPayload={() => {
+              if (!lmtdResult?.ok) return null;
+              return {
+                moduleId: "plant-equipment",
+                toolTitle: {
+                  fa: `مبدل حرارتی TEMA ${code} و LMTD`,
+                  en: `TEMA ${code} Exchanger & LMTD`,
+                },
+                route: `/plant-equipment?tab=tema&code=${code}`,
+                standardRefs: [TEMA_EXCHANGER_REF],
+                inputs: [
+                  {
+                    label: { fa: "کد TEMA", en: "TEMA Code" },
+                    value: code,
+                    isCode: true,
+                  },
+                  {
+                    label: { fa: "گرم (ورودی/خروجی)", en: "Hot (In / Out)" },
+                    value: `${form.tHotIn} → ${form.tHotOut}`,
+                    unit: "°C",
+                    isCode: true,
+                  },
+                  {
+                    label: { fa: "سرد (ورودی/خروجی)", en: "Cold (In / Out)" },
+                    value: `${form.tColdIn} → ${form.tColdOut}`,
+                    unit: "°C",
+                    isCode: true,
+                  },
+                  {
+                    label: { fa: "ضریب F_t", en: "Factor F_t" },
+                    value: lmtdResult.ftFactor,
+                    isCode: true,
+                  },
+                ],
+                outputs: [
+                  {
+                    label: { fa: "LMTD", en: "LMTD" },
+                    value: lmtdResult.lmtdC,
+                    unit: "°C",
+                    isCode: true,
+                  },
+                  {
+                    label: { fa: "LMTD تصحیح‌شده", en: "Corrected LMTD" },
+                    value: lmtdResult.correctedLmtdC,
+                    unit: "°C",
+                    highlight: true,
+                    isCode: true,
+                  },
+                  ...(lmtdResult.requiredAreaM2
+                    ? [
+                        {
+                          label: { fa: "سطح لازم (A)", en: "Required Area (A)" },
+                          value: lmtdResult.requiredAreaM2,
+                          unit: "m²",
+                          highlight: true,
+                          isCode: true,
+                        },
+                      ]
+                    : []),
+                ],
+                verdict: lmtdResult.lowFtWarning
+                  ? {
+                      status: "warning",
+                      label: { fa: "ضریب F_t پایین (< 0.75)", en: "Low F_t (< 0.75)" },
+                    }
+                  : undefined,
+              };
+            }}
+          />
+        }
       >
         <div className="flex flex-col gap-4">
           <SegmentedControl

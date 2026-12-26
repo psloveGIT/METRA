@@ -10,6 +10,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   calculateSaturatedSteam,
   STEAM_STANDARD_REF,
@@ -165,7 +166,73 @@ export function SteamValvesTab({
                 ? "معادلات دقیق P_sat / T_sat به همراه درون‌یابی محدود آنتالپی، آنتروپی و حجم ویژه"
                 : "Exact P_sat / T_sat equations with strictly bounded property interpolation"
             }
-            headerAction={<StandardBadge refData={STEAM_STANDARD_REF} />}
+            headerAction={
+              <div className="flex flex-wrap items-center gap-2">
+                <StandardBadge refData={STEAM_STANDARD_REF} />
+                <SaveToProjectButton
+                  dataTestId="save-calc-steam"
+                  disabled={!steamResult?.ok}
+                  buildPayload={() => {
+                    if (!steamResult?.ok) return null;
+                    return {
+                      moduleId: "mechanical",
+                      toolTitle: {
+                        fa: "بخار اشباع IAPWS-IF97",
+                        en: "Saturated Steam (IAPWS-IF97)",
+                      },
+                      route: `/mechanical?tab=steam&mode=${steamMode}&v=${encodeURIComponent(steamValue)}`,
+                      standardRefs: [STEAM_STANDARD_REF],
+                      inputs: [
+                        {
+                          label: { fa: "حالت ورودی", en: "Lookup Mode" },
+                          value: steamMode,
+                          isCode: true,
+                        },
+                        {
+                          label: { fa: "مقدار ورودی", en: "Input" },
+                          value: steamValue,
+                          unit: steamMode === "pressure" ? "bar abs" : "°C",
+                          isCode: true,
+                        },
+                        {
+                          label: { fa: "خشکی (x)", en: "Dryness (x)" },
+                          value: steamQuality || "1",
+                          isCode: true,
+                        },
+                      ],
+                      outputs: [
+                        {
+                          label: { fa: "T_sat", en: "T_sat" },
+                          value: steamResult.tempCFormatted,
+                          unit: "°C",
+                          highlight: true,
+                          isCode: true,
+                        },
+                        {
+                          label: { fa: "P_sat", en: "P_sat" },
+                          value: steamResult.pressureBarFormatted,
+                          unit: "bar",
+                          highlight: true,
+                          isCode: true,
+                        },
+                        {
+                          label: { fa: "h_mix", en: "Enthalpy h" },
+                          value: steamResult.hMixFormatted,
+                          unit: "kJ/kg",
+                          isCode: true,
+                        },
+                        {
+                          label: { fa: "h_fg", en: "Latent Heat h_fg" },
+                          value: steamResult.hfgFormatted,
+                          unit: "kJ/kg",
+                          isCode: true,
+                        },
+                      ],
+                    };
+                  }}
+                />
+              </div>
+            }
           >
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <SegmentedControl<SteamLookupMode>

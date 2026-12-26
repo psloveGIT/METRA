@@ -248,8 +248,8 @@ export const TRANSLATIONS: TranslationDictionary = {
   },
   dashboard: {
     heroEyebrow: {
-      fa: "فاز ۵.۵ — هسته، مبدل، مواد، مکانیک، ابزار دقیق، برق، پوشش/RAL، دانشنامه و تجهیزات نیروگاهی",
-      en: "PHASE 5.5 — CORE, CONVERTER, MATERIALS, MECHANICAL, E&I, COATINGS/RAL, WIKI & PLANT EQUIPMENT",
+      fa: "فاز ۶ · نسخه ۱.۰ — هر ۹ ماژول فعال: هسته، مبدل، مواد، مکانیک، ابزار دقیق، برق، پوشش/RAL، دانشنامه، تجهیزات نیروگاهی و میزکار PDF",
+      en: "PHASE 6 · v1.0 — ALL 9 MODULES ACTIVE: CORE, CONVERTER, MATERIALS, MECHANICAL, E&I, COATINGS/RAL, WIKI, PLANT EQUIPMENT & PDF WORKBENCH",
     },
     heroTitle: {
       fa: "میزکار مهندسی مبتنی بر استانداردهای معتبر و محاسبات دقیق",

@@ -10,6 +10,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import type { RtdReferenceRow, RtdType } from "@metra/engineering-core/instrumentation";
 import {
   RTD_STANDARD_REF,
@@ -109,7 +110,62 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
         code="IEC 60751"
         title={t(copy.title)}
         subtitle={t(copy.subtitle)}
-        headerAction={<StandardBadge refData={RTD_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={RTD_STANDARD_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-rtd"
+              disabled={calc.idle || !calc.res.ok}
+              buildPayload={() => {
+                if (calc.idle || !calc.res.ok) return null;
+                return {
+                  moduleId: "instrumentation",
+                  toolTitle: {
+                    fa: `محاسبه RTD ${form.type} (IEC 60751)`,
+                    en: `RTD ${form.type} Calculation (IEC 60751)`,
+                  },
+                  route: `/instrumentation?tab=rtd&type=${form.type}&mode=${form.mode}&val=${encodeURIComponent(form.inputValue)}`,
+                  standardRefs: [RTD_STANDARD_REF],
+                  inputs: [
+                    {
+                      label: { fa: "سنسور", en: "Sensor" },
+                      value: form.type,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ورودی", en: "Input" },
+                      value: form.inputValue,
+                      unit: form.mode === "t2r" ? "°C" : "Ω",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "دما", en: "Temperature" },
+                      value: calc.res.tempCFormatted,
+                      unit: "°C",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "مقاومت", en: "Resistance" },
+                      value: calc.res.resistanceFormatted,
+                      unit: "Ω",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "حساسیت (dR/dT)", en: "Sensitivity" },
+                      value: calc.res.sensitivityFormatted,
+                      unit: "Ω/°C",
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="flex flex-col gap-1.5">

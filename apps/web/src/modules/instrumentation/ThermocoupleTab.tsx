@@ -11,6 +11,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import { tryDec } from "@metra/engineering-core";
 import type { ThermocoupleSpec, ThermocoupleType } from "@metra/engineering-core/instrumentation";
 import {
@@ -217,7 +218,58 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
         code="ITS-90"
         title={t(copy.title)}
         subtitle={t(copy.subtitle)}
-        headerAction={<StandardBadge refData={THERMOCOUPLE_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={THERMOCOUPLE_STANDARD_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-tc"
+              disabled={calc.idle || !calc.res.ok}
+              buildPayload={() => {
+                if (calc.idle || !calc.res.ok) return null;
+                return {
+                  moduleId: "instrumentation",
+                  toolTitle: {
+                    fa: `ترموکوپل تیپ ${form.type} (ITS-90)`,
+                    en: `Thermocouple Type ${form.type} (ITS-90)`,
+                  },
+                  route: `/instrumentation?tab=tc&type=${form.type}`,
+                  standardRefs: [THERMOCOUPLE_STANDARD_REF],
+                  inputs: [
+                    { label: { fa: "تیپ", en: "Type" }, value: `Type ${form.type}`, isCode: true },
+                    {
+                      label: { fa: "CJC", en: "Cold Junction (CJC)" },
+                      value: form.cjcC || "0",
+                      unit: "°C",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "دمای اتصال گرم", en: "Hot Junction Temp" },
+                      value: calc.res.hotTempCFormatted,
+                      unit: "°C",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ولتاژ ترمینال (با CJC)", en: "Measured EMF (w/ CJC)" },
+                      value: calc.res.measuredMvFormatted,
+                      unit: "mV",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ضریب زیبک", en: "Seebeck Coeff." },
+                      value: calc.res.seebeckFormatted,
+                      unit: "µV/°C",
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-3">
           <span className="text-xs font-medium text-ink-muted">{t(copy.tcType)}</span>

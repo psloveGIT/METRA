@@ -11,6 +11,8 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
+import { EngineeringDecimal } from "@metra/engineering-core";
 import {
   type Api650MinPlateEntry,
   calculateApi650Tank,
@@ -177,7 +179,73 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
         code="ASME VIII"
         title={t(PLANT_COPY.vessels.title)}
         subtitle={t(PLANT_COPY.vessels.subtitle)}
-        headerAction={<StandardBadge refData={API_650_ASME_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={API_650_ASME_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-vessel"
+              disabled={!asmeRes?.ok}
+              buildPayload={() => {
+                if (!asmeRes?.ok) return null;
+                return {
+                  moduleId: "plant-equipment",
+                  toolTitle: {
+                    fa: `مخزن تحت فشار ASME VIII (${asmeRes.codeClause})`,
+                    en: `ASME VIII Pressure Vessel (${asmeRes.codeClause})`,
+                  },
+                  route: "/plant-equipment?tab=vessels",
+                  standardRefs: [API_650_ASME_REF],
+                  inputs: [
+                    {
+                      label: { fa: "فشار طراحی (P)", en: "Design P" },
+                      value: form.designPressureMpa,
+                      unit: "MPa",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "شعاع داخلی (R)", en: "Inside Radius" },
+                      value: form.insideRadiusMm,
+                      unit: "mm",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "تنش مجاز (S)", en: "Allowable S" },
+                      value: form.allowableStressMpa,
+                      unit: "MPa",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "ضخامت لازم (+CA)", en: "Required t (+CA)" },
+                      value: asmeRes.requiredThicknessMm,
+                      unit: "mm",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "MAWP", en: "MAWP" },
+                      value: asmeRes.mawpMpa,
+                      unit: "MPa",
+                      highlight: true,
+                      isCode: true,
+                    },
+                  ],
+                  verdict:
+                    asmeRes.thickWallWarning || asmeRes.thinHeadBucklingWarning
+                      ? {
+                          status: "warning",
+                          label: {
+                            fa: "بررسی تکمیلی Appendix 1-4 الزامی",
+                            en: "Verify Mandatory Appendix 1-4",
+                          },
+                        }
+                      : undefined,
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-4">
           <div className="metra-border flex flex-wrap items-center justify-between gap-2 rounded-lg border-border bg-surface-elevated px-3 py-2 text-xs text-ink-muted">
@@ -374,7 +442,56 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
             ? "محاسبه ضخامت طراحی t_d، هیدروتست t_t و حداقل ورق جدول 5.6.1.1"
             : "Computes design t_d, hydrotest t_t, and Table 5.6.1.1 minimum plate"
         }
-        headerAction={<StandardBadge refData={API_650_ASME_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={API_650_ASME_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-tank"
+              disabled={!tankRes?.ok}
+              buildPayload={() => {
+                if (!tankRes?.ok) return null;
+                return {
+                  moduleId: "plant-equipment",
+                  toolTitle: {
+                    fa: "مخزن ذخیره اتمسفریک API 650 (روش ۱ فوت)",
+                    en: "API 650 Storage Tank (1-Foot Method)",
+                  },
+                  route: "/plant-equipment?tab=vessels",
+                  standardRefs: [API_650_ASME_REF],
+                  inputs: [
+                    {
+                      label: { fa: "قطر (D)", en: "Diameter (D)" },
+                      value: form.tankDiameterM,
+                      unit: "m",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ارتفاع مایع (H)", en: "Height (H)" },
+                      value: form.liquidHeightM,
+                      unit: "m",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "ضخامت حاکم", en: "Governing t" },
+                      value: tankRes.requiredThicknessMm,
+                      unit: "mm",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "حجم اسمی", en: "Nominal Volume" },
+                      value: tankRes.nominalVolumeM3,
+                      unit: "m³",
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -501,7 +618,15 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
               unit="kPa"
               caption={
                 tankRes?.ok
-                  ? `Hydro: ${tankRes.baseHydroPressureKpa} kPa (${(Number(tankRes.baseDesignPressureKpa) / 100).toFixed(2)} bar)`
+                  ? (() => {
+                      const designBar = new EngineeringDecimal(tankRes.baseDesignPressureKpa)
+                        .div("100")
+                        .toDecimalPlaces(2)
+                        .toString();
+                      return isRtl
+                        ? `طراحی: ${designBar} bar · هیدروتست: ${tankRes.baseHydroPressureKpa} kPa`
+                        : `Design: ${designBar} bar · Hydro: ${tankRes.baseHydroPressureKpa} kPa`;
+                    })()
                   : undefined
               }
               status={tankRes?.ok ? "nominal" : "idle"}

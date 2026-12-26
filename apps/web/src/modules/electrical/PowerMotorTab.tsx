@@ -10,6 +10,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   calculateElectricalPower,
   calculatePfCorrection,
@@ -198,7 +199,66 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
             ? "محاسبه دقیق مثلث توان (kW, kVA, kVAR) و جریان نامی موتور با راندمان و ضریب قدرت"
             : "Exact power triangle (kW, kVA, kVAR) and motor FLC with efficiency and power factor"
         }
-        headerAction={<StandardBadge refData={POWER_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={POWER_STANDARD_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-power"
+              disabled={powerCalc.idle || !powerCalc.res.ok}
+              buildPayload={() => {
+                if (powerCalc.idle || !powerCalc.res.ok) return null;
+                return {
+                  moduleId: "electrical",
+                  toolTitle: {
+                    fa: "محاسبه توان و جریان AC/DC",
+                    en: "AC/DC Power & Current Calculation",
+                  },
+                  route: `/electrical?tab=power`,
+                  standardRefs: [POWER_STANDARD_REF],
+                  inputs: [
+                    {
+                      label: { fa: "سیستم", en: "System" },
+                      value: form.system.toUpperCase(),
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ولتاژ", en: "Voltage" },
+                      value: form.voltageV,
+                      unit: "V",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ضریب قدرت", en: "Power Factor" },
+                      value: form.system === "dc" ? "1" : form.powerFactor,
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "جریان خط (I)", en: "Line Current (I)" },
+                      value: powerCalc.res.currentFormatted,
+                      unit: "A",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "توان اکتیو ورودی (P_in)", en: "Input Active (P_in)" },
+                      value: powerCalc.res.activePowerFormatted,
+                      unit: "kW",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "توان ظاهری (S)", en: "Apparent Power (S)" },
+                      value: powerCalc.res.apparentPowerFormatted,
+                      unit: "kVA",
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-1.5">

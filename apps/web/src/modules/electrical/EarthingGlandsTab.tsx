@@ -9,6 +9,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import type { CableGlandRow } from "@metra/engineering-core/electrical";
 import { calculateEarthingPe, EARTHING_STANDARD_REF } from "@metra/engineering-core/electrical";
 import {
@@ -137,7 +138,69 @@ export function EarthingGlandsTab({ form, onChange, initialGlandQuery }: Earthin
             ? "حداکثر مقدار بین جدول Table 54.2 و معادله آدیاباتیک S = I·√t / k"
             : "Governing minimum of Table 54.2 and adiabatic equation S = I·√t / k"
         }
-        headerAction={<StandardBadge refData={EARTHING_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={EARTHING_STANDARD_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-earthing"
+              disabled={calc.idle || !calc.res.ok}
+              buildPayload={() => {
+                if (calc.idle || !calc.res.ok) return null;
+                return {
+                  moduleId: "electrical",
+                  toolTitle: {
+                    fa: "سایزینگ هادی حفاظتی (PE)",
+                    en: "Protective Earthing (PE) Sizing",
+                  },
+                  route: "/electrical?tab=earthing",
+                  standardRefs: [EARTHING_STANDARD_REF],
+                  inputs: [
+                    {
+                      label: { fa: "مقطع فاز", en: "Phase Size" },
+                      value: form.phaseSizeMm2,
+                      unit: "mm²",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "جریان خطا", en: "Fault Current" },
+                      value: form.faultCurrentKa,
+                      unit: "kA",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "زمان قطع", en: "Clearing Time" },
+                      value: form.clearingTimeS,
+                      unit: "s",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "Table 54.2 Min", en: "Table 54.2 Min" },
+                      value: calc.res.table542Formatted,
+                      unit: "mm²",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "مقدار حاکم", en: "Governing Min" },
+                      value: calc.res.governingFormatted,
+                      unit: "mm²",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "سایز استاندارد پیشنهادی", en: "Standard PE Size" },
+                      value: calc.res.recommendedStandardMm2 ?? "—",
+                      unit: calc.res.recommendedStandardMm2 ? "mm²" : undefined,
+                      highlight: true,
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <UnitInput

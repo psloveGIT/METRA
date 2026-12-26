@@ -1,6 +1,7 @@
 import type { ComparisonProperty } from "@core/db/metraDb";
 import { useI18n } from "@core/i18n/useI18n";
 import { useComparison } from "@core/state/ComparisonProvider";
+import { buildComparisonSnapshotDraft, SaveToProjectButton } from "@core/workbench";
 import type { BilingualText } from "@metra/engineering-core";
 import { GitCompareArrows, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -82,18 +83,25 @@ export function ComparisonDrawer() {
       widthClass="w-full max-w-2xl"
       footer={
         items.length > 0 ? (
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-ink-muted">
               <TechValue>{`${items.length} / 3`}</TechValue> {t(dict.comparison.itemsSelected)}
             </span>
-            <button
-              type="button"
-              onClick={clearAll}
-              className="metra-transition metra-control-border border-border bg-surface hover:border-status-danger text-ink inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer"
-            >
-              <Trash2 className="h-3.5 w-3.5 text-status-danger" aria-hidden="true" />
-              <span>{t(dict.comparison.clearAll)}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <SaveToProjectButton
+                dataTestId="compare-save-to-project"
+                compact={false}
+                buildPayload={() => buildComparisonSnapshotDraft(items)}
+              />
+              <button
+                type="button"
+                onClick={clearAll}
+                className="metra-transition metra-control-border border-border bg-surface hover:border-status-danger text-ink inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5 text-status-danger" aria-hidden="true" />
+                <span>{t(dict.comparison.clearAll)}</span>
+              </button>
+            </div>
           </div>
         ) : null
       }

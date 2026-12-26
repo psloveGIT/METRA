@@ -7,6 +7,7 @@ import {
   SurfaceCard,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import { tryDec } from "@metra/engineering-core";
 import {
   CARBON_EQUIVALENT_STANDARD_REF,
@@ -210,7 +211,49 @@ export function MetallurgyCalculatorsTab({
         code="PREN"
         title={t(MATERIALS_COPY.calculators.prenTitle)}
         subtitle={t(MATERIALS_COPY.calculators.prenSubtitle)}
-        headerAction={<StandardBadge refData={PREN_STANDARD_REF} compact />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={PREN_STANDARD_REF} compact />
+            <SaveToProjectButton
+              dataTestId="save-calc-pren"
+              disabled={!prenResult?.ok}
+              buildPayload={() => {
+                if (!prenResult?.ok) return null;
+                return {
+                  moduleId: "materials",
+                  toolTitle: { fa: "محاسبه PREN / PREN_W", en: "PREN / PREN_W Pitting Index" },
+                  route: "/materials?tab=calculators",
+                  standardRefs: [PREN_STANDARD_REF],
+                  inputs: [
+                    { label: { fa: "Cr", en: "Cr" }, value: prenForm.cr, unit: "%", isCode: true },
+                    { label: { fa: "Mo", en: "Mo" }, value: prenForm.mo, unit: "%", isCode: true },
+                    { label: { fa: "N", en: "N" }, value: prenForm.n, unit: "%", isCode: true },
+                    {
+                      label: { fa: "W", en: "W" },
+                      value: prenForm.w || "0",
+                      unit: "%",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "PREN", en: "PREN" },
+                      value: prenResult.prenFormatted,
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "PREN_W", en: "PREN_W" },
+                      value: prenResult.prenWFormatted,
+                      highlight: prenResult.hasTungsten,
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-3.5">
           <div className="flex flex-col gap-1.5">
@@ -327,7 +370,64 @@ export function MetallurgyCalculatorsTab({
         code="CE / Pcm"
         title={t(MATERIALS_COPY.calculators.ceTitle)}
         subtitle={t(MATERIALS_COPY.calculators.ceSubtitle)}
-        headerAction={<StandardBadge refData={CARBON_EQUIVALENT_STANDARD_REF} compact />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={CARBON_EQUIVALENT_STANDARD_REF} compact />
+            <SaveToProjectButton
+              dataTestId="save-calc-ce"
+              disabled={!ceResult?.ok}
+              buildPayload={() => {
+                if (!ceResult?.ok) return null;
+                return {
+                  moduleId: "materials",
+                  toolTitle: {
+                    fa: "کربن معادل CE_IIW و Pcm",
+                    en: "Carbon Equivalent (CE_IIW / Pcm)",
+                  },
+                  route: "/materials?tab=calculators",
+                  standardRefs: [CARBON_EQUIVALENT_STANDARD_REF],
+                  inputs: [
+                    { label: { fa: "C", en: "C" }, value: ceForm.c, unit: "%", isCode: true },
+                    { label: { fa: "Mn", en: "Mn" }, value: ceForm.mn, unit: "%", isCode: true },
+                    {
+                      label: { fa: "Cr", en: "Cr" },
+                      value: ceForm.cr || "0",
+                      unit: "%",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "Mo", en: "Mo" },
+                      value: ceForm.mo || "0",
+                      unit: "%",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "CE_IIW", en: "CE_IIW" },
+                      value: ceResult.ceIiwFormatted,
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "Pcm", en: "Pcm" },
+                      value: ceResult.pcmFormatted,
+                      highlight: ceResult.recommendedFormula === "pcm",
+                      isCode: true,
+                    },
+                  ],
+                  verdict: {
+                    status: ceTone,
+                    label:
+                      ceResult.recommendedFormula === "pcm"
+                        ? MATERIALS_COPY.calculators.pcmWeldabilityBands[ceResult.weldabilityBand]
+                        : MATERIALS_COPY.calculators.weldabilityBands[ceResult.weldabilityBand],
+                  },
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="flex flex-col gap-3.5">
           <div className="flex flex-col gap-1.5">

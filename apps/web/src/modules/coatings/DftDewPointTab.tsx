@@ -8,6 +8,7 @@ import {
   SurfaceCard,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   COATINGS_CALC_REF,
   calculateDewPoint,
@@ -105,7 +106,74 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             ? "فرمول دقیق: WFT = DFT × (100 + T) / VS و PSR = ((VS × 10) / DFT) × (1 − Loss/100)"
             : "Exact formulas: WFT = DFT × (100 + T) / VS & PSR = ((VS × 10) / DFT) × (1 − Loss/100)"
         }
-        headerAction={<StandardBadge refData={COATINGS_CALC_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={COATINGS_CALC_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-dft"
+              disabled={filmCalc.idle || !filmCalc.res.ok}
+              buildPayload={() => {
+                if (filmCalc.idle || !filmCalc.res.ok) return null;
+                return {
+                  moduleId: "coatings",
+                  toolTitle: {
+                    fa: "محاسبه DFT/WFT و مصرف رنگ (ISO 2808)",
+                    en: "DFT/WFT & Paint Consumption (ISO 2808)",
+                  },
+                  route: "/coatings?tab=dft",
+                  standardRefs: [COATINGS_CALC_REF],
+                  inputs: [
+                    {
+                      label: { fa: "ورودی", en: "Thickness" },
+                      value: form.thicknessUm,
+                      unit: "µm",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "جامدات حجمی (VS)", en: "Volume Solids" },
+                      value: form.volumeSolidsPct,
+                      unit: "%",
+                      isCode: true,
+                    },
+                    ...(form.areaM2.trim()
+                      ? [
+                          {
+                            label: { fa: "مساحت", en: "Area" },
+                            value: form.areaM2,
+                            unit: "m²",
+                            isCode: true,
+                          },
+                        ]
+                      : []),
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "DFT", en: "DFT" },
+                      value: filmCalc.res.dftFormatted,
+                      unit: "µm",
+                      highlight: form.mode === "wft-to-dft",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "WFT", en: "WFT" },
+                      value: filmCalc.res.wftFormatted,
+                      unit: "µm",
+                      highlight: form.mode === "dft-to-wft",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "حجم رنگ خالص (V_paint)", en: "Base Paint (V_paint)" },
+                      value: filmCalc.res.paintVolumeFormatted ?? "—",
+                      unit: filmCalc.res.paintVolumeFormatted ? "L" : undefined,
+                      highlight: true,
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="mb-4 max-w-sm">
           <SegmentedControl
@@ -263,7 +331,67 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             ? "شرط مجاز رنگ‌آمیزی: ΔT = T_steel − T_dew ≥ 3.0 °C و RH ≤ 85% (معادله مگنوس)"
             : "Coating criterion: ΔT = T_steel − T_dew ≥ 3.0 °C and RH ≤ 85% (Magnus-Tetens)"
         }
-        headerAction={<StandardBadge refData={DEW_POINT_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={DEW_POINT_STANDARD_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-dew"
+              disabled={dewCalc.idle || !dewCalc.res.ok}
+              buildPayload={() => {
+                if (dewCalc.idle || !dewCalc.res.ok) return null;
+                return {
+                  moduleId: "coatings",
+                  toolTitle: {
+                    fa: "کنترل نقطه شبنم (ISO 8502-4)",
+                    en: "Dew Point Check (ISO 8502-4)",
+                  },
+                  route: "/coatings?tab=dft",
+                  standardRefs: [DEW_POINT_STANDARD_REF],
+                  inputs: [
+                    {
+                      label: { fa: "دمای هوا (T_air)", en: "Air Temp (T_air)" },
+                      value: form.airTempC,
+                      unit: "°C",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "رطوبت نسبی (RH)", en: "RH" },
+                      value: form.rhPct,
+                      unit: "%",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "دمای فولاد (T_steel)", en: "Steel Temp (T_steel)" },
+                      value: form.steelTempC,
+                      unit: "°C",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "نقطه شبنم (T_dew)", en: "Dew Point (T_dew)" },
+                      value: dewCalc.res.dewPointFormatted,
+                      unit: "°C",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "حاشیه ایمنی (ΔT)", en: "Safety Margin (ΔT)" },
+                      value: dewCalc.res.marginFormatted,
+                      unit: "°C",
+                      highlight: true,
+                      isCode: true,
+                    },
+                  ],
+                  verdict: {
+                    status: dewCalc.res.tone,
+                    label: COATINGS_COPY.dewVerdicts[dewCalc.res.reason],
+                  },
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <UnitInput

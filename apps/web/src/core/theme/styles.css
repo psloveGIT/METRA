@@ -770,3 +770,52 @@ html[data-contrast="outdoor"] .metra-svg-hatch-shaft {
   stroke-width: 2px;
   stroke-opacity: 1;
 }
+
+/* ============================================================
+   ISO 7200 A4 VECTOR PRINT / SAVE-AS-PDF STYLES
+   ============================================================ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html:not(#_),
+  html:not(#_) body {
+    color-scheme: light;
+    background: #ffffff;
+    color: #0f172a;
+    background-image: none;
+    overflow: visible;
+    height: auto;
+    min-height: 0;
+  }
+
+  html:not(#_) .metra-no-print,
+  html:not(#_) #metra-eyecare-overlay {
+    display: none;
+  }
+
+  html:not(#_) #metra-print-sheet {
+    max-width: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    background: #ffffff;
+    color: #0f172a;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  html:not(#_) #metra-print-sheet * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .metra-print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

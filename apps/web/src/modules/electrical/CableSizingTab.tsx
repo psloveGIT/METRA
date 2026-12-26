@@ -12,6 +12,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   CABLING_STANDARD_REF,
   type CableSizeEntry,
@@ -353,7 +354,67 @@ export function CableSizingTab({
                 ? "ضرایب تصحیح دمای محیط (k_1) و هم‌گروهی (k_2) + تصحیح دمایی مقاومت هادی"
                 : "Ambient (k_1) & grouping (k_2) derating with operating-temperature conductor resistance"
             }
-            headerAction={<StandardBadge refData={CABLING_STANDARD_REF} />}
+            headerAction={
+              <div className="flex flex-wrap items-center gap-2">
+                <StandardBadge refData={CABLING_STANDARD_REF} />
+                <SaveToProjectButton
+                  dataTestId="save-calc-cable"
+                  disabled={sizing.idle || !sizing.res.ok}
+                  buildPayload={() => {
+                    if (sizing.idle || !sizing.res.ok) return null;
+                    return {
+                      moduleId: "electrical",
+                      toolTitle: {
+                        fa: "سایزینگ کابل (IEC 60364-5-52)",
+                        en: "Cable Sizing (IEC 60364-5-52)",
+                      },
+                      route: "/electrical?tab=cables&sub=sizer",
+                      standardRefs: [CABLING_STANDARD_REF],
+                      inputs: [
+                        {
+                          label: { fa: "جریان بار", en: "Load Current" },
+                          value: form.currentA,
+                          unit: "A",
+                          isCode: true,
+                        },
+                        {
+                          label: { fa: "طول مسیر", en: "Length" },
+                          value: form.lengthM,
+                          unit: "m",
+                          isCode: true,
+                        },
+                        {
+                          label: { fa: "هادی / عایق / روش", en: "Material / Insul / Method" },
+                          value: `${form.material.toUpperCase()} / ${form.insulation} / ${form.method}`,
+                          isCode: true,
+                        },
+                      ],
+                      outputs: [
+                        {
+                          label: { fa: "مقطع پیشنهادی", en: "Recommended Size" },
+                          value: sizing.res.recommended?.sizeMm2 ?? "Parallel",
+                          unit: sizing.res.recommended ? "mm²" : undefined,
+                          highlight: true,
+                          isCode: true,
+                        },
+                        {
+                          label: { fa: "جریان مجاز (I_z)", en: "Derated I_z" },
+                          value: sizing.res.recommended?.izFormatted ?? "—",
+                          unit: sizing.res.recommended ? "A" : undefined,
+                          isCode: true,
+                        },
+                        {
+                          label: { fa: "افت ولتاژ (ΔV%)", en: "Voltage Drop (ΔV%)" },
+                          value: sizing.res.recommended?.dropPctFormatted ?? "—",
+                          unit: sizing.res.recommended ? "%" : undefined,
+                          isCode: true,
+                        },
+                      ],
+                    };
+                  }}
+                />
+              </div>
+            }
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
               <SegmentedControl

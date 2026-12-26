@@ -7,6 +7,8 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
+import { toLatinDigits } from "@metra/engineering-core";
 import {
   calculateIso286Fit,
   HOLE_ZONES,
@@ -76,7 +78,66 @@ export function Iso286FitsTab({
             ? "بازه معتبر استاندارد: قطر اسمی بزرگ‌تر از 1 تا 500 mm بدون برون‌یابی"
             : "Valid published range: nominal diameter > 1 to 500 mm (zero extrapolation)"
         }
-        headerAction={<StandardBadge refData={ISO286_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={ISO286_STANDARD_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-iso286"
+              disabled={!result?.ok}
+              buildPayload={() => {
+                if (!result?.ok) return null;
+                const cleanDia = toLatinDigits(diameterInput.trim());
+                return {
+                  moduleId: "mechanical",
+                  toolTitle: {
+                    fa: `انطباق ISO 286 — Ø${cleanDia} ${holeZone}/${shaftZone}`,
+                    en: `ISO 286 Fit — Ø${cleanDia} ${holeZone}/${shaftZone}`,
+                  },
+                  route: `/mechanical?tab=iso286&d=${encodeURIComponent(cleanDia)}&hole=${holeZone}&shaft=${shaftZone}`,
+                  standardRefs: [ISO286_STANDARD_REF],
+                  inputs: [
+                    {
+                      label: { fa: "قطر اسمی", en: "Nominal Diameter" },
+                      value: diameterInput,
+                      unit: "mm",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "سوراخ / شفت", en: "Hole / Shaft" },
+                      value: `${result.hole.zone}/${result.shaft.zone}`,
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "سوراخ (ES / EI)", en: "Hole (ES / EI)" },
+                      value: `${result.hole.upperUmFormatted} / ${result.hole.lowerUmFormatted}`,
+                      unit: "µm",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "شفت (es / ei)", en: "Shaft (es / ei)" },
+                      value: `${result.shaft.upperUmFormatted} / ${result.shaft.lowerUmFormatted}`,
+                      unit: "µm",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "حداقل / حداکثر لقی", en: "Min / Max Clearance" },
+                      value: `${result.minClearanceFormatted} / ${result.maxClearanceFormatted}`,
+                      unit: "µm",
+                      highlight: true,
+                      isCode: true,
+                    },
+                  ],
+                  verdict: {
+                    status: statusTone,
+                    label: MECHANICAL_COPY.classification[result.classification],
+                  },
+                };
+              }}
+            />
+          </div>
+        }
       >
         {/* Quick Fit Presets */}
         <div className="mb-4 flex flex-wrap items-center gap-1.5">

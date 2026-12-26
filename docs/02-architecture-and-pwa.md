@@ -38,7 +38,7 @@ C:\Users\Arash\Projects\METRA-v1
 
 ## 2.3 Plugin Registry Contract (Zero-Coupling)
 Every module exports a manifest conforming to `MetraModuleManifest`:
-- `id`: unique slug (`converter`, `materials`, `mechanical`, `instrumentation`, `electrical`, `coatings`, `reference-wiki`, `workbench`)
+- `id`: unique slug (`converter`, `materials`, `mechanical`, `instrumentation`, `electrical`, `coatings`, `reference-wiki`, `plant-equipment`, `workbench`)
 - `title`: `{ fa: string; en: string }`
 - `subtitle`: `{ fa: string; en: string }`
 - `category`: `'core' | 'discipline' | 'reference'`

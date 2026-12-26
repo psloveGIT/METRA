@@ -10,6 +10,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   calculateBoltTorque,
   NUT_FACTOR_PRESETS,
@@ -209,7 +210,68 @@ export function FastenersTorqueTab({
             ? "T = K · F_p · d • توجه: مطابق ASME PCC-1 اصطکاک رزوه می‌تواند گشتاور واقعی را ±25–35% تغییر دهد."
             : "T = K · F_p · d • Advisory: actual preload varies ±25–35% with friction per ASME PCC-1."
         }
-        headerAction={<StandardBadge refData={TORQUE_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={TORQUE_STANDARD_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-torque"
+              disabled={!torqueResult?.ok}
+              buildPayload={() => {
+                if (!torqueResult?.ok) return null;
+                const sizeLabel = system === "metric" ? selectedMetricSize : selectedStudSize;
+                const gradeLabel = system === "metric" ? selectedPropertyClass : selectedStudGrade;
+                return {
+                  moduleId: "mechanical",
+                  toolTitle: {
+                    fa: `گشتاور بستن پیچ ${sizeLabel} (${gradeLabel})`,
+                    en: `Bolt Torque — ${sizeLabel} (${gradeLabel})`,
+                  },
+                  route: `/mechanical?tab=fasteners`,
+                  standardRefs: [TORQUE_STANDARD_REF],
+                  inputs: [
+                    {
+                      label: { fa: "سایز / کلاس", en: "Size / Class" },
+                      value: `${sizeLabel} · ${gradeLabel}`,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "بهره‌برداری تنش آزمون", en: "Proof Utilization" },
+                      value: utilizationPct,
+                      unit: "%",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ضریب K", en: "Nut Factor K" },
+                      value: nutFactorK,
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "گشتاور بستن (T)", en: "Tightening Torque (T)" },
+                      value: torqueResult.torqueNmFormatted,
+                      unit: "N·m",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "نیروی پیش‌بار (F_p)", en: "Bolt Preload (F_p)" },
+                      value: torqueResult.preloadKnFormatted,
+                      unit: "kN",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "گشتاور (lbf·ft)", en: "Torque (lbf·ft)" },
+                      value: torqueResult.torqueLbfFtFormatted,
+                      unit: "lbf·ft",
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="mb-3">
           <SegmentedControl<FastenerSystem>

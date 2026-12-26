@@ -155,7 +155,7 @@ test.describe("Phase 5.5 — MOD-09 Plant & Power Equipment", () => {
     page,
   }) => {
     await page.goto("./");
-    await expect(page.getByText("8/9")).toBeVisible();
+    await expect(page.getByText("9/9")).toBeVisible();
     const dialog = page.getByRole("dialog");
 
     for (const [query, expected] of [
