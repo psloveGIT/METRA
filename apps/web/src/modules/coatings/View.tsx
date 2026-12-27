@@ -17,8 +17,8 @@ const HEADER_STANDARDS = [
     standard: "RAL Classic",
     edition: "RAL gGmbH",
     publisher: "RAL gGmbH",
-    clause: "72 Core Industrial Shades",
-    clauseFa: "۷۲ رنگ پرکاربرد صنعتی و ایمنی",
+    clause: "Complete 213 Official Classic Shades",
+    clauseFa: "مجموعه کامل ۲۱۳ رنگ کلاسیک رسمی RAL",
     verifiedByTest: true,
   }),
   defineStandardRef({

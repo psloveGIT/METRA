@@ -11,6 +11,7 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { UNIT_PROFILE_META, useUnitProfile } from "@core/units/UnitProfileProvider";
 import { SaveToProjectButton } from "@core/workbench";
 import {
   type AnyStandardReference,
@@ -79,6 +80,7 @@ function parseRouteParams(search: string) {
 
 export default function ConverterModuleView() {
   const { t, locale, isRtl } = useI18n();
+  const { unitProfile } = useUnitProfile();
   const { search, refreshTick } = useHashRoute();
   const targetSelectId = useId();
   const mobileQtySelectId = useId();
@@ -462,9 +464,39 @@ export default function ConverterModuleView() {
           </div>
         }
       >
-        <p className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3 py-2 text-xs leading-relaxed text-ink-muted">
-          {renderBidiProse(t(CONVERTER_COPY.quickTip), isRtl)}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3 py-2 text-xs leading-relaxed text-ink-muted">
+          <p>{renderBidiProse(t(CONVERTER_COPY.quickTip), isRtl)}</p>
+          <button
+            type="button"
+            data-testid="unit-profile-quick-chip"
+            onClick={() => {
+              const target =
+                unitProfile === "si"
+                  ? { q: "pressure", from: "pa", to: "bar" }
+                  : unitProfile === "us-imperial"
+                    ? { q: "pressure", from: "psi", to: "bar" }
+                    : { q: "pressure", from: "bar", to: "psi" };
+              const qty = getQuantityById(target.q);
+              if (!qty) return;
+              setQuantityId(qty.id);
+              setFromUnitId(
+                qty.units.some((u) => u.id === target.from) ? target.from : qty.defaultFromId,
+              );
+              setToUnitId(qty.units.some((u) => u.id === target.to) ? target.to : qty.defaultToId);
+              setMode(qty.supportsDelta ? "absolute" : "linear");
+            }}
+            className="metra-transition metra-control-border border-accent/60 bg-surface hover:border-accent text-ink inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] font-medium cursor-pointer"
+          >
+            <span>{renderBidiProse(t(UNIT_PROFILE_META[unitProfile].shortLabel), isRtl)}</span>
+            <TechValue className="text-accent">
+              {unitProfile === "si"
+                ? "Pa → bar"
+                : unitProfile === "us-imperial"
+                  ? "psi → bar"
+                  : "bar → psi"}
+            </TechValue>
+          </button>
+        </div>
       </SurfaceCard>
 
       {/* Main Responsive Converter Layout */}

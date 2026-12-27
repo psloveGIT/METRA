@@ -35,7 +35,18 @@ describe("Theme preferences & eye-care schedule", () => {
       eyeCareIntensity: 70,
       eyeCareAutoSchedule: true,
       locale: "en",
+      unitProfile: "metric-bar",
     });
+  });
+
+  it("parses valid unitProfile values and falls back to metric-bar for unknown values", () => {
+    expect(parseStoredPreferences(JSON.stringify({ unitProfile: "si" })).unitProfile).toBe("si");
+    expect(parseStoredPreferences(JSON.stringify({ unitProfile: "us-imperial" })).unitProfile).toBe(
+      "us-imperial",
+    );
+    expect(parseStoredPreferences(JSON.stringify({ unitProfile: "cgs" })).unitProfile).toBe(
+      "metric-bar",
+    );
   });
 
   it("activates night eye-care schedule between 19:00 and 05:59", () => {

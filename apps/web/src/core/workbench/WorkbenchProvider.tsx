@@ -9,8 +9,11 @@ import {
   isVerifiedStandardRef,
   normalizeBookmarkRoute,
   type ProjectDiscipline,
+  type ProjectDocStatus,
   parseWorkspaceBackup,
+  type RevisionEntry,
   type StandardReference,
+  sanitizeCompanyLogoDataUrl,
   toLatinDigits,
   type WorkbenchBookmark,
   type WorkbenchModuleId,
@@ -61,7 +64,18 @@ export interface CreateProjectInput {
   readonly discipline?: ProjectDiscipline;
   readonly engineer?: string;
   readonly revision?: string;
+  readonly docStatus?: ProjectDocStatus;
+  readonly revisionHistory?: readonly RevisionEntry[];
+  readonly companyLogoDataUrl?: string | null;
   readonly notes?: string;
+}
+
+export interface AddRevisionInput {
+  readonly rev: string;
+  readonly date?: string;
+  readonly status: ProjectDocStatus;
+  readonly description: string;
+  readonly by: string;
 }
 
 export interface ToggleBookmarkInput {
@@ -99,8 +113,11 @@ export interface WorkbenchContextValue {
     readonly persistPromise: Promise<StorageResult<CalculationSheet>>;
   };
   updateCalculationNote: (sheetId: string, userNote: string) => void;
+  toggleSheetFrozen: (sheetId: string) => void;
   deleteCalculation: (sheetId: string) => void;
   reorderCalculation: (projectId: string, sheetId: string, direction: "up" | "down") => void;
+  addRevisionEntry: (projectId: string, entry: AddRevisionInput) => void;
+  deleteRevisionEntry: (projectId: string, entryId: string) => void;
   toggleBookmark: (input: ToggleBookmarkInput) => boolean;
   updateBookmarkNote: (bookmarkId: string, note: string) => void;
   deleteBookmark: (bookmarkId: string) => void;
@@ -130,6 +147,8 @@ function buildDefaultProject(now: number): WorkbenchProject {
     discipline: "multi-discipline",
     engineer: "",
     revision: "Rev. 0",
+    docStatus: "IFA",
+    revisionHistory: [],
     notes: "",
     createdAt: now,
     updatedAt: now,
@@ -322,6 +341,9 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
       discipline: input.discipline ?? "multi-discipline",
       engineer: (input.engineer ?? "").trim(),
       revision: (input.revision ?? "Rev. 0").trim() || "Rev. 0",
+      docStatus: input.docStatus ?? "IFA",
+      revisionHistory: input.revisionHistory ? [...input.revisionHistory] : [],
+      companyLogoDataUrl: sanitizeCompanyLogoDataUrl(input.companyLogoDataUrl),
       notes: (input.notes ?? "").trim(),
       createdAt: now,
       updatedAt: now,
@@ -341,6 +363,12 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
   const updateProject = useCallback((id: string, patch: Partial<CreateProjectInput>) => {
     const nextProjects = projectsRef.current.map((p) => {
       if (p.id !== id) return p;
+      const nextLogo =
+        patch.companyLogoDataUrl === null
+          ? undefined
+          : patch.companyLogoDataUrl !== undefined
+            ? sanitizeCompanyLogoDataUrl(patch.companyLogoDataUrl)
+            : p.companyLogoDataUrl;
       const updated: WorkbenchProject = {
         ...p,
         code: patch.code !== undefined ? patch.code.trim() || p.code : p.code,
@@ -349,6 +377,11 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
         discipline: patch.discipline ?? p.discipline,
         engineer: patch.engineer !== undefined ? patch.engineer.trim() : p.engineer,
         revision: patch.revision !== undefined ? patch.revision.trim() || p.revision : p.revision,
+        docStatus: patch.docStatus ?? p.docStatus ?? "IFA",
+        revisionHistory: patch.revisionHistory
+          ? [...patch.revisionHistory]
+          : (p.revisionHistory ?? []),
+        companyLogoDataUrl: nextLogo,
         notes: patch.notes !== undefined ? patch.notes : p.notes,
         updatedAt: Date.now(),
       };
@@ -442,6 +475,7 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
         outputs: normalizeSnapshotFields(draft.outputs),
         verdict: draft.verdict,
         userNote: (options?.userNote ?? "").trim(),
+        frozen: false,
         order: nextOrder,
         createdAt: now,
         updatedAt: now,
@@ -462,7 +496,7 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
 
   const updateCalculationNote = useCallback((sheetId: string, userNote: string) => {
     const nextSheets = sheetsRef.current.map((s) => {
-      if (s.id !== sheetId) return s;
+      if (s.id !== sheetId || s.frozen) return s;
       const updated: CalculationSheet = { ...s, userNote, updatedAt: Date.now() };
       void upsertCalculationSheet(updated).then((res) => {
         if (!res.ok) setStorageError(res.error);
@@ -473,7 +507,22 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
     setCalculationSheets(nextSheets);
   }, []);
 
+  const toggleSheetFrozen = useCallback((sheetId: string) => {
+    const nextSheets = sheetsRef.current.map((s) => {
+      if (s.id !== sheetId) return s;
+      const updated: CalculationSheet = { ...s, frozen: !s.frozen, updatedAt: Date.now() };
+      void upsertCalculationSheet(updated).then((res) => {
+        if (!res.ok) setStorageError(res.error);
+      });
+      return updated;
+    });
+    sheetsRef.current = nextSheets;
+    setCalculationSheets(nextSheets);
+  }, []);
+
   const deleteCalculation = useCallback((sheetId: string) => {
+    const target = sheetsRef.current.find((s) => s.id === sheetId);
+    if (!target || target.frozen) return;
     deletedSheetIdsRef.current.add(sheetId);
     const nextSheets = sheetsRef.current.filter((s) => s.id !== sheetId);
     sheetsRef.current = nextSheets;
@@ -491,12 +540,13 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
         .sort((a, b) => a.order - b.order || a.createdAt - b.createdAt);
       const idx = group.findIndex((s) => s.id === sheetId);
       if (idx === -1) return;
+      const moved = group[idx];
+      if (!moved || moved.frozen) return;
       const swapIdx = direction === "up" ? idx - 1 : idx + 1;
       if (swapIdx < 0 || swapIdx >= group.length) return;
+      const neighbor = group[swapIdx];
+      if (!neighbor || neighbor.frozen) return;
       const reordered = [...group];
-      const moved = reordered[idx];
-      const neighbor = reordered[swapIdx];
-      if (!moved || !neighbor) return;
       reordered[idx] = neighbor;
       reordered[swapIdx] = moved;
       const normalized = reordered.map((s, order) => ({ ...s, order, updatedAt: Date.now() }));
@@ -510,6 +560,52 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
     },
     [],
   );
+
+  const addRevisionEntry = useCallback((projectId: string, entry: AddRevisionInput) => {
+    const revClean = entry.rev.trim();
+    if (!revClean) return;
+    const nextEntry: RevisionEntry = {
+      id: makeId("rev"),
+      rev: revClean,
+      date: (entry.date ?? new Date().toISOString().slice(0, 10)).trim(),
+      status: entry.status,
+      description: entry.description.trim(),
+      by: entry.by.trim(),
+    };
+    const nextProjects = projectsRef.current.map((p) => {
+      if (p.id !== projectId) return p;
+      const updated: WorkbenchProject = {
+        ...p,
+        revision: revClean,
+        docStatus: entry.status,
+        revisionHistory: [...(p.revisionHistory ?? []), nextEntry],
+        updatedAt: Date.now(),
+      };
+      void upsertProject(updated).then((res) => {
+        if (!res.ok) setStorageError(res.error);
+      });
+      return updated;
+    });
+    projectsRef.current = nextProjects;
+    setProjects(nextProjects);
+  }, []);
+
+  const deleteRevisionEntry = useCallback((projectId: string, entryId: string) => {
+    const nextProjects = projectsRef.current.map((p) => {
+      if (p.id !== projectId) return p;
+      const updated: WorkbenchProject = {
+        ...p,
+        revisionHistory: (p.revisionHistory ?? []).filter((r) => r.id !== entryId),
+        updatedAt: Date.now(),
+      };
+      void upsertProject(updated).then((res) => {
+        if (!res.ok) setStorageError(res.error);
+      });
+      return updated;
+    });
+    projectsRef.current = nextProjects;
+    setProjects(nextProjects);
+  }, []);
 
   const isBookmarked = useCallback((route: string) => {
     const normalized = normalizeBookmarkRoute(route);
@@ -666,8 +762,11 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
       deleteProject,
       saveCalculation,
       updateCalculationNote,
+      toggleSheetFrozen,
       deleteCalculation,
       reorderCalculation,
+      addRevisionEntry,
+      deleteRevisionEntry,
       toggleBookmark,
       updateBookmarkNote,
       deleteBookmark,
@@ -689,8 +788,11 @@ export function WorkbenchProvider({ children }: { readonly children: ReactNode }
       deleteProject,
       saveCalculation,
       updateCalculationNote,
+      toggleSheetFrozen,
       deleteCalculation,
       reorderCalculation,
+      addRevisionEntry,
+      deleteRevisionEntry,
       toggleBookmark,
       updateBookmarkNote,
       deleteBookmark,

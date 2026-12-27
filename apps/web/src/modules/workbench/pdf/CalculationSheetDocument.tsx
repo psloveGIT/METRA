@@ -72,17 +72,26 @@ export function CalculationSheetDocument({
       <header className="mb-6 border-2 border-slate-900">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-300 p-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <polygon
-                points="32,5 51,13 59,32 51,51 32,59 13,51 5,32 13,13"
-                fill="#F8FAFC"
-                stroke="#0052CC"
-                strokeWidth="2.5"
+            {project.companyLogoDataUrl ? (
+              <img
+                src={project.companyLogoDataUrl}
+                alt={project.client || project.title}
+                data-testid="iso7200-custom-logo"
+                className="max-h-12 max-w-[140px] object-contain rounded border border-slate-200 bg-white p-0.5"
               />
-              <path d="M19 43V22L32 35L45 22V43" stroke="#0F172A" strokeWidth="4.25" />
-              <rect x="24" y="45" width="16" height="3.2" rx="1.6" fill="#EA580C" />
-              <circle cx="32" cy="35" r="2.6" fill="#EA580C" />
-            </svg>
+            ) : (
+              <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <polygon
+                  points="32,5 51,13 59,32 51,51 32,59 13,51 5,32 13,13"
+                  fill="#F8FAFC"
+                  stroke="#0052CC"
+                  strokeWidth="2.5"
+                />
+                <path d="M19 43V22L32 35L45 22V43" stroke="#0F172A" strokeWidth="4.25" />
+                <rect x="24" y="45" width="16" height="3.2" rx="1.6" fill="#EA580C" />
+                <circle cx="32" cy="35" r="2.6" fill="#EA580C" />
+              </svg>
+            )}
             <div className="flex flex-col items-start text-start">
               <div className="font-mono text-sm font-bold tracking-[0.16em] text-blue-700">
                 <bdi dir="ltr">METRA v1.0</bdi>
@@ -143,8 +152,16 @@ export function CalculationSheetDocument({
             <div className="text-[10px] font-semibold text-slate-500">
               {biLabel("Revision / Issue Date", "ویرایش / تاریخ صدور", language)}
             </div>
-            <div className="mt-0.5 font-mono text-[11px] font-semibold text-start">
-              <bdi dir="ltr">{`${project.revision} · ${dateLabel}`}</bdi>
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-start">
+              <span className="font-mono">
+                <bdi dir="ltr">{`${project.revision} · ${dateLabel}`}</bdi>
+              </span>
+              <span
+                data-testid="iso7200-doc-status"
+                className="rounded border border-blue-300 bg-blue-50 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-blue-800"
+              >
+                <bdi dir="ltr">{project.docStatus ?? "IFA"}</bdi>
+              </span>
             </div>
           </div>
           <div className="p-2.5">
@@ -161,6 +178,52 @@ export function CalculationSheetDocument({
           </div>
         </div>
       </header>
+
+      {/* ISO 7200 Revision History Table */}
+      {(project.revisionHistory?.length ?? 0) > 0 ? (
+        <section
+          data-testid="iso7200-revision-table"
+          className="metra-print-card mb-4 rounded border border-slate-300 bg-white overflow-x-auto"
+        >
+          <div className="border-b border-slate-300 bg-slate-100 px-3 py-1 text-[10px] font-bold tracking-wider text-slate-700 uppercase">
+            {biLabel("Revision History", "تاریخچه ویرایش‌ها", language)}
+          </div>
+          <table className="w-full border-collapse text-[10.5px]">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <th className="px-2.5 py-1 text-start">{biLabel("Rev", "ویرایش", language)}</th>
+                <th className="px-2.5 py-1 text-start">{biLabel("Date", "تاریخ", language)}</th>
+                <th className="px-2.5 py-1 text-start">{biLabel("Status", "وضعیت", language)}</th>
+                <th className="px-2.5 py-1 text-start">
+                  {biLabel("Description", "شرح تغییر", language)}
+                </th>
+                <th className="px-2.5 py-1 text-start">{biLabel("By", "توسط", language)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(project.revisionHistory ?? []).slice(-6).map((rev) => (
+                <tr key={rev.id} className="border-b border-slate-200 last:border-b-0">
+                  <td className="px-2.5 py-1 font-semibold text-blue-800">
+                    <TechValue>{rev.rev}</TechValue>
+                  </td>
+                  <td className="px-2.5 py-1 text-slate-600">
+                    <TechValue>{rev.date}</TechValue>
+                  </td>
+                  <td className="px-2.5 py-1 font-semibold text-slate-800">
+                    <TechValue>{rev.status}</TechValue>
+                  </td>
+                  <td className="px-2.5 py-1 text-slate-800">
+                    {renderBidiProse(rev.description || "—", isRtl)}
+                  </td>
+                  <td className="px-2.5 py-1 text-slate-600">
+                    {rev.by ? renderBidiProse(rev.by, isRtl) : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ) : null}
 
       {/* Executive Summary / Project Notes */}
       {includeNotes && project.notes.trim() ? (

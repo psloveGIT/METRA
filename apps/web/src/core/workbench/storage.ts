@@ -47,7 +47,12 @@ export async function loadProjects(): Promise<StorageResult<WorkbenchProject[]>>
   if (!hasIndexedDb()) return { ok: true, data: [] };
   try {
     const rows = await metraDb.projects.orderBy("updatedAt").reverse().toArray();
-    return { ok: true, data: rows };
+    const normalized = rows.map((p) => ({
+      ...p,
+      docStatus: p.docStatus ?? "IFA",
+      revisionHistory: Array.isArray(p.revisionHistory) ? p.revisionHistory : [],
+    }));
+    return { ok: true, data: normalized };
   } catch (err) {
     return { ok: false, error: toErrorMessage(err) };
   }
@@ -82,8 +87,12 @@ export async function loadCalculationSheets(): Promise<StorageResult<Calculation
   if (!hasIndexedDb()) return { ok: true, data: [] };
   try {
     const rows = await metraDb.calculationSheets.toArray();
-    rows.sort((a, b) => a.order - b.order || a.createdAt - b.createdAt);
-    return { ok: true, data: rows };
+    const normalized = rows.map((s) => ({
+      ...s,
+      frozen: Boolean(s.frozen),
+    }));
+    normalized.sort((a, b) => a.order - b.order || a.createdAt - b.createdAt);
+    return { ok: true, data: normalized };
   } catch (err) {
     return { ok: false, error: toErrorMessage(err) };
   }

@@ -313,6 +313,14 @@ function measureSheetCardHeight(
   return headerH + tableH + verdictH + (noteH > 0 ? noteH + 8 : 0) + 24;
 }
 
+export function measureRevisionTableHeight(
+  revisionHistory: WorkbenchProject["revisionHistory"],
+): number {
+  const count = Math.min(revisionHistory?.length ?? 0, 6);
+  if (count === 0) return 0;
+  return 46 + count * 22 + 16;
+}
+
 export function paginateCalculationSheets(
   sheets: readonly CalculationSheet[],
   options: {
@@ -321,6 +329,7 @@ export function paginateCalculationSheets(
     readonly language: ReportLanguage;
     readonly uniqueRefsCount: number;
     readonly projectNotes?: string;
+    readonly revisionCount?: number;
     readonly ctx?: CanvasRenderingContext2D | null;
     readonly maxRowsPerSlice?: number;
   },
@@ -334,7 +343,11 @@ export function paginateCalculationSheets(
     options.includeNotes,
     options.language,
   );
-  let cursorY = MARGIN + 196 + 26 + (summaryMeta.boxH > 0 ? summaryMeta.boxH + 18 : 0);
+  const revH =
+    options.revisionCount && options.revisionCount > 0
+      ? 46 + Math.min(options.revisionCount, 6) * 22 + 16
+      : 0;
+  let cursorY = MARGIN + 196 + 26 + revH + (summaryMeta.boxH > 0 ? summaryMeta.boxH + 18 : 0);
 
   for (let i = 0; i < sheets.length; i++) {
     const rawSheet = sheets[i];
@@ -454,6 +467,16 @@ function drawAlignedText(
   ctx.restore();
 }
 
+async function loadLogoImage(dataUrl: string | undefined): Promise<HTMLImageElement | null> {
+  if (!dataUrl || !/^data:image\/(png|jpeg|webp);base64,/i.test(dataUrl)) return null;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
+
 function drawTitleBlock(
   ctx: CanvasRenderingContext2D,
   opts: RenderSheetOptions,
@@ -462,6 +485,7 @@ function drawTitleBlock(
   pageNum: number,
   totalPages: number,
   isCompact: boolean,
+  logoImg: HTMLImageElement | null,
 ): number {
   const lang = opts.language;
   const isRtl = lang === "fa";
@@ -475,7 +499,16 @@ function drawTitleBlock(
   ctx.fillRect(MARGIN, y0, CONTENT_W, blockH);
   ctx.strokeRect(MARGIN, y0, CONTENT_W, blockH);
 
-  drawMetraEmblem(ctx, MARGIN + 16, y0 + 12, isCompact ? 50 : 60);
+  if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+    const slotW = isCompact ? 58 : 70;
+    const slotH = isCompact ? 50 : 60;
+    const ratio = Math.min(slotW / logoImg.naturalWidth, slotH / logoImg.naturalHeight);
+    const dw = logoImg.naturalWidth * ratio;
+    const dh = logoImg.naturalHeight * ratio;
+    ctx.drawImage(logoImg, MARGIN + 14 + (slotW - dw) / 2, y0 + 11 + (slotH - dh) / 2, dw, dh);
+  } else {
+    drawMetraEmblem(ctx, MARGIN + 16, y0 + 12, isCompact ? 50 : 60);
+  }
 
   if (isCompact) {
     drawAlignedText(ctx, `METRA v1.0 · ${docNo}`, MARGIN + 78, y0 + 16, CONTENT_W - 280, "left", {
@@ -586,8 +619,8 @@ function drawTitleBlock(
       code: false,
     },
     {
-      label: biLabel("Revision / Issue Date", "ویرایش / تاریخ صدور", lang),
-      value: `${opts.project.revision} · ${issueDate}`,
+      label: biLabel("Revision / Status / Date", "ویرایش / وضعیت / تاریخ", lang),
+      value: `${opts.project.revision} (${opts.project.docStatus ?? "IFA"}) · ${issueDate}`,
       align: boxAlign,
       code: true,
     },
@@ -974,6 +1007,7 @@ export async function renderCalculationSheetToJpegPages(
     }
   }
   const uniqueRefs = Array.from(refMap.values());
+  const logoImg = await loadLogoImage(opts.project.companyLogoDataUrl);
 
   const measureCanvas = document.createElement("canvas");
   measureCanvas.width = 10;
@@ -986,6 +1020,7 @@ export async function renderCalculationSheetToJpegPages(
     language: lang,
     uniqueRefsCount: uniqueRefs.length,
     projectNotes: opts.project.notes,
+    revisionCount: opts.project.revisionHistory?.length ?? 0,
     ctx: measureCtx,
   });
 
@@ -1003,8 +1038,81 @@ export async function renderCalculationSheetToJpegPages(
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, PAGE_W, PAGE_H);
 
-    let y = drawTitleBlock(ctx, opts, docNo, issueDate, p + 1, totalPages, p > 0);
+    let y = drawTitleBlock(ctx, opts, docNo, issueDate, p + 1, totalPages, p > 0, logoImg);
     if (p === 0) {
+      const revRows = (opts.project.revisionHistory ?? []).slice(-6);
+      if (revRows.length > 0) {
+        const revBoxH = 46 + revRows.length * 22;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 1;
+        ctx.fillRect(MARGIN, y, CONTENT_W, revBoxH);
+        ctx.strokeRect(MARGIN, y, CONTENT_W, revBoxH);
+        ctx.fillStyle = "#F1F5F9";
+        ctx.fillRect(MARGIN + 1, y + 1, CONTENT_W - 2, 22);
+        drawAlignedText(
+          ctx,
+          biLabel("Revision History", "تاریخچه ویرایش‌ها", lang),
+          MARGIN + 12,
+          y + 5,
+          CONTENT_W - 24,
+          isRtl ? "right" : "left",
+          { weight: 700, size: 12, color: "#334155" },
+        );
+        const colWidths = [96, 128, 96, CONTENT_W - 96 - 128 - 96 - 160, 160];
+        const colXs: number[] = [];
+        if (isRtl) {
+          let rightEdge = MARGIN + CONTENT_W;
+          for (const w of colWidths) {
+            rightEdge -= w;
+            colXs.push(rightEdge);
+          }
+        } else {
+          let leftEdge = MARGIN;
+          for (const w of colWidths) {
+            colXs.push(leftEdge);
+            leftEdge += w;
+          }
+        }
+        const colAlign: "left" | "right" = isRtl ? "right" : "left";
+        const headers = [
+          biLabel("Rev", "ویرایش", lang),
+          biLabel("Date", "تاریخ", lang),
+          biLabel("Status", "وضعیت", lang),
+          biLabel("Description", "شرح تغییر", lang),
+          biLabel("By", "توسط", lang),
+        ];
+        headers.forEach((h, i) => {
+          const x = (colXs[i] ?? MARGIN) + 6;
+          const w = (colWidths[i] ?? 100) - 12;
+          drawAlignedText(ctx, h, x, y + 27, w, colAlign, {
+            weight: 600,
+            size: 11,
+            color: "#64748B",
+          });
+        });
+        revRows.forEach((rev, rIdx) => {
+          const ry = y + 46 + rIdx * 22;
+          ctx.strokeStyle = "#E2E8F0";
+          ctx.beginPath();
+          ctx.moveTo(MARGIN, ry);
+          ctx.lineTo(MARGIN + CONTENT_W, ry);
+          ctx.stroke();
+          const vals = [rev.rev, rev.date, rev.status, rev.description || "—", rev.by || "—"];
+          vals.forEach((val, ci) => {
+            const x = (colXs[ci] ?? MARGIN) + 6;
+            const w = (colWidths[ci] ?? 100) - 12;
+            drawAlignedText(ctx, val, x, ry + 4, w, colAlign, {
+              weight: ci === 0 ? 700 : 400,
+              size: 11,
+              color: ci === 0 ? "#0052CC" : "#1E293B",
+              code: ci < 3,
+            });
+          });
+        });
+        y += revBoxH + 16;
+      }
+
       const summaryInfo = measureProjectNotesLayout(
         ctx,
         opts.project.notes,

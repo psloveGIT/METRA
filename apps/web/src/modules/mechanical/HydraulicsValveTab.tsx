@@ -7,6 +7,7 @@ import {
   SurfaceCard,
   UnitInput,
 } from "@core/ui";
+import { useUnitProfile } from "@core/units/UnitProfileProvider";
 import { SaveToProjectButton } from "@core/workbench";
 import { dec, formatEngineering, normalizeNumericInput, tryDec } from "@metra/engineering-core";
 import {
@@ -19,6 +20,7 @@ import {
   type ValveSolveMode,
 } from "@metra/engineering-core/mechanical";
 import { useMemo } from "react";
+import { HydraulicsCurveSvg } from "./components/HydraulicsCurveSvg";
 import { MECHANICAL_COPY } from "./copy";
 
 export type HydraulicSubTab = "darcy" | "valve";
@@ -60,6 +62,7 @@ export function HydraulicsValveTab({
   onValveChange,
 }: HydraulicsValveTabProps) {
   const { t, isRtl } = useI18n();
+  const { unitProfile } = useUnitProfile();
 
   const darcyEmpty =
     darcy.flowM3PerH.trim() === "" ||
@@ -388,6 +391,32 @@ export function HydraulicsValveTab({
               size="sm"
             />
           </div>
+
+          {darcyResult?.ok && unitProfile !== "metric-bar" ? (
+            <div
+              data-testid="mech-unit-profile-cue"
+              className="mt-3 rounded-[var(--radius-control)] metra-border border-accent/40 bg-accent-soft px-3 py-1.5 text-[11px] text-ink"
+            >
+              {renderBidiProse(
+                unitProfile === "si"
+                  ? `SI: ΔP = ${formatEngineering(darcyResult.pressureDropBar.times("100000"), { decimalPlaces: 1, trimTrailingZeros: true })} Pa`
+                  : `US Imperial: ΔP = ${darcyResult.pressureDropPsiFormatted} psi · v = ${formatEngineering(darcyResult.velocityMs.div("0.3048"), { decimalPlaces: 2, trimTrailingZeros: true })} ft/s`,
+                isRtl,
+              )}
+            </div>
+          ) : null}
+
+          {darcyResult?.ok ? (
+            <HydraulicsCurveSvg
+              flowM3PerH={darcy.flowM3PerH}
+              idMm={darcy.idMm}
+              lengthM={darcy.lengthM}
+              roughnessMm={darcy.roughnessMm}
+              densityKgM3={darcy.densityKgM3}
+              viscosityCp={darcy.viscosityCp}
+              minorLossK={darcy.minorLossK}
+            />
+          ) : null}
         </SurfaceCard>
       ) : (
         <SurfaceCard

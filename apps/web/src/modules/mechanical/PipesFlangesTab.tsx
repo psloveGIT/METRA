@@ -37,6 +37,7 @@ import {
 } from "@metra/standards-data/mechanical";
 import { Eye } from "lucide-react";
 import { useMemo, useState } from "react";
+import { FittingsOletsSvg } from "./components/FittingsOletsSvg";
 import { MECHANICAL_COPY } from "./copy";
 import { FlangeBoltCircleSvg } from "./FlangeBoltCircleSvg";
 import { PipeSectionSvg } from "./PipeSectionSvg";
@@ -655,6 +656,7 @@ export function PipesFlangesTab({
                 : "Butt-Weld Fitting Center-to-End Dimensions (ASME B16.9)"
             }
           >
+            <FittingsOletsSvg />
             <EngineeringTable
               rows={VALIDATED_FITTINGS}
               columns={fittingColumns}

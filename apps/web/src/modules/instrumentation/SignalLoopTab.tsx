@@ -25,6 +25,7 @@ import {
   scaleSignalToProcess,
 } from "@metra/engineering-core/instrumentation";
 import { useMemo } from "react";
+import { LoopWiringSvg } from "./components/LoopWiringSvg";
 import { INSTRUMENTATION_COPY } from "./copy";
 
 export interface SignalFormState {
@@ -686,6 +687,16 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
             size="sm"
           />
         </div>
+
+        <LoopWiringSvg
+          supplyV={form.supplyV}
+          minTxV={form.minTxV}
+          cableOhm={form.cableOhm}
+          loadOhm={form.loadOhm}
+          vAtTx={!budget.idle && budget.res.ok ? budget.res.vAtTx20MaFormatted : undefined}
+          rMax={!budget.idle && budget.res.ok ? budget.res.rMax20MaFormatted : undefined}
+          pass20Ma={!budget.idle && budget.res.ok ? budget.res.pass20Ma : undefined}
+        />
       </SurfaceCard>
     </div>
   );

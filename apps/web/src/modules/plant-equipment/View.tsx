@@ -144,6 +144,7 @@ export default function PlantEquipmentView() {
       staticHeadM: "3",
       frictionLossM: "1.2",
       npshrM: "4",
+      systemStaticHeadM: "",
     };
   });
 

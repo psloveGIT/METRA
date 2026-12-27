@@ -39,6 +39,7 @@ import {
   VALIDATED_NEC_AMPACITY,
 } from "@metra/standards-data/electrical";
 import { useMemo } from "react";
+import { CableSectionSvg } from "./components/CableSectionSvg";
 import { ELECTRICAL_COPY } from "./copy";
 
 export type CableSubTab = "sizer" | "isiri" | "nec";
@@ -738,6 +739,18 @@ export function CableSizingTab({
                 />
               </div>
             ) : null}
+
+            <CableSectionSvg
+              system={form.system}
+              material={form.material}
+              insulation={form.insulation}
+              recommendedMm2={
+                !sizing.idle && sizing.res.ok ? sizing.res.recommended?.sizeMm2 : undefined
+              }
+              deratedIzA={
+                !sizing.idle && sizing.res.ok ? sizing.res.recommended?.izFormatted : undefined
+              }
+            />
           </SurfaceCard>
 
           <SurfaceCard

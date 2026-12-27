@@ -27,6 +27,7 @@ import {
   VALIDATED_ISO_20816_PROFILES,
 } from "@metra/standards-data/plant-equipment";
 import { useMemo } from "react";
+import { BearingSectionSvg } from "./components/BearingSectionSvg";
 import { PLANT_COPY } from "./copy";
 
 export interface VibrationFormState {
@@ -451,6 +452,13 @@ export function VibrationBearingsTab({ form, onChange }: VibrationBearingsTabPro
               })}
             </div>
           ) : null}
+
+          <BearingSectionSvg
+            code={bearingRes?.ok ? bearingRes.rawCode : form.bearingCode}
+            familyKey={bearingRes?.ok ? bearingRes.bearingFamilyKey : "deep-groove-ball"}
+            boreMm={bearingRes?.ok ? bearingRes.boreDiameterMm : undefined}
+            suffixTokens={bearingRes?.ok ? bearingRes.suffixTokens : []}
+          />
 
           <EngineeringTable
             rows={VALIDATED_ISO_15_SERIES}

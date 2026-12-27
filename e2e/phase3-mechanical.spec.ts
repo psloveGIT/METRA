@@ -100,7 +100,7 @@ test.describe("Phase 3 — MOD-03 Mechanical, Piping, Fluids & ISO 286", () => {
 
     // Switch to Fittings & Olets (QA-44b dedicated ASME B16.9 & QA-45 MSS SP-97 in headerAction)
     await page.getByRole("button", { name: /اتصالات و اولت|Fittings & Olets/i }).click();
-    await expect(page.getByText("Weldolet")).toBeVisible();
+    await expect(page.getByText("Weldolet").first()).toBeVisible();
     await expect(page.getByText("152").first()).toBeVisible();
     await expect(page.getByRole("button", { name: /^ASME B16\.9 · 2018$/ })).toBeVisible();
     await expect(page.locator("header").getByRole("button", { name: /MSS SP-97/ })).toBeVisible();

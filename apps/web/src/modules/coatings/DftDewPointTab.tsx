@@ -18,6 +18,7 @@ import {
   type FilmThicknessMode,
 } from "@metra/engineering-core/coatings";
 import { useMemo } from "react";
+import { DewPointEnvelopeSvg } from "./components/DewPointEnvelopeSvg";
 import { COATINGS_COPY } from "./copy";
 
 export interface DftFormState {
@@ -503,6 +504,14 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             isRtl,
           )}
         </p>
+
+        {!dewCalc.idle && dewCalc.res.ok ? (
+          <DewPointEnvelopeSvg
+            airTempC={form.airTempC}
+            rhPct={form.rhPct}
+            steelTempC={form.steelTempC}
+          />
+        ) : null}
       </SurfaceCard>
     </div>
   );

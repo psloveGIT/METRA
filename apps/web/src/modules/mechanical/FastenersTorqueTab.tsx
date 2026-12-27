@@ -27,6 +27,7 @@ import {
   VALIDATED_STUD_MATERIALS,
 } from "@metra/standards-data/mechanical";
 import { useMemo } from "react";
+import { FastenerSchematicSvg } from "./components/FastenerSchematicSvg";
 import { MECHANICAL_COPY } from "./copy";
 
 export type FastenerSystem = "metric" | "stud";
@@ -483,6 +484,27 @@ export function FastenersTorqueTab({
             size="sm"
           />
         </div>
+
+        <FastenerSchematicSvg
+          system={system}
+          sizeLabel={system === "metric" ? selectedMetricSize : selectedStudSize}
+          diameterMm={
+            system === "metric" ? (metricBolt?.diameterMm ?? "—") : (studBolt?.diameterMm ?? "—")
+          }
+          pitchOrTpi={
+            system === "metric"
+              ? `P=${metricBolt?.pitchMm ?? "—"} mm`
+              : `${studBolt?.tpi ?? "—"} TPI`
+          }
+          stressAreaMm2={
+            system === "metric"
+              ? (metricBolt?.stressAreaMm2 ?? "—")
+              : (studBolt?.stressAreaMm2 ?? "—")
+          }
+          acrossFlatsMm={system === "metric" ? metricBolt?.acrossFlatsMm : undefined}
+          preloadKn={torqueResult?.ok ? torqueResult.preloadKnFormatted : undefined}
+          torqueNm={torqueResult?.ok ? torqueResult.torqueNmFormatted : undefined}
+        />
       </SurfaceCard>
 
       <SurfaceCard

@@ -11,7 +11,9 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { useUnitProfile } from "@core/units/UnitProfileProvider";
 import { SaveToProjectButton } from "@core/workbench";
+import { formatEngineering, normalizeNumericInput, tryDec } from "@metra/engineering-core";
 import {
   type Api610PumpTypeEntry,
   calculateNpsha,
@@ -20,6 +22,7 @@ import {
 } from "@metra/engineering-core/plant-equipment";
 import { API_610_REF, VALIDATED_API_610_PUMPS } from "@metra/standards-data/plant-equipment";
 import { useEffect, useMemo, useState } from "react";
+import { PumpSystemCurveSvg } from "./components/PumpSystemCurveSvg";
 import { PLANT_COPY } from "./copy";
 
 export interface PumpFormState {
@@ -38,6 +41,7 @@ export interface PumpFormState {
   staticHeadM: string;
   frictionLossM: string;
   npshrM: string;
+  systemStaticHeadM: string;
 }
 
 export interface PumpsApi610TabProps {
@@ -72,6 +76,7 @@ function buildPumpCompareItem(row: Api610PumpTypeEntry): ComparisonCandidate {
 
 export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabProps) {
   const { t, isRtl } = useI18n();
+  const { unitProfile } = useUnitProfile();
   const [familyFilter, setFamilyFilter] = useState<"ALL" | "OH" | "BB" | "VS">("ALL");
 
   useEffect(() => {
@@ -161,6 +166,21 @@ export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabP
     form.densityKgM3,
     form.npshrM,
   ]);
+
+  const sysStaticHeadError = useMemo(() => {
+    const raw = normalizeNumericInput(form.systemStaticHeadM);
+    if (raw === "") return undefined;
+    const hSt = tryDec(raw);
+    if (!hSt) return t(PLANT_COPY.common.errorInvalidNumber);
+    if (hSt.lt(0)) return t(PLANT_COPY.common.errorMustBeNonNegative);
+    const h1 = tryDec(normalizeNumericInput(form.h1));
+    if (h1?.gt(0) && hSt.gte(h1)) {
+      return isRtl
+        ? "هد استاتیک سیستم باید کمتر از H₁ باشد."
+        : "System static head must be less than H₁.";
+    }
+    return undefined;
+  }, [form.systemStaticHeadM, form.h1, isRtl, t]);
 
   const filteredPumps = useMemo(
     () =>
@@ -310,7 +330,7 @@ export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabP
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <UnitInput
                 inputTestId="pump-q1"
                 label="Q_1"
@@ -334,6 +354,15 @@ export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabP
                 onChange={(v) => onChange({ ...form, p1: v })}
                 unit="kW"
                 error={pumpErr(affinityRes, "p1")}
+              />
+              <UnitInput
+                inputTestId="pump-sys-hst"
+                label={isRtl ? "هد استاتیک سیستم H_st" : "System H_st (opt)"}
+                value={form.systemStaticHeadM}
+                onChange={(v) => onChange({ ...form, systemStaticHeadM: v })}
+                unit="m"
+                placeholder="0.40×H₁"
+                error={sysStaticHeadError}
               />
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -401,6 +430,56 @@ export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabP
               {renderBidiProse(t(PLANT_COPY.pumps.trimWarning), isRtl)}
             </div>
           )}
+
+          {affinityRes?.ok && !sysStaticHeadError ? (
+            <PumpSystemCurveSvg
+              q1={form.q1}
+              h1={form.h1}
+              n1={form.n1}
+              n2={form.n2}
+              d1={form.d1}
+              d2={form.d2}
+              systemStaticHeadM={form.systemStaticHeadM}
+            />
+          ) : null}
+
+          {unitProfile !== "metric-bar" && (affinityRes?.ok || powerRes?.ok) ? (
+            <div
+              data-testid="plant-unit-profile-cue"
+              className="rounded-[var(--radius-control)] metra-border border-accent/40 bg-accent-soft px-3 py-1.5 text-[11px] text-ink"
+            >
+              {(() => {
+                const qD = tryDec(normalizeNumericInput(form.q1));
+                const hD = tryDec(normalizeNumericInput(form.h1));
+                const bhpD = powerRes?.ok ? tryDec(powerRes.shaftPowerKw) : null;
+                if (!qD || !hD) return null;
+                if (unitProfile === "si") {
+                  return renderBidiProse(
+                    `SI: Q₁ = ${formatEngineering(qD.div("3600"), { decimalPlaces: 4, trimTrailingZeros: true })} m³/s · H₁ = ${hD.toString()} m${bhpD ? ` · Pₛₕ = ${formatEngineering(bhpD.times("1000"), { decimalPlaces: 0 })} W` : ""}`,
+                    isRtl,
+                  );
+                }
+                const gpm = formatEngineering(qD.div("0.22712470704"), {
+                  decimalPlaces: 1,
+                  trimTrailingZeros: true,
+                });
+                const ft = formatEngineering(hD.div("0.3048"), {
+                  decimalPlaces: 1,
+                  trimTrailingZeros: true,
+                });
+                const hp = bhpD
+                  ? formatEngineering(bhpD.div("0.74569987158227022"), {
+                      decimalPlaces: 2,
+                      trimTrailingZeros: true,
+                    })
+                  : null;
+                return renderBidiProse(
+                  `US Imperial: Q₁ = ${gpm} US gpm · H₁ = ${ft} ft${hp ? ` · BHP = ${hp} hp` : ""}`,
+                  isRtl,
+                );
+              })()}
+            </div>
+          ) : null}
 
           {/* Power & Efficiency */}
           <div className="metra-border-t border-border pt-4">

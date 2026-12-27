@@ -1,4 +1,5 @@
 import { useI18n } from "@core/i18n/useI18n";
+import { usePwaInstall } from "@core/pwa/usePwaInstall";
 import {
   getAllModuleSearchEntries,
   getModuleByRoute,
@@ -28,6 +29,7 @@ import {
   ArrowRight,
   Bookmark,
   ClipboardList,
+  Download,
   GitCompareArrows,
   LayoutDashboard,
   Menu,
@@ -39,12 +41,13 @@ import {
 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DashboardView } from "./DashboardView";
-import { PwaUpdateToast } from "./PwaUpdateToast";
 
 const LazyCommandPalette = lazy(() => import("@core/ui/CommandPalette"));
 const LazyComparisonDrawer = lazy(() => import("@core/ui/ComparisonDrawer"));
 const LazyDisplayControlsDrawer = lazy(() => import("./DisplayControlsDrawer"));
 const LazyAiCopilotDrawer = lazy(() => import("@core/ai/AiCopilotDrawer"));
+const LazyPwaInstallModal = lazy(() => import("@core/pwa/PwaInstallModal"));
+const LazyPwaUpdateToast = lazy(() => import("./PwaUpdateToast"));
 
 export function AppShell() {
   const {
@@ -68,6 +71,7 @@ export function AppShell() {
     isOpen: comparisonOpen,
     setOpen: setComparisonOpen,
   } = useComparison();
+  const { isStandalone, canNativePrompt, isIos, promptInstall } = usePwaInstall();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [paletteMounted, setPaletteMounted] = useState(false);
@@ -76,24 +80,28 @@ export function AppShell() {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiMounted, setAiMounted] = useState(false);
   const [aiInitialTab, setAiInitialTab] = useState<"chat" | "nameplate" | "settings">("chat");
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [installModalMounted, setInstallModalMounted] = useState(false);
   const aiOpenRef = useRef(aiOpen);
   aiOpenRef.current = aiOpen;
 
+  const handleInstallClick = useCallback(async () => {
+    if (canNativePrompt) {
+      const outcome = await promptInstall();
+      if (outcome !== "unavailable") {
+        return;
+      }
+    }
+    setInstallModalMounted(true);
+    setInstallModalOpen(true);
+  }, [canNativePrompt, promptInstall]);
+
   useEffect(() => {
     if (paletteOpen) setPaletteMounted(true);
-  }, [paletteOpen]);
-
-  useEffect(() => {
     if (comparisonOpen) setComparisonMounted(true);
-  }, [comparisonOpen]);
-
-  useEffect(() => {
     if (displayControlsOpen) setDisplayMounted(true);
-  }, [displayControlsOpen]);
-
-  useEffect(() => {
     if (aiOpen) setAiMounted(true);
-  }, [aiOpen]);
+  }, [paletteOpen, comparisonOpen, displayControlsOpen, aiOpen]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -338,20 +346,26 @@ export function AppShell() {
     </nav>
   );
 
+  const iconBtnCls =
+    "metra-transition metra-control-border border-border bg-surface-recessed text-ink inline-flex h-8 w-[30px] items-center justify-center rounded-[var(--radius-control)] cursor-pointer";
+
   return (
     <div className="min-h-dvh flex flex-col bg-transparent text-ink print:block print:h-auto print:min-h-0 print:overflow-visible">
       <DynamicFavicon />
 
-      {/* Top Navigation Bar */}
-      <header className="print:hidden metra-no-print metra-header-glass sticky top-0 z-30 h-[var(--metra-header-height)] metra-border-b border-border">
-        <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-5">
+      {/* Top Navigation Bar (fixed for iOS standalone safe-area reliability) */}
+      <header
+        className="print:hidden metra-no-print metra-header-glass fixed top-0 inset-x-0 z-30 h-[var(--metra-header-total-h)] metra-border-b border-border"
+        style={{ paddingTop: "var(--metra-safe-top)" }}
+      >
+        <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-1 sm:gap-2 px-2 sm:px-5">
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <button
               type="button"
               data-testid="mobile-menu-button"
               onClick={() => setMobileNavOpen(true)}
               aria-label={t(dict.nav.openMenu)}
-              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink lg:hidden inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
+              className={`${iconBtnCls} sm:h-9 sm:w-9 shrink-0 lg:hidden`}
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -360,7 +374,7 @@ export function AppShell() {
               onClick={() => navigate("/")}
               className="inline-flex items-center cursor-pointer"
             >
-              <MetraLogo size={30} compact />
+              <MetraLogo size={28} compact />
             </button>
           </div>
 
@@ -381,16 +395,29 @@ export function AppShell() {
           </button>
 
           {/* Topbar Action Cluster */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="flex items-center gap-[3px] sm:gap-1.5 shrink-0">
             <button
               type="button"
               data-testid="mobile-command-palette-trigger"
               onClick={openCommandPalette}
               aria-label={t(dict.commandPalette.title)}
-              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink sm:hidden inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
+              className={`${iconBtnCls} sm:hidden`}
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
+
+            {!isStandalone ? (
+              <button
+                type="button"
+                data-testid="pwa-install-btn"
+                onClick={() => void handleInstallClick()}
+                aria-label={isRtl ? "نصب برنامه" : "Install App"}
+                className={`${iconBtnCls} hover:border-accent sm:h-9 sm:w-auto gap-1.5 sm:px-2.5 text-xs font-medium`}
+              >
+                <Download className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <span className="hidden xl:inline">{isRtl ? "نصب" : "Install"}</span>
+              </button>
+            ) : null}
 
             <button
               type="button"
@@ -401,7 +428,7 @@ export function AppShell() {
                 setAiOpen(true);
               }}
               aria-label={t(dict.topbar.aiCopilot)}
-              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-ink inline-flex h-8 w-8 sm:h-9 sm:w-auto items-center justify-center gap-1.5 rounded-[var(--radius-control)] sm:px-2.5 text-xs font-medium cursor-pointer"
+              className={`${iconBtnCls} hover:border-accent sm:h-9 sm:w-auto gap-1.5 sm:px-2.5 text-xs font-medium`}
             >
               <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span className="hidden md:inline">{t(dict.topbar.aiCopilot)}</span>
@@ -412,7 +439,7 @@ export function AppShell() {
               data-testid="comparison-drawer-trigger"
               onClick={() => setComparisonOpen(true)}
               aria-label={t(dict.topbar.comparisonTray)}
-              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 rounded-[var(--radius-control)] px-1.5 sm:px-2.5 text-xs font-medium cursor-pointer"
+              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 rounded-[var(--radius-control)] px-1 sm:px-2.5 text-xs font-medium cursor-pointer"
             >
               <GitCompareArrows className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span className="hidden md:inline">{t(dict.topbar.comparisonTray)}</span>
@@ -431,7 +458,7 @@ export function AppShell() {
               type="button"
               data-testid="locale-toggle"
               onClick={toggleLocale}
-              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-8 sm:h-9 items-center justify-center rounded-[var(--radius-control)] px-2 sm:px-2.5 text-xs font-semibold cursor-pointer"
+              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-8 sm:h-9 items-center justify-center rounded-[var(--radius-control)] px-1.5 sm:px-2.5 text-xs font-semibold cursor-pointer"
             >
               <TechValue>
                 {prefs.locale === "fa" ? dict.topbar.switchToEn : dict.topbar.switchToFa}
@@ -443,7 +470,7 @@ export function AppShell() {
               data-testid="mode-toggle"
               onClick={toggleMode}
               aria-label={t(dict.display.colorMode)}
-              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
+              className={`${iconBtnCls} hover:border-border-strong sm:h-9 sm:w-9`}
             >
               {prefs.mode === "dark" ? (
                 <Sun className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -457,7 +484,7 @@ export function AppShell() {
               data-testid="display-controls-trigger"
               onClick={() => setDisplayControlsOpen(true)}
               aria-label={t(dict.topbar.displayControls)}
-              className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-2 sm:px-3 text-xs font-medium cursor-pointer"
+              className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex h-8 w-[30px] sm:h-9 sm:w-auto items-center justify-center gap-1.5 rounded-[var(--radius-control)] sm:px-3 text-xs font-medium cursor-pointer"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{t(dict.topbar.displayControls)}</span>
@@ -467,8 +494,8 @@ export function AppShell() {
       </header>
 
       {/* Main Workspace Container */}
-      <div className="mx-auto flex w-full max-w-[1600px] flex-1 print:block print:max-w-none print:h-auto print:overflow-visible">
-        <aside className="print:hidden metra-no-print hidden lg:flex w-72 shrink-0 sticky top-[var(--metra-header-height)] h-[calc(100dvh-var(--metra-header-height))] overflow-y-auto metra-scrollbar flex-col justify-between metra-border-e border-border bg-surface p-3.5">
+      <div className="metra-header-offset mx-auto flex w-full max-w-[1600px] flex-1 pt-[var(--metra-header-total-h)] print:block print:max-w-none print:h-auto print:overflow-visible print:pt-0">
+        <aside className="print:hidden metra-no-print hidden lg:flex w-72 shrink-0 sticky top-[var(--metra-header-total-h)] h-[calc(100dvh-var(--metra-header-total-h))] overflow-y-auto metra-scrollbar flex-col justify-between metra-border-e border-border bg-surface p-3.5">
           {navItems}
           <div className="mt-6">{offlineStatusCard}</div>
         </aside>
@@ -599,9 +626,25 @@ export function AppShell() {
         side="start"
         widthClass="w-72 max-w-[85vw]"
       >
-        <div className="flex min-h-full flex-col pb-[env(safe-area-inset-bottom)]">
+        <div className="flex min-h-full flex-col">
           {navItems}
-          <div className="mt-auto pt-6">{offlineStatusCard}</div>
+          <div className="mt-auto flex flex-col gap-2.5 pt-6">
+            {!isStandalone ? (
+              <button
+                type="button"
+                data-testid="mobile-drawer-install-btn"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  void handleInstallClick();
+                }}
+                className="metra-transition metra-control-border border-accent bg-accent-soft text-accent hover:bg-accent hover:text-accent-fg flex w-full items-center justify-center gap-2 rounded-[var(--radius-control)] px-3 py-2 text-xs font-semibold cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{isRtl ? "نصب برنامه (آفلاین)" : "Install App (Offline)"}</span>
+              </button>
+            ) : null}
+            {offlineStatusCard}
+          </div>
         </div>
       </SlideDrawer>
 
@@ -666,7 +709,26 @@ export function AppShell() {
           </Suspense>
         </AppErrorBoundary>
       ) : null}
-      <PwaUpdateToast />
+      {installModalMounted ? (
+        <AppErrorBoundary
+          variant="overlay"
+          onReset={() => {
+            setInstallModalOpen(false);
+            setInstallModalMounted(false);
+          }}
+        >
+          <Suspense fallback={null}>
+            <LazyPwaInstallModal
+              open={installModalOpen}
+              isIos={isIos}
+              onClose={() => setInstallModalOpen(false)}
+            />
+          </Suspense>
+        </AppErrorBoundary>
+      ) : null}
+      <Suspense fallback={null}>
+        <LazyPwaUpdateToast />
+      </Suspense>
       <div id="metra-eyecare-overlay" aria-hidden="true" />
     </div>
   );

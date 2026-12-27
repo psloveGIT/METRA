@@ -12,7 +12,9 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { useUnitProfile } from "@core/units/UnitProfileProvider";
 import { SaveToProjectButton } from "@core/workbench";
+import { formatEngineering, normalizeNumericInput, tryDec } from "@metra/engineering-core";
 import {
   type Api526OrificeEntry,
   calculatePsvGas,
@@ -20,6 +22,7 @@ import {
 } from "@metra/engineering-core/plant-equipment";
 import { API_526_REF, VALIDATED_API_526_ORIFICES } from "@metra/standards-data/plant-equipment";
 import { useMemo } from "react";
+import { PsvOrificeCutawaySvg } from "./components/PsvOrificeCutawaySvg";
 import { PLANT_COPY } from "./copy";
 
 export interface PsvFormState {
@@ -84,6 +87,7 @@ function buildOrificeCompareItem(row: Api526OrificeEntry): ComparisonCandidate {
 
 export function PsvSizingTab({ form, onChange, initialOrifice }: PsvSizingTabProps) {
   const { t, isRtl } = useI18n();
+  const { unitProfile } = useUnitProfile();
 
   const gasEmpty =
     form.massFlowKgH.trim() === "" ||
@@ -529,6 +533,38 @@ export function PsvSizingTab({ form, onChange, initialOrifice }: PsvSizingTabPro
               </span>
             </div>
           )}
+
+          {activeRes?.ok && unitProfile !== "metric-bar" ? (
+            <div
+              data-testid="plant-unit-profile-cue"
+              className="rounded-[var(--radius-control)] metra-border border-accent/40 bg-accent-soft px-3 py-1.5 text-[11px] text-ink"
+            >
+              {(() => {
+                const pSet = tryDec(normalizeNumericInput(form.setPressureBarg));
+                if (!pSet) return null;
+                return renderBidiProse(
+                  unitProfile === "si"
+                    ? `SI: P_set = ${formatEngineering(pSet.times("100"), { decimalPlaces: 1, trimTrailingZeros: true })} kPa(g) · A_req = ${activeRes.requiredAreaMm2} mm²`
+                    : `US Imperial: P_set = ${formatEngineering(pSet.times("14.503773773"), { decimalPlaces: 1, trimTrailingZeros: true })} psig · A_req = ${activeRes.requiredAreaIn2} in²`,
+                  isRtl,
+                );
+              })()}
+            </div>
+          ) : null}
+
+          <PsvOrificeCutawaySvg
+            orificeLetter={
+              activeRes?.ok
+                ? activeRes.selectedOrifice
+                  ? activeRes.selectedOrifice.letter
+                  : "> T"
+                : "D–T"
+            }
+            areaMm2={activeRes?.ok ? activeRes.selectedOrifice?.areaMm2 : undefined}
+            setPressureBarg={form.setPressureBarg}
+            service={form.service}
+            flowRegime={form.service === "gas" && gasRes?.ok ? gasRes.flowRegime : undefined}
+          />
         </div>
       </SurfaceCard>
 

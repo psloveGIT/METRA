@@ -141,4 +141,23 @@ describe("Zero-Coupling Module Registry Isolation", () => {
       }
     }
   });
+
+  it("forbids eager static imports of lazy exportXlsx, exportCsv, shareQr & PwaInstallModal modules", () => {
+    const staticImportRe = /(?:^|\n)\s*import(?!\s+type\b)[\s\S]*?\bfrom\s+["']([^"']+)["']/g;
+    const targets = [
+      ...walkSourceFiles(CORE_DIR).filter((f) => !f.endsWith(".test.ts")),
+      ...walkSourceFiles(MODULES_DIR).filter((f) => !f.endsWith(".test.ts")),
+    ];
+
+    for (const file of targets) {
+      const content = fs.readFileSync(file, "utf8");
+      for (const match of content.matchAll(staticImportRe)) {
+        const specifier = match[1] ?? "";
+        expect(
+          /(?:^|\/)(?:exportXlsx|exportCsv|shareQr|PwaInstallModal)$/.test(specifier),
+          `Eager static import of lazy module "${specifier}" found in ${file}`,
+        ).toBe(false);
+      }
+    }
+  });
 });

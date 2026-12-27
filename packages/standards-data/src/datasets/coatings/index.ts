@@ -18,7 +18,11 @@ import {
   DIN_PIPE_MARKINGS,
   DIN_PIPE_REF,
 } from "./pipe-marking-asme-din.js";
-import { RAL_CLASSIC_INDUSTRIAL, STANDARD_REF as RAL_REF } from "./ral-classic.js";
+import {
+  RAL_CLASSIC_COLORS,
+  RAL_CLASSIC_INDUSTRIAL,
+  STANDARD_REF as RAL_REF,
+} from "./ral-classic.js";
 import {
   ASTM_D3951_REF,
   COATING_SYSTEMS,
@@ -66,6 +70,8 @@ export {
   DIN_PIPE_REF,
   GALVANIC_REF,
   PRESERVATION_REF,
+  RAL_CLASSIC_COLORS,
+  RAL_CLASSIC_INDUSTRIAL,
   RAL_REF,
   SSPC_NACE_PREP_REF,
   SURFACE_PREP_REF,

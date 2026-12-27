@@ -7,6 +7,7 @@ import {
   findRalColor,
   GALVANIC_REF,
   PRESERVATION_REF,
+  RAL_CLASSIC_COLORS,
   RAL_REF,
   SSPC_NACE_PREP_REF,
   SURFACE_PREP_REF,
@@ -40,8 +41,41 @@ describe("MOD-06 Coatings Lazy Datasets", () => {
     }
   });
 
-  it("validates >= 48 industrial RAL Classic shades with exact hex-to-RGB parity", () => {
-    expect(VALIDATED_RAL_COLORS.length).toBeGreaterThanOrEqual(48);
+  it("validates ALL 213 official RAL Classic shades with exact series counts, hex-to-RGB & LRV parity", () => {
+    expect(RAL_CLASSIC_COLORS.length).toBe(213);
+    expect(VALIDATED_RAL_COLORS.length).toBe(213);
+
+    const seriesCounts = new Map<string, number>();
+    const seenCodes = new Set<string>();
+    for (const shade of VALIDATED_RAL_COLORS) {
+      expect(seenCodes.has(shade.code), `Duplicate ${shade.code}`).toBe(false);
+      seenCodes.add(shade.code);
+      seriesCounts.set(shade.series, (seriesCounts.get(shade.series) ?? 0) + 1);
+
+      const clean = shade.hex.slice(1);
+      const r = Number.parseInt(clean.slice(0, 2), 16);
+      const g = Number.parseInt(clean.slice(2, 4), 16);
+      const b = Number.parseInt(clean.slice(4, 6), 16);
+      expect(shade.rgb, `${shade.code} RGB mismatch`).toBe(`${r}, ${g}, ${b}`);
+
+      const lrv = Number(shade.lrvPct);
+      expect(lrv, `${shade.code} LRV out of bounds`).toBeGreaterThanOrEqual(0);
+      expect(lrv, `${shade.code} LRV out of bounds`).toBeLessThanOrEqual(100);
+    }
+
+    // Verified official RAL 840-HR 213-shade distribution (excludes post-2020 2017/6039/9012)
+    expect(seriesCounts.get("1xxx")).toBe(30);
+    expect(seriesCounts.get("2xxx")).toBe(13);
+    expect(seriesCounts.get("3xxx")).toBe(25);
+    expect(seriesCounts.get("4xxx")).toBe(12);
+    expect(seriesCounts.get("5xxx")).toBe(25);
+    expect(seriesCounts.get("6xxx")).toBe(36);
+    expect(seriesCounts.get("7xxx")).toBe(38);
+    expect(seriesCounts.get("8xxx")).toBe(20);
+    expect(seriesCounts.get("9xxx")).toBe(14);
+
+    expect(findRalColor("RAL 1000")?.name.en).toBe("Green Beige");
+    expect(findRalColor("RAL 9023")?.name.en).toBe("Pearl Dark Grey");
     expect(findRalColor("RAL 7035")?.name.en).toBe("Light Grey");
     expect(findRalColor("RAL 7035")?.hex).toBe("#CBD0CC");
     expect(findRalColor("RAL 5005")?.hex).toBe("#005387");
@@ -52,16 +86,6 @@ describe("MOD-06 Coatings Lazy Datasets", () => {
     expect(findRalColor("3000")?.hex).toBe("#AF2B1E");
     expect(findRalColor("RAL 9010")?.hex).toBe("#F1ECE1");
     expect(findRalColor("RAL 9016")?.hex).toBe("#F1F0EA");
-
-    for (const shade of VALIDATED_RAL_COLORS) {
-      const clean = shade.hex.slice(1);
-      const expectedRgb = [
-        Number.parseInt(clean.slice(0, 2), 16),
-        Number.parseInt(clean.slice(2, 4), 16),
-        Number.parseInt(clean.slice(4, 6), 16),
-      ].join(", ");
-      expect(shade.rgb, `${shade.code} RGB mismatch`).toBe(expectedRgb);
-    }
   });
 
   it("validates DIN 2403:2018 Groups 0/3/9, RAL hex parity, IPS-G-GN-200 & ISO 12944-5/9", () => {

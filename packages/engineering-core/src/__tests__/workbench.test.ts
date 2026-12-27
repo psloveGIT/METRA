@@ -3,8 +3,11 @@ import {
   formatCalculationFieldValue,
   formatIso7200DocNumber,
   ISO_7200_STANDARD_REF,
+  isSafeCompanyLogoDataUrl,
+  MAX_COMPANY_LOGO_DATA_URL_LEN,
   normalizeBookmarkRoute,
   parseWorkspaceBackup,
+  sanitizeCompanyLogoDataUrl,
   WorkspaceBackupSchema,
 } from "@metra/engineering-core";
 import { describe, expect, it } from "vitest";
@@ -91,6 +94,50 @@ describe("MOD-08 workbench core schemas & ISO 7200 helpers", () => {
     if (parsed.ok) {
       expect(parsed.data.projects).toHaveLength(1);
       expect(parsed.data.calculationSheets).toHaveLength(1);
+      // Backward-compatible defaults for legacy Phase 6 backups
+      expect(parsed.data.projects[0]?.docStatus).toBe("IFA");
+      expect(parsed.data.projects[0]?.revisionHistory).toEqual([]);
+      expect(parsed.data.calculationSheets[0]?.frozen).toBe(false);
+    }
+
+    // Round-trip Phase 7B Pro fields (docStatus, revisionHistory, companyLogoDataUrl, frozen)
+    const proBackup = {
+      ...valid,
+      projects: [
+        {
+          ...valid.projects[0],
+          docStatus: "IFC",
+          revisionHistory: [
+            {
+              id: "rev-1",
+              rev: "Rev. A",
+              date: "2026-12-27",
+              status: "IFC",
+              description: "Issued for Construction",
+              by: "Lead Eng",
+            },
+          ],
+          companyLogoDataUrl: "data:image/png;base64,iVBORw0KGgo=",
+        },
+      ],
+      calculationSheets: [
+        {
+          ...valid.calculationSheets[0],
+          frozen: true,
+        },
+      ],
+    };
+    const proParsed = parseWorkspaceBackup(JSON.stringify(proBackup));
+    expect(proParsed.ok).toBe(true);
+    if (proParsed.ok) {
+      expect(proParsed.data.projects[0]?.docStatus).toBe("IFC");
+      expect(proParsed.data.projects[0]?.revisionHistory).toHaveLength(1);
+      expect(proParsed.data.projects[0]?.companyLogoDataUrl).toBe(
+        "data:image/png;base64,iVBORw0KGgo=",
+      );
+      expect(proParsed.data.calculationSheets[0]?.frozen).toBe(true);
+      expect(JSON.stringify(proParsed.data)).not.toContain("apiKey");
+      expect(JSON.stringify(proParsed.data)).not.toContain("aiMessages");
     }
 
     const badJson = parseWorkspaceBackup("{broken json");
@@ -119,6 +166,51 @@ describe("MOD-08 workbench core schemas & ISO 7200 helpers", () => {
       expect(orphanRes.error).toBe("invalid-schema");
       expect(orphanRes.details).toContain("calculationSheets.0.projectId");
     }
+  });
+
+  it("sanitizes companyLogoDataUrl strictly blocking SVG XSS, javascript:, non-base64 & oversized URLs", () => {
+    const validPng = "data:image/png;base64,iVBORw0KGgo=";
+    const validJpeg = "data:image/jpeg;base64,/9j/4AAQ=";
+    const validWebp = "data:image/webp;base64,UklGRh4=";
+    expect(isSafeCompanyLogoDataUrl(validPng)).toBe(true);
+    expect(sanitizeCompanyLogoDataUrl(validJpeg)).toBe(validJpeg);
+    expect(sanitizeCompanyLogoDataUrl(validWebp)).toBe(validWebp);
+
+    const svgXss = "data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+PC9zdmc+";
+    expect(sanitizeCompanyLogoDataUrl(svgXss)).toBeUndefined();
+    expect(sanitizeCompanyLogoDataUrl("javascript:alert(1)")).toBeUndefined();
+    expect(sanitizeCompanyLogoDataUrl("data:image/png;base64,not!valid")).toBeUndefined();
+    expect(
+      sanitizeCompanyLogoDataUrl(
+        `data:image/png;base64,${"A".repeat(MAX_COMPANY_LOGO_DATA_URL_LEN)}`,
+      ),
+    ).toBeUndefined();
+
+    const badBackup = parseWorkspaceBackup(
+      JSON.stringify({
+        schemaVersion: 1,
+        app: "METRA",
+        exportedAt: "2026-12-27T00:00:00.000Z",
+        projects: [
+          {
+            id: "prj-xss",
+            code: "MTR-XSS",
+            title: "XSS Test",
+            client: "",
+            discipline: "mechanical",
+            engineer: "",
+            revision: "Rev. 0",
+            companyLogoDataUrl: svgXss,
+            notes: "",
+            createdAt: 1700000000000,
+            updatedAt: 1700000000000,
+          },
+        ],
+        calculationSheets: [],
+        bookmarks: [],
+      }),
+    );
+    expect(badBackup.ok).toBe(false);
   });
 
   it("deduplicates bookmarks by normalized route and formats bilingual field values", () => {

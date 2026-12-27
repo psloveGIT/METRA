@@ -30,20 +30,65 @@ const SERIES_OPTIONS: readonly ("all" | RalSeries)[] = [
 
 const RAL_COUNT = VALIDATED_RAL_COLORS.length;
 
+const SERIES_COUNTS: Readonly<Record<RalSeries, number>> = VALIDATED_RAL_COLORS.reduce(
+  (acc, item) => {
+    acc[item.series] = (acc[item.series] ?? 0) + 1;
+    return acc;
+  },
+  {
+    "1xxx": 0,
+    "2xxx": 0,
+    "3xxx": 0,
+    "4xxx": 0,
+    "5xxx": 0,
+    "6xxx": 0,
+    "7xxx": 0,
+    "8xxx": 0,
+    "9xxx": 0,
+  } as Record<RalSeries, number>,
+);
+
 const SERIES_LABELS: Readonly<Record<"all" | RalSeries, { fa: string; en: string }>> = {
   all: {
     fa: `همه (${toPersianDigits(String(RAL_COUNT))})`,
     en: `All (${RAL_COUNT})`,
   },
-  "1xxx": { fa: "1xxx زرد", en: "1xxx Yellow" },
-  "2xxx": { fa: "2xxx نارنجی", en: "2xxx Orange" },
-  "3xxx": { fa: "3xxx قرمز", en: "3xxx Red" },
-  "4xxx": { fa: "4xxx بنفش", en: "4xxx Violet" },
-  "5xxx": { fa: "5xxx آبی", en: "5xxx Blue" },
-  "6xxx": { fa: "6xxx سبز", en: "6xxx Green" },
-  "7xxx": { fa: "7xxx طوسی", en: "7xxx Grey" },
-  "8xxx": { fa: "8xxx قهوه‌ای", en: "8xxx Brown" },
-  "9xxx": { fa: "9xxx سفید/مشکی", en: "9xxx White/Black" },
+  "1xxx": {
+    fa: `1xxx زرد (${toPersianDigits(String(SERIES_COUNTS["1xxx"]))})`,
+    en: `1xxx Yellow (${SERIES_COUNTS["1xxx"]})`,
+  },
+  "2xxx": {
+    fa: `2xxx نارنجی (${toPersianDigits(String(SERIES_COUNTS["2xxx"]))})`,
+    en: `2xxx Orange (${SERIES_COUNTS["2xxx"]})`,
+  },
+  "3xxx": {
+    fa: `3xxx قرمز (${toPersianDigits(String(SERIES_COUNTS["3xxx"]))})`,
+    en: `3xxx Red (${SERIES_COUNTS["3xxx"]})`,
+  },
+  "4xxx": {
+    fa: `4xxx بنفش (${toPersianDigits(String(SERIES_COUNTS["4xxx"]))})`,
+    en: `4xxx Violet (${SERIES_COUNTS["4xxx"]})`,
+  },
+  "5xxx": {
+    fa: `5xxx آبی (${toPersianDigits(String(SERIES_COUNTS["5xxx"]))})`,
+    en: `5xxx Blue (${SERIES_COUNTS["5xxx"]})`,
+  },
+  "6xxx": {
+    fa: `6xxx سبز (${toPersianDigits(String(SERIES_COUNTS["6xxx"]))})`,
+    en: `6xxx Green (${SERIES_COUNTS["6xxx"]})`,
+  },
+  "7xxx": {
+    fa: `7xxx طوسی (${toPersianDigits(String(SERIES_COUNTS["7xxx"]))})`,
+    en: `7xxx Grey (${SERIES_COUNTS["7xxx"]})`,
+  },
+  "8xxx": {
+    fa: `8xxx قهوه‌ای (${toPersianDigits(String(SERIES_COUNTS["8xxx"]))})`,
+    en: `8xxx Brown (${SERIES_COUNTS["8xxx"]})`,
+  },
+  "9xxx": {
+    fa: `9xxx سفید/مشکی (${toPersianDigits(String(SERIES_COUNTS["9xxx"]))})`,
+    en: `9xxx White/Black (${SERIES_COUNTS["9xxx"]})`,
+  },
 };
 
 function buildRalCompareItem(row: RalColorEntry): ComparisonCandidate {
@@ -199,9 +244,11 @@ export function RalPaletteTab({ initialQuery }: RalPaletteTabProps) {
 
   return (
     <SurfaceCard
-      code="RAL-72"
+      code={`RAL-${RAL_COUNT}`}
       title={
-        isRtl ? "پالت رنگ‌های پرکاربرد صنعتی RAL Classic" : "RAL Classic Industrial Color Palette"
+        isRtl
+          ? `پالت کامل ${toPersianDigits(String(RAL_COUNT))} رنگ رسمی RAL Classic`
+          : `Complete ${RAL_COUNT}-Color RAL Classic Palette`
       }
       subtitle={t(COATINGS_COPY.ralDisclaimer)}
       headerAction={<StandardBadge refData={RAL_REF} />}

@@ -13,6 +13,7 @@
 | **Phase 5.5** | Process, Power-Plant & Factory Equipment (`plant-equipment` / `MOD-09`) | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR PHASE 6) | Signed Off (2026-12-26) |
 | **Phase 6** | Project Workbench & Bilingual PDF Export (`workbench` / `MOD-08` — all 8 modules) | `APPROVED / COMPLETE — RELEASED v1.0.0 (2026-12-26)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR v1.0 RELEASE) | Signed Off — v1.0.0 Release (2026-12-26) |
 | **Phase 7A** | Bilingual Engineering AI Copilot (GapGPT Architecture, Nameplate Vision, Voice STT & `MOD-08` Writer) | `APPROVED / COMPLETE (m-07, A-03, A-04 closed)` | 6/6 PASSED (0 errors / 0 warnings) | Passed / Closed (`APPROVED FOR PHASE 7B`) | Closed (2026-12-27) |
+| **Phase 7B** | Complete 213 RAL Classic, 3 Interactive SVG Charts, 11 CAD Part Schematics, `MOD-08 Pro`, Offline QR & Unit Profiles | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (`APPROVED FOR PHASE 7C`) | Signed Off (2026-12-28) |
 
 ---
 
@@ -474,6 +475,104 @@
     - `build:pages` (`GITHUB_ACTIONS=true`, `base: '/METRA/'`): **PASSED** (`5180 ms`, Vite `981 ms`, 0 warnings; `index-C7H7pp3R.js`: **`104.00 kB` raw / `31.45 kB` gzip** [under `<= 106 kB` / `<= 32 kB` ceiling]; lazy `AiCopilotDrawer-DTrNELwW.js`: `45.24 kB` / `13.62 kB` gz; lazy `gapgptClient-DzgR5fyy.js`: `17.30 kB` / `6.96 kB` gz; **66 unique SW precache entries / 2291.27 KiB**; `/METRA/` paths verified in `dist/index.html`; **zero eager `<link rel="modulepreload">` for any AI chunk**).
     - `build` (local `base: '/'` restored): **PASSED** (`5049 ms`, Vite `968 ms`, 0 warnings; `index-HwJNTkDy.js`: **`103.99 kB` raw / `31.46 kB` gzip**; lazy `AiCopilotDrawer-DD0YM6WN.js`: `45.24 kB` / `13.62 kB` gz; lazy `gapgptClient-DzgR5fyy.js`: `17.30 kB` / `6.96 kB` gz; **66 SW precache entries / 2291.10 KiB**).
     - `test:e2e`: **PASSED** (`25282 ms`, **37/37 Playwright E2E specs** in `24.5 s`: 33 prior specs untouched & green + 4 new `e2e/phase7a-ai-copilot.spec.ts` specs covering zero external origins, `Alt+A`/`Escape`, banned models, mocked `OK_IRAN_READY` ping, chat calculator handoff, motor nameplate `gemini-2.5-flash` → save to `MOD-08` → pre-fill `MOD-05` → `claude-haiku-5-5` formal summary, offline graceful degradation, 4 styles + Outdoor AAA, zero `font-mono` on Persian, EN zero-leak, and `390×844` mobile zero overflow).
+  - **Exact Owner `cmd.exe` Verification Commands:**
+    ```cmd
+    cd /d C:\Users\Arash\Projects\METRA-v1
+    pnpm run build:pages
+    pnpm run guard:sources
+    pnpm check
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    pnpm test:e2e
+    ```
+
+---
+
+## Phase 7B Verification Notes (213 RAL Classic, 3 Interactive SVG Charts, 11 Part Schematics, `MOD-08 Pro`, Offline QR & Unit Profiles)
+- **2026-12-27 (Phase 7B Complete — `READY FOR AUDIT (STOP POINT 7B)` — Phases 7C & 7D untouched):**
+  - **Part 1 — Complete 213 Official `RAL Classic` Shades (`MOD-06`):**
+    - Expanded `packages/standards-data/src/datasets/coatings/ral-classic.ts` from 72 to **all 213 official `RAL Classic` (RAL 840-HR) shades** (`RAL 1000`–`RAL 9023`) with exact verified series split: **`1xxx: 30, 2xxx: 13, 3xxx: 25, 4xxx: 12, 5xxx: 25, 6xxx: 36, 7xxx: 38, 8xxx: 20, 9xxx: 14`** (excludes post-2020 specialty additions `RAL 2017`, `RAL 6039`, `RAL 9012`; note the prompt wrote `2xxx: 14, 9xxx: 13`, whereas `RAL 2006` does not exist in RAL 840-HR and `9xxx` has 14 classic shades).
+    - Preserved locked RAL gGmbH RAL Digital sRGB hexes & DIN 2403 `bgHex` parity, computed exact `hex ↔ rgb` and CIE/WCAG `lrvPct`, and updated `RalPaletteTab.tsx`, `copy.ts`, and `coatings/View.tsx` to display dynamic `RAL-213` and per-series counts.
+  - **Part 2 — 3 Interactive Deterministic Engineering SVG Charts (Zero External Deps, Semantic `<button>` Inspectors):**
+    - `MOD-09` `PumpSystemCurveSvg.tsx` (`data-testid="pump-system-curve-svg"`): Parabolic pump curve (`N₁` & affinity-scaled `N₂`), system resistance curve (`Hst` optional lifted input `systemStaticHeadM`, default `0.40 × H₁`, validated `0 ≤ Hst < H₁`), `EngineeringDecimal` intersection point `(Q_op, H_op)`, deadhead warning, and SVG `<tspan>` subscripts (zero raw underscores).
+    - `MOD-03` `HydraulicsCurveSvg.tsx` (`data-testid="hydraulics-curve-svg"`): 9 Darcy–Weisbach / Colebrook–White flow samples (`0.25×`–`2.0×`), dual `ΔP (bar)` & `v (m/s)` axes, dashed `v = 3.0 m/s` advisory threshold, and keyboard-accessible sample buttons.
+    - `MOD-06` `DewPointEnvelopeSvg.tsx` (`data-testid="dewpoint-envelope-svg"`): `ISO 8502-4` Magnus–Tetens `T_dew(RH)` & `T_dew + 3.0 °C` envelope (`RH = 10%..100%`), hatched Do-Not-Coat & `RH > 85%` zones, live `(RH, T_steel)` marker, and semantic RH inspector buttons (`20%..90%`).
+  - **Part 3 — 11 New CAD Industrial Part Schematic SVGs (Zero Duplication, `<title>`, `.metra-svg-frame`, Outdoor AAA 2px):**
+    - `MOD-03`: `FittingsOletsSvg.tsx`, `ValveCutawaySvg.tsx` (5 API families: Gate/Globe/Ball/Butterfly/Check), `FastenerSchematicSvg.tsx` (Metric `ISO 898-1` & Stud `ASTM A193/A194`).
+    - `MOD-04`: `LoopWiringSvg.tsx` (2-wire 4–20 mA), `RtdWiringSvg.tsx` (2/3/4-wire `IEC 60751`), `EnclosureIngressSvg.tsx` (live `IEC 60529` IP digits).
+    - `MOD-05`: `CableSectionSvg.tsx` (multi-core `Cu`/`Al`, `PVC`/`XLPE`, armor), `CableGlandSvg.tsx` (`EN 62444 / PG`).
+    - `MOD-09`: `PsvOrificeCutawaySvg.tsx` (`API 520 / 526` with `<tspan>` `Pset`), `VesselTankSchematicSvg.tsx` (`ASME VIII Div. 1` & `API 650` with `<tspan>` `treq`/`tgov`), `BearingSectionSvg.tsx` (`ISO 15` rolling elements + `2RS`/`ZZ` seals).
+  - **Part 4 — `MOD-08 Pro`, Serverless Offline QR Sharing & Global Unit System Profile:**
+    - Backward-compatible Zod schemas (`packages/engineering-core/src/workbench.ts`): `docStatus` (`IFA`/`IFR`/`IFC`/`As-Built`, default `"IFA"`), `revisionHistory` (default `[]`), `companyLogoDataUrl` (validated PNG/JPEG/WebP `<= 300_000` chars), `frozen` (default `false`), and `SharedSheetPayloadSchema` (`MAX_SHARE_ENCODED_LEN = 2900`).
+    - Custom logo upload (`logoUpload.ts`, `<= 5 MB`, resized client-side `<= 400×160 px`) rendered in both `CalculationSheetDocument.tsx` and `canvasRenderer.ts` ISO 7200 PDF output.
+    - Strictly lazy-loaded offline exporters (`apps/web/src/modules/workbench/export/`): `exportCsv.ts` (UTF-8 BOM `\uFEFF`, RFC-4180 + formula-injection neutralization) and `exportXlsx.ts` (zero-dep pure-TS stored PK-ZIP + IEEE 802.3 CRC-32 + OpenXML `rightToLeft="1"` in FA mode).
+    - 4 verified industrial project templates (`templates.ts`: Pump & Motor Skid, Piping & Valve Line, Electrical Feeder & Earthing, Coating & Preservation) preserving `MTR-DEMO-01`.
+    - Formal Document Revision Control (`IFA/IFR/IFC/As-Built` + Revision History table in preview & PDF) and per-sheet Freeze/Unlock guards (`WorkbenchProvider.tsx`).
+    - Strictly lazy-loaded serverless offline **ISO/IEC 18004 QR Code SVG + Base64URL** sharing (`apps/web/src/core/workbench/shareQr.ts`, extended to **Versions 1–30 ECC L / up to 1,732 UTF-8 bytes** with compact standard ref encoding and `#FFFFFF` 4-module quiet zone) + `ShareSheetModal.tsx` & `#/workbench?share=` offline import modal (fixed `useEffect` dependency split in `workbench/View.tsx` and deterministic `Map` keys).
+    - Global `UnitProfileProvider` (`metric-bar` / `si` / `us-imperial`, default `"metric-bar"`) persisted in existing preferences, exposed in `DisplayControlsDrawer.tsx`, and consumed cleanly in `MOD-01`, `MOD-03`, and `MOD-09`.
+  - **Verification Gates (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`GITHUB_ACTIONS=true`, `base: '/METRA/'`): **PASSED** (`5701 ms`, Vite `1.03 s`, 0 warnings; `index-CRFxRm7A.js`: **`105.76 kB` raw / `31.99 kB` gzip** [under `<= 108 kB` / `<= 33 kB`]; lazy `shareQr-CAAd0FQq.js`: `7.19 kB` / `3.24 kB` gz; lazy `exportXlsx-Nx3MDzpa.js`: `8.17 kB` / `3.03 kB` gz; lazy `exportPdf-BZPsWMkI.js`: `18.27 kB` / `7.51 kB` gz; lazy `coatings-DxqZm92g.js`: `78.96 kB` / `25.24 kB` gz; lazy `AiCopilotDrawer-IrHASYti.js`: `55.97 kB` / `16.47 kB` gz; lazy `gapgptClient-C29Q71Z4.js`: `31.84 kB` / `12.37 kB` gz; **`69` unique SW precache entries / `2476.99 KiB`**; `/METRA/` verified in `dist/index.html`, `manifest.webmanifest`, `sw.js`; **0 eager AI/dataset/PDF/XLSX/CSV/QR preloads**).
+    - `guard:sources`: **PASSED** (`270 ms`, **307 files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check`: **PASSED** (`388 ms`, `biome check` across **336 files in 149 ms**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`20986 ms`, strict `tsc --noEmit` across all 3 workspaces + `tsconfig.node.json` + `tsconfig.test.json`).
+    - `test`: **PASSED** (`2423 ms`, **33 test files / 166 tests** in `1.83 s`, incl. `coatings.test.ts` 213 RAL + 9-series counts, `tabularExport.test.ts`, `shareQr.test.ts`, `workbench.test.ts`, `preferences.test.ts`, and `isolation.test.ts` lazy guards for `exportXlsx`/`exportCsv`/`shareQr`).
+    - `build` (local `base: '/'` restored): **PASSED** (`5335 ms`, Vite `995 ms`, 0 warnings; `index-CxxWZrU1.js`: **`105.74 kB` raw / `31.99 kB` gzip**; **`69` SW precache entries / `2476.82 KiB`**).
+    - `test:e2e`: **PASSED** (`29325 ms`, **`40/40` Playwright E2E specs** in `28.5 s`: 37 prior specs green + 3 new `e2e/phase7b-visual-workbench-pro.spec.ts` specs covering 213 RAL + Dew Point across 4 styles/Outdoor AAA, all 3 charts + 11 SVGs, MOD-08 Pro template/logo/PDF/XLSX/CSV/revision/freeze/QR round-trip/unit profile, and `390×844` mobile zero overflow).
+- **2026-12-27 (Phase 7B Remediation Complete — `APPROVED / COMPLETE (STOP POINT 7B Closed — APPROVED FOR PHASE 7C)` — Phases 7C & 7D untouched):**
+  - **Audit Closures (`B-01`, `M-01`–`M-04`, `m-01`–`m-06`, `A-03`, `A-04`):**
+    - **`B-01` & `A-03` (`shareQr.ts`, `shareQr.test.ts`):** Placed ISO/IEC 18004 alignment patterns **before** timing patterns (guarded only against the 3 finder corners) so row-6/col-6 interior alignment patterns on Versions `≥ 7` are never skipped; added Rule 3 (`10111010000` / `00001011101`, `+40`) mask penalty scoring. Added an independent test-only ISO/IEC 18004 decoder verifying exact 5×5 alignment patterns, format-info parity, multi-block de-interleaving, **zero `GF(256)` Reed–Solomon syndrome errors**, and exact UTF-8 round-trip for **V4**, **V7**, **V14**, and a real full `buildSharedSheetUrl` (`V ≥ 7`).
+    - **`M-01` (`WorkbenchProvider.tsx`, `ProjectsTab.tsx`, `phase7b-visual-workbench-pro.spec.ts`):** Blocked reordering across frozen neighbors (`!neighbor || neighbor.frozen`), disabled adjacent Move Up/Down buttons in UI (`wb-sheet-move-up-N` / `wb-sheet-move-down-N`), and locked with E2E assertion.
+    - **`M-02` & `m-04` (`exportXlsx.ts`, `exportCsv.ts`, `tabularExport.test.ts`):** Stripped illegal XML 1.0 control chars (`0x00–0x08`, `0x0B`, `0x0C`, `0x0E–0x1F`, `0x7F`) via char-code filter while preserving legal `\t`/`\n`/`\r`; added empty-sheet `"Summary"` / `"خلاصه"` fallback row to `.xlsx`; localized `project.discipline` using `DISCIPLINE_LABELS` in both `.xlsx` and `.csv`. Added ZIP entry-level XML verification tests.
+    - **`M-03` (`DewPointEnvelopeSvg.tsx`, `phase7b-visual-workbench-pro.spec.ts`):** Clamped plotted live marker X coordinate to `[10, 100]` (`data-testid="dewpoint-live-marker"`) so `1% ≤ RH < 10%` never renders outside the left Y-axis (`cx >= 54`) while preserving exact `rhPct` readout text. Added E2E assertion at `RH = 5%`.
+    - **`M-04` (`canvasRenderer.ts`, `CalculationSheetDocument.tsx`, `ProjectsTab.tsx`):** Localized `"Rev"` → `ویرایش` / `Rev` across all 3 files; mirrored FA RTL PDF revision table column X coordinates right-to-left with identical header/cell alignment; replaced raw `font-mono` on HTML revision table `<td>` cells with `<TechValue>`.
+    - **`m-01` (`workbench/View.tsx`):** Added `.catch(...)` on dynamic `import("@core/workbench/shareQr")` and awaited `saved.persistPromise` with `savingShared` guard + honest localized failure notice before closing `?share=` modal.
+    - **`m-02` (`ProjectsTab.tsx`):** Deferred custom logo commit inside Edit Project modal until `handleSaveProject()` so Cancel cleanly discards changes.
+    - **`m-03` (`ShareSheetModal.tsx`):** Exposed valid copyable offline URL (`<= MAX_SHARE_ENCODED_LEN`) even when payload exceeds QR V30-L capacity (`1732` bytes), showing a separate QR overflow warning.
+    - **`m-05` (`converter/View.tsx`, `PumpsApi610Tab.tsx`):** Wrapped unit-profile quick-chip label in `renderBidiProse(..., isRtl)`; replaced literal `P_shaft` with `Pₛₕ`.
+    - **`m-06` (`packages/engineering-core/src/workbench.ts`, `index.ts`, `WorkbenchProvider.tsx`, `workbench.test.ts`):** Exported strict `isSafeCompanyLogoDataUrl` / `sanitizeCompanyLogoDataUrl` (`png`/`jpeg`/`webp` base64 + `<= 300_000`) and applied inside `createProject`/`updateProject` with unit tests blocking `svg+xml` XSS, `javascript:`, malformed, and oversized URLs.
+    - **`A-04` (`BackupTab.tsx`, `converter/View.tsx`, `ProjectsTab.tsx`):** Updated badge to `DEXIE v5`; differentiated quick-chip unit pairs (`bar → psi` / `Pa → bar` / `psi → bar`); upgraded revision-letter generator to Excel-style `A..Z, AA, AB...`.
+  - **Fresh Remediation Verification Gates (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`/METRA/`): **PASSED** (`5381 ms`, Vite `1.02 s`; `index-B5X-O90w.js`: **`104.60 kB` raw / `31.98 kB` gz**; `shareQr-mGRR91Lz.js`: `7.72 kB` / `3.37 kB` gz; `exportXlsx-B-dkwZ3X.js`: `8.49 kB` / `3.15 kB` gz; **`71` unique SW precache entries / `2490.40 KiB`**, 0 duplicates, **0 eager lazy-chunk preloads** verified in `dist/index.html`, `manifest.webmanifest`, `sw.js`).
+    - `guard:sources`: **PASSED** (`285 ms`, **`310` files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check` (Biome): **PASSED** (`405 ms`, **`340` files checked in `162 ms`**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`21990 ms`, strict `tsc --noEmit` across all 3 workspaces + `tsconfig.node.json` + `tsconfig.test.json`).
+    - `test` (Vitest): **PASSED** (`2613 ms`, **`34/34` files, `173/173` tests** in `1.97 s`, incl. `shareQr.test.ts` V4/V7/V14/real-share-URL zero-syndrome RS decode proof, `tabularExport.test.ts` XML 1.0 & Summary row tests, and `workbench.test.ts` logo sanitization tests).
+    - `build` (local `/` restored): **PASSED** (`5228 ms`, Vite `997 ms`; `index-DfW8LNUL.js`: **`104.60 kB` raw / `31.99 kB` gz**; **`71` unique SW precache entries / `2490.23 KiB`**).
+    - `test:e2e` (Playwright): **PASSED** (`27339 ms`, **`41/41` specs** in `26.6 s`, incl. `M-01` frozen-neighbor Move Up disabled assertion and `M-03` `RH = 5%` marker clamping assertion).
+  - **Exact Owner `cmd.exe` Verification Commands:**
+    ```cmd
+    cd /d C:\Users\Arash\Projects\METRA-v1
+    pnpm run build:pages
+    pnpm run guard:sources
+    pnpm check
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    pnpm test:e2e
+    ```
+
+---
+
+## Mobile / iOS Standalone PWA Fix Notes (`QA-126` & `QA-127`)
+- **2026-12-27 (`QA-126` Safe-Area Fixed Header & `QA-127` Smart Cross-Platform PWA Install UX — Applied on existing workspace without starting Phase 7C/7D):**
+  - **`QA-126` (iOS Standalone Safe-Area Fixed Header & Overlay Protection):**
+    - Verified `apps/web/index.html` retains `viewport-fit=cover`, `mobile-web-app-capable="yes"`, `apple-mobile-web-app-capable="yes"`, and `apple-mobile-web-app-status-bar-style="black-translucent"`.
+    - Defined `--metra-safe-top`, `--metra-safe-bottom`, `--metra-header-row-h: 3.5rem`, and `--metra-header-total-h` (+ `scroll-padding-top` and `@media print` `.metra-header-offset { padding-top: 0; }`) in `apps/web/src/core/theme/styles.css`.
+    - Switched `AppShell.tsx` `<header>` from `sticky` to **`fixed top-0 inset-x-0 z-30 h-[var(--metra-header-total-h)]`** with `paddingTop: "var(--metra-safe-top)"`, offset the workspace container by `pt-[var(--metra-header-total-h)] print:pt-0`, kept desktop sticky `<aside>` pinned at `top-[var(--metra-header-total-h)]`, and added `safe-area-inset-top` / `safe-area-inset-bottom` clearance across `SlideDrawer.tsx`, `AppModal.tsx` (`max-h-full`), `CommandPalette.tsx`, and `PwaUpdateToast.tsx`.
+    - Tightened mobile `MetraLogo.tsx` spacing and factored `iconBtnCls` in `AppShell.tsx` (also consolidating 4 mount `useEffect`s) so `390×844` fits all 7 header actions cleanly with zero overflow even under Outdoor High-Contrast 2px borders.
+  - **`QA-127` (Smart Cross-Platform PWA Install Button & Lazy iOS Guide Modal):**
+    - Added `apps/web/src/core/pwa/usePwaInstall.ts` capturing `beforeinstallprompt` / `appinstalled` / `display-mode` changes via `useSyncExternalStore`, accurately detecting standalone mode and iOS/iPadOS Safari (`MacIntel` + `maxTouchPoints > 1`).
+    - Added strictly lazy-loaded `apps/web/src/core/pwa/PwaInstallModal.tsx` (guarded in `isolation.test.ts` alongside `PwaUpdateToast` lazy-loading) with bilingual 3-step iOS Safari instructions (`Share → Add to Home Screen → Add`) and Android/Desktop fallback guidance, using `renderBidiProse(..., isRtl)` and zero `font-mono` on Persian.
+    - Wired `data-testid="pwa-install-btn"` in the header and `data-testid="mobile-drawer-install-btn"` in the mobile nav drawer (auto-hidden when `isStandalone === true`).
+  - **Verification Gates (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`/METRA/`): **PASSED** (`5680 ms`, `index-CwWxWKpx.js`: **`104.60 kB` raw / `32.00 kB` gz** [under `<= 106 kB` / `<= 32 kB`]; lazy `PwaInstallModal-Cn_LBo1f.js`: `5.93 kB` / `1.95 kB` gz; **`71` unique SW precache entries / `2487.65 KiB`**; `/METRA/` verified in `dist/index.html`, `manifest.webmanifest`, `sw.js`; **0 eager lazy-module preloads**).
+    - `guard:sources`: **PASSED** (`316 ms`, **`310` files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check` (Biome): **PASSED** (`448 ms`, **`340` files checked in `173 ms`**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`22183 ms`, strict `tsc --noEmit` across all 3 workspaces + `tsconfig.node.json` + `tsconfig.test.json`).
+    - `test` (Vitest): **PASSED** (`2691 ms`, **`34/34` files, `170/170` tests**, incl. `usePwaInstall.test.ts` (4 tests) and `isolation.test.ts`).
+    - `build` (local `/` restored): **PASSED** (`5429 ms`, `index-D7thQXGE.js`: **`104.60 kB` raw / `31.99 kB` gz**; **`71` unique SW precache entries / `2487.48 KiB`**).
+    - `test:e2e` (Playwright): **PASSED** (`27750 ms`, **`41/41` specs** in `26.9 s`, incl. new `e2e/pwa-ios-install.spec.ts` verifying mobile `390×844` fixed header pinning after `1200 px` scroll, Install button & modal in FA/EN/Outdoor AAA, `Escape` closing, zero `font-mono` on Persian, zero console/page errors, and zero external requests).
   - **Exact Owner `cmd.exe` Verification Commands:**
     ```cmd
     cd /d C:\Users\Arash\Projects\METRA-v1

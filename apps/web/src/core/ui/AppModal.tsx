@@ -61,6 +61,10 @@ export function AppModal({
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{
+        paddingTop: "max(1rem, var(--metra-safe-top))",
+        paddingBottom: "max(1rem, var(--metra-safe-bottom))",
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -71,7 +75,7 @@ export function AppModal({
         className="fixed inset-0 bg-black/65 metra-transition"
       />
       <div
-        className={`metra-surface-elevated metra-overlay-panel relative z-10 w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`metra-surface-elevated metra-overlay-panel relative z-10 w-full ${maxWidthClass} max-h-full flex flex-col overflow-hidden`}
       >
         <header className="flex items-start justify-between gap-3 metra-border-b border-border px-4 py-3">
           <div className="min-w-0">

@@ -106,6 +106,7 @@ describe("pdfPackager (zero-dependency PDF-1.4 A4 writer)", () => {
       })),
       verdict: { status: "nominal", label: { fa: "معتبر", en: "Valid" } },
       userNote: "Continuation note should appear on the final slice only.",
+      frozen: false,
       order: 0,
       createdAt: 1700000000000,
       updatedAt: 1700000000000,

@@ -8,6 +8,7 @@ export {
   type StorageResult,
 } from "./storage";
 export {
+  type AddRevisionInput,
   buildComparisonSnapshotDraft,
   type CalculationSnapshotDraft,
   type CreateProjectInput,

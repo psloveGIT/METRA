@@ -84,7 +84,10 @@ export function SlideDrawer({
       <aside
         className={`metra-surface-elevated metra-overlay-panel metra-drawer-panel fixed top-0 bottom-0 ${edgeClasses} z-10 ${resolvedWidth} flex flex-col`}
       >
-        <header className="flex items-start justify-between gap-3 metra-border-b border-border px-4 py-3.5">
+        <header
+          className="flex items-start justify-between gap-3 metra-border-b border-border px-4 pb-3.5"
+          style={{ paddingTop: "max(0.875rem, var(--metra-safe-top))" }}
+        >
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-ink">
               {renderBidiProse(title, isRtl)}
@@ -102,9 +105,19 @@ export function SlideDrawer({
             <X className="h-4 w-4" />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto metra-scrollbar px-4 py-4">{children}</div>
+        <div
+          className="min-h-0 flex-1 overflow-y-auto metra-scrollbar px-4 pt-4"
+          style={{
+            paddingBottom: footer ? "1rem" : "max(1rem, var(--metra-safe-bottom))",
+          }}
+        >
+          {children}
+        </div>
         {footer ? (
-          <footer className="metra-border-t border-border bg-surface-recessed px-4 py-3">
+          <footer
+            className="metra-border-t border-border bg-surface-recessed px-4 pt-3"
+            style={{ paddingBottom: "max(0.75rem, var(--metra-safe-bottom))" }}
+          >
             {footer}
           </footer>
         ) : null}

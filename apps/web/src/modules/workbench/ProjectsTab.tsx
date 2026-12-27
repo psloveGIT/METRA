@@ -12,11 +12,14 @@ import {
 } from "@core/ui";
 import { useWorkbench } from "@core/workbench";
 import {
+  type CalculationSheet,
   formatCalculationFieldValue,
   hasPersianOrArabic,
   ISO_7200_STANDARD_REF,
   PROJECT_DISCIPLINES,
+  PROJECT_DOC_STATUSES,
   type ProjectDiscipline,
+  type ProjectDocStatus,
   toPersianDigits,
   type WorkbenchProject,
 } from "@metra/engineering-core";
@@ -26,23 +29,42 @@ import {
   ArrowUpRight,
   FolderPlus,
   GitCompareArrows,
+  ImagePlus,
+  LayoutTemplate,
+  Lock,
   Pencil,
   Plus,
+  QrCode,
   Sparkles,
   Trash2,
+  Unlock,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DISCIPLINE_LABELS, WORKBENCH_COPY } from "./copy";
+import { processCompanyLogoFile } from "./logoUpload";
+import { ShareSheetModal } from "./ShareSheetModal";
 import {
   getSampleCalculations,
   getSampleProjectInput,
   SAMPLE_PROJECT_INPUT,
 } from "./samplePackage";
+import { INDUSTRIAL_PROJECT_TEMPLATES, instantiateTemplate } from "./templates";
 
 export interface ProjectsTabProps {
   readonly activeProject: WorkbenchProject | null;
   readonly onSelectProject: (id: string) => void;
   readonly onGoToPdf: () => void;
+}
+
+function indexToRevLetters(index0: number): string {
+  let n = Math.max(0, Math.floor(index0)) + 1;
+  let out = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    out = String.fromCharCode(65 + rem) + out;
+    n = Math.floor((n - 1) / 26);
+  }
+  return out;
 }
 
 const QUICK_JUMP_LINKS = [
@@ -63,8 +85,11 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
     deleteProject,
     saveCalculation,
     updateCalculationNote,
+    toggleSheetFrozen,
     deleteCalculation,
     reorderCalculation,
+    addRevisionEntry,
+    deleteRevisionEntry,
     saveComparisonItemsToProject,
   } = useWorkbench();
   const { items: compareItems } = useComparison();
@@ -78,8 +103,19 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
   const [formDiscipline, setFormDiscipline] = useState<ProjectDiscipline>("multi-discipline");
   const [formEngineer, setFormEngineer] = useState("");
   const [formRevision, setFormRevision] = useState("Rev. 0");
+  const [formDocStatus, setFormDocStatus] = useState<ProjectDocStatus>("IFA");
+  const [formLogoDataUrl, setFormLogoDataUrl] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
   const [formNotes, setFormNotes] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [shareTarget, setShareTarget] = useState<CalculationSheet | null>(null);
+  const [revModalOpen, setRevModalOpen] = useState(false);
+  const [revCode, setRevCode] = useState("Rev. A");
+  const [revStatus, setRevStatus] = useState<ProjectDocStatus>("IFR");
+  const [revDesc, setRevDesc] = useState("");
+  const [revBy, setRevBy] = useState("");
 
   const [manualOpen, setManualOpen] = useState(false);
   const [manualTitle, setManualTitle] = useState("");
@@ -115,6 +151,9 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
     setFormDiscipline("multi-discipline");
     setFormEngineer("");
     setFormRevision("Rev. 0");
+    setFormDocStatus("IFA");
+    setFormLogoDataUrl(null);
+    setLogoError(null);
     setFormNotes("");
     setFormError(null);
     setProjectModalOpen(true);
@@ -128,9 +167,48 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
     setFormDiscipline(project.discipline);
     setFormEngineer(project.engineer);
     setFormRevision(project.revision);
+    setFormDocStatus(project.docStatus ?? "IFA");
+    setFormLogoDataUrl(project.companyLogoDataUrl ?? null);
+    setLogoError(null);
     setFormNotes(project.notes);
     setFormError(null);
     setProjectModalOpen(true);
+  };
+
+  const handleLogoFileChange = async (file: File | undefined) => {
+    if (!file) return;
+    setLogoError(null);
+    const res = await processCompanyLogoFile(file);
+    if (res.ok) {
+      setFormLogoDataUrl(res.dataUrl);
+    } else {
+      setLogoError(
+        res.error === "too-large"
+          ? isRtl
+            ? "حجم تصویر لوگو نباید بیشتر از 5 MB باشد."
+            : "Logo image must be 5 MB or smaller."
+          : res.error === "invalid-type"
+            ? isRtl
+              ? "فقط فرمت‌های PNG، JPEG یا WebP مجاز هستند."
+              : "Only PNG, JPEG, or WebP images are supported."
+            : isRtl
+              ? "خطا در پردازش تصویر لوگو."
+              : "Could not process logo image.",
+      );
+    }
+  };
+
+  const handleCreateFromTemplate = (templateId: string) => {
+    const tpl = INDUSTRIAL_PROJECT_TEMPLATES.find((item) => item.id === templateId);
+    if (!tpl) return;
+    const existingCodes = new Set(projects.map((p) => p.code));
+    const { project: prjInput, sheets } = instantiateTemplate(tpl, existingCodes, locale);
+    const created = createProject(prjInput);
+    for (const s of sheets) {
+      saveCalculation(s.draft, { projectId: created.id, userNote: s.userNote });
+    }
+    onSelectProject(created.id);
+    setTemplatesOpen(false);
   };
 
   const handleSaveProject = () => {
@@ -148,6 +226,8 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
         discipline: formDiscipline,
         engineer: formEngineer,
         revision: formRevision,
+        docStatus: formDocStatus,
+        companyLogoDataUrl: formLogoDataUrl,
         notes: formNotes,
       });
     } else {
@@ -158,6 +238,8 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
         discipline: formDiscipline,
         engineer: formEngineer,
         revision: formRevision,
+        docStatus: formDocStatus,
+        companyLogoDataUrl: formLogoDataUrl,
         notes: formNotes,
       });
       onSelectProject(created.id);
@@ -246,6 +328,15 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                 <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 <span>{t(WORKBENCH_COPY.projects.loadSample)}</span>
               </button>
+              <button
+                type="button"
+                data-testid="wb-templates-btn"
+                onClick={() => setTemplatesOpen(true)}
+                className="metra-control-border border-border bg-surface hover:border-accent text-ink inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+              >
+                <LayoutTemplate className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <span>{isRtl ? "ایجاد از قالب صنعتی (۴ قالب)" : "Create from Template (4)"}</span>
+              </button>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -288,6 +379,15 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                 <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 <span>{t(WORKBENCH_COPY.projects.loadSample)}</span>
               </button>
+              <button
+                type="button"
+                data-testid="wb-templates-btn"
+                onClick={() => setTemplatesOpen(true)}
+                className="metra-control-border border-border bg-surface hover:border-accent text-ink-muted hover:text-ink inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1.5 text-[11px] font-medium cursor-pointer"
+              >
+                <LayoutTemplate className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <span>{isRtl ? "ایجاد از قالب صنعتی (۴ قالب)" : "Create from Template (4)"}</span>
+              </button>
             </div>
           )}
         </SurfaceCard>
@@ -299,9 +399,34 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
           <SurfaceCard
             code={activeProject.code}
             title={activeProject.title}
-            subtitle={`${t(DISCIPLINE_LABELS[activeProject.discipline])} · ${activeProject.revision}${activeProject.client ? ` · ${activeProject.client}` : ""}`}
+            subtitle={`${t(DISCIPLINE_LABELS[activeProject.discipline])} · ${activeProject.revision} · ${activeProject.docStatus ?? "IFA"}${activeProject.client ? ` · ${activeProject.client}` : ""}`}
             headerAction={
               <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  data-testid="wb-active-doc-status"
+                  className="metra-border rounded bg-accent-soft border-accent/50 px-2 py-0.5 text-[10px] font-bold text-accent"
+                >
+                  <TechValue>{activeProject.docStatus ?? "IFA"}</TechValue>
+                </span>
+                <button
+                  type="button"
+                  data-testid="wb-add-revision-btn"
+                  onClick={() => {
+                    setRevCode(
+                      activeProject.revision === "Rev. 0"
+                        ? "Rev. A"
+                        : `Rev. ${indexToRevLetters(activeProject.revisionHistory?.length ?? 0)}`,
+                    );
+                    setRevStatus(activeProject.docStatus ?? "IFR");
+                    setRevDesc("");
+                    setRevBy(activeProject.engineer || "");
+                    setRevModalOpen(true);
+                  }}
+                  className="metra-control-border border-border bg-surface-recessed hover:border-accent text-ink inline-flex items-center gap-1 rounded-[var(--radius-control)] px-2 py-1 text-[11px] cursor-pointer"
+                >
+                  <Plus className="h-3 w-3 text-accent" aria-hidden="true" />
+                  <span>{isRtl ? "ثبت ویرایش" : "Add Rev"}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => openEditModal(activeProject)}
@@ -321,6 +446,83 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
               </div>
             }
           >
+            {/* Compact Revision Control & Logo Strip */}
+            {(activeProject.companyLogoDataUrl ||
+              (activeProject.revisionHistory?.length ?? 0) > 0) && (
+              <div className="mb-3 flex flex-col gap-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5">
+                {activeProject.companyLogoDataUrl && (
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <img
+                        src={activeProject.companyLogoDataUrl}
+                        alt={isRtl ? "لوگوی پروژه" : "Project company logo"}
+                        className="h-8 max-w-[120px] rounded bg-white object-contain p-0.5 metra-border border-border"
+                      />
+                      <span className="text-[11px] text-ink-muted">
+                        {isRtl
+                          ? "لوگوی سفارشی بلوک عنوان ISO 7200"
+                          : "Custom ISO 7200 title-block logo"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid="wb-logo-remove-inline"
+                      onClick={() => updateProject(activeProject.id, { companyLogoDataUrl: null })}
+                      className="text-[10px] font-medium text-status-danger hover:underline cursor-pointer"
+                    >
+                      {isRtl ? "حذف لوگو" : "Remove Logo"}
+                    </button>
+                  </div>
+                )}
+                {(activeProject.revisionHistory?.length ?? 0) > 0 && (
+                  <div className="overflow-x-auto metra-scrollbar">
+                    <table className="w-full text-[10px] border-collapse">
+                      <thead>
+                        <tr className="border-b border-border text-ink-subtle">
+                          <th className="py-1 pe-2 text-start">{isRtl ? "ویرایش" : "Rev"}</th>
+                          <th className="py-1 pe-2 text-start">{isRtl ? "تاریخ" : "Date"}</th>
+                          <th className="py-1 pe-2 text-start">{isRtl ? "وضعیت" : "Status"}</th>
+                          <th className="py-1 pe-2 text-start">{isRtl ? "شرح" : "Description"}</th>
+                          <th className="py-1 pe-2 text-start">{isRtl ? "توسط" : "By"}</th>
+                          <th className="py-1 text-end" />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(activeProject.revisionHistory ?? []).map((rev) => (
+                          <tr key={rev.id} className="border-b border-border/40 last:border-b-0">
+                            <td className="py-1 pe-2 font-semibold text-accent">
+                              <TechValue>{rev.rev}</TechValue>
+                            </td>
+                            <td className="py-1 pe-2 text-ink-muted">
+                              <TechValue>{rev.date}</TechValue>
+                            </td>
+                            <td className="py-1 pe-2">
+                              <TechValue>{rev.status}</TechValue>
+                            </td>
+                            <td className="py-1 pe-2 text-ink">
+                              {renderBidiProse(rev.description || "—", isRtl)}
+                            </td>
+                            <td className="py-1 pe-2 text-ink-muted">
+                              {rev.by ? renderBidiProse(rev.by, isRtl) : "—"}
+                            </td>
+                            <td className="py-1 text-end">
+                              <button
+                                type="button"
+                                aria-label={isRtl ? "حذف ویرایش" : "Delete revision"}
+                                onClick={() => deleteRevisionEntry(activeProject.id, rev.id)}
+                                className="text-status-danger cursor-pointer"
+                              >
+                                <Trash2 className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <input
                 type="search"
@@ -402,6 +604,12 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                           <TechValue className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-accent metra-border border-border">
                             {sheet.moduleId}
                           </TechValue>
+                          {sheet.frozen ? (
+                            <span className="inline-flex items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-status-warn metra-border border-status-warn/60">
+                              <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                              <span>{isRtl ? "قفل‌شده" : "Frozen"}</span>
+                            </span>
+                          ) : null}
                         </div>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {sheet.standardRefs.map((ref) => (
@@ -413,22 +621,76 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                           ))}
                         </div>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1">
                         <button
                           type="button"
-                          disabled={idx === 0}
+                          data-testid={`wb-sheet-freeze-${idx}`}
+                          onClick={() => toggleSheetFrozen(sheet.id)}
+                          aria-label={
+                            sheet.frozen
+                              ? isRtl
+                                ? "باز کردن قفل برگه"
+                                : "Unlock sheet"
+                              : isRtl
+                                ? "قفل برگه تأییدشده"
+                                : "Freeze sheet"
+                          }
+                          title={
+                            sheet.frozen
+                              ? isRtl
+                                ? "باز کردن قفل برگه"
+                                : "Unlock sheet"
+                              : isRtl
+                                ? "قفل برگه تأییدشده"
+                                : "Freeze sheet"
+                          }
+                          className={`metra-control-border p-1 rounded cursor-pointer ${
+                            sheet.frozen
+                              ? "border-status-warn bg-surface text-status-warn"
+                              : "border-border bg-surface text-ink-muted hover:text-ink"
+                          }`}
+                        >
+                          {sheet.frozen ? (
+                            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          data-testid={`wb-sheet-share-${idx}`}
+                          onClick={() => setShareTarget(sheet)}
+                          aria-label={isRtl ? "اشتراک‌گذاری QR" : "Share / QR"}
+                          title={isRtl ? "اشتراک‌گذاری آفلاین / QR" : "Offline Share / QR"}
+                          className="metra-control-border border-border bg-surface p-1 text-accent hover:border-accent rounded cursor-pointer"
+                        >
+                          <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          data-testid={`wb-sheet-move-up-${idx}`}
+                          disabled={
+                            idx === 0 ||
+                            Boolean(sheet.frozen) ||
+                            Boolean(projectSheets[idx - 1]?.frozen)
+                          }
                           onClick={() => reorderCalculation(activeProject.id, sheet.id, "up")}
                           aria-label={isRtl ? "انتقال به بالا" : "Move up"}
-                          className="metra-control-border border-border bg-surface p-1 text-ink-muted hover:text-ink disabled:opacity-30 rounded cursor-pointer"
+                          className="metra-control-border border-border bg-surface p-1 text-ink-muted hover:text-ink disabled:opacity-30 rounded cursor-pointer disabled:cursor-not-allowed"
                         >
                           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
-                          disabled={idx === projectSheets.length - 1}
+                          data-testid={`wb-sheet-move-down-${idx}`}
+                          disabled={
+                            idx === projectSheets.length - 1 ||
+                            Boolean(sheet.frozen) ||
+                            Boolean(projectSheets[idx + 1]?.frozen)
+                          }
                           onClick={() => reorderCalculation(activeProject.id, sheet.id, "down")}
                           aria-label={isRtl ? "انتقال به پایین" : "Move down"}
-                          className="metra-control-border border-border bg-surface p-1 text-ink-muted hover:text-ink disabled:opacity-30 rounded cursor-pointer"
+                          className="metra-control-border border-border bg-surface p-1 text-ink-muted hover:text-ink disabled:opacity-30 rounded cursor-pointer disabled:cursor-not-allowed"
                         >
                           <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -442,9 +704,11 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                         </button>
                         <button
                           type="button"
+                          data-testid={`wb-sheet-delete-${idx}`}
+                          disabled={Boolean(sheet.frozen)}
                           onClick={() => deleteCalculation(sheet.id)}
                           aria-label={isRtl ? "حذف محاسبه" : "Delete calculation"}
-                          className="metra-control-border border-border bg-surface p-1 text-status-danger rounded cursor-pointer"
+                          className="metra-control-border border-border bg-surface p-1 text-status-danger rounded cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -540,10 +804,11 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                     <input
                       type="text"
                       data-testid={`wb-sheet-note-${idx}`}
+                      disabled={Boolean(sheet.frozen)}
                       value={sheet.userNote}
                       onChange={(e) => updateCalculationNote(sheet.id, e.target.value)}
                       placeholder={t(WORKBENCH_COPY.projects.notePlaceholder)}
-                      className="mt-2 w-full metra-control-border border-border bg-surface rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
+                      className="mt-2 w-full metra-control-border border-border bg-surface rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed"
                     />
                   </div>
                 ))}
@@ -664,15 +929,83 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
               </select>
             </label>
           </div>
-          <label className="flex flex-col gap-1 text-xs text-ink-muted">
-            <span>{isRtl ? "مهندس تهیه‌کننده" : "Prepared By (Engineer)"}</span>
-            <input
-              type="text"
-              value={formEngineer}
-              onChange={(e) => setFormEngineer(e.target.value)}
-              className="metra-control-border border-border bg-surface-recessed rounded px-2.5 py-1.5 text-xs text-ink"
-            />
-          </label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1 text-xs text-ink-muted">
+              <span>{isRtl ? "مهندس تهیه‌کننده" : "Prepared By (Engineer)"}</span>
+              <input
+                type="text"
+                value={formEngineer}
+                onChange={(e) => setFormEngineer(e.target.value)}
+                className="metra-control-border border-border bg-surface-recessed rounded px-2.5 py-1.5 text-xs text-ink"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-ink-muted">
+              <span>{isRtl ? "وضعیت مدرک (ISO 7200)" : "Document Status"}</span>
+              <select
+                data-testid="wb-doc-status-select"
+                value={formDocStatus}
+                onChange={(e) => setFormDocStatus(e.target.value as ProjectDocStatus)}
+                className="metra-control-border border-border bg-surface-recessed rounded px-2.5 py-1.5 text-xs text-ink"
+              >
+                {PROJECT_DOC_STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="flex flex-col gap-1.5 text-xs text-ink-muted">
+            <span>
+              {renderBidiProse(
+                isRtl
+                  ? "لوگوی شرکت / کارفرما (PNG / JPEG / WebP ≤ 5 MB)"
+                  : "Company / Client Logo (PNG/JPEG/WebP ≤ 5 MB)",
+                isRtl,
+              )}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="metra-control-border border-border bg-surface-recessed hover:border-accent text-ink inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs cursor-pointer">
+                <ImagePlus className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <span>{isRtl ? "انتخاب تصویر لوگو" : "Upload Logo"}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  data-testid="wb-logo-input"
+                  className="sr-only"
+                  onChange={(e) => {
+                    void handleLogoFileChange(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              {formLogoDataUrl ? (
+                <>
+                  <img
+                    src={formLogoDataUrl}
+                    alt={isRtl ? "پیش‌نمایش لوگو" : "Logo preview"}
+                    className="h-8 max-w-[120px] rounded bg-white object-contain p-0.5 metra-border border-border"
+                  />
+                  <button
+                    type="button"
+                    data-testid="wb-logo-remove"
+                    onClick={() => {
+                      setFormLogoDataUrl(null);
+                      if (editingId) updateProject(editingId, { companyLogoDataUrl: null });
+                    }}
+                    className="text-[11px] font-medium text-status-danger hover:underline cursor-pointer"
+                  >
+                    {isRtl ? "حذف لوگو" : "Remove Logo"}
+                  </button>
+                </>
+              ) : null}
+            </div>
+            {logoError ? (
+              <p role="alert" className="text-[11px] text-status-danger">
+                {renderBidiProse(logoError, isRtl)}
+              </p>
+            ) : null}
+          </div>
           <label className="flex flex-col gap-1 text-xs text-ink-muted">
             <span>{isRtl ? "یادداشت کلی" : "Project Notes"}</span>
             <textarea
@@ -789,6 +1122,129 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
             : "Deleting this project removes all calculation snapshots saved inside it. Continue?"}
         </p>
       </AppModal>
+
+      {/* Industrial Project Templates Modal */}
+      <AppModal
+        open={templatesOpen}
+        onClose={() => setTemplatesOpen(false)}
+        title={isRtl ? "ایجاد پروژه از قالب صنعتی" : "Create Project from Industrial Template"}
+        subtitle={
+          isRtl
+            ? "۴ قالب مهندسی آماده با مراجع استاندارد تاییدشده"
+            : "4 ready-to-use multi-sheet packages backed by verified standards"
+        }
+        maxWidthClass="max-w-2xl"
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {INDUSTRIAL_PROJECT_TEMPLATES.map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              data-testid={`wb-template-${tpl.id}`}
+              onClick={() => handleCreateFromTemplate(tpl.id)}
+              className="metra-transition metra-control-border border-border hover:border-accent bg-surface-recessed rounded-[var(--radius-card)] p-3 text-start flex flex-col gap-1.5 cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <TechValue className="text-[11px] font-bold text-accent">{tpl.badge}</TechValue>
+                <span className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-ink-muted metra-border border-border tabular-nums">
+                  {isRtl
+                    ? `${toPersianDigits(String(tpl.sheets.length))} برگه`
+                    : `${tpl.sheets.length} sheets`}
+                </span>
+              </div>
+              <div className="text-xs font-semibold text-ink">
+                {renderBidiProse(t(tpl.name), isRtl)}
+              </div>
+              <p className="text-[11px] leading-snug text-ink-muted">
+                {renderBidiProse(t(tpl.summary), isRtl)}
+              </p>
+            </button>
+          ))}
+        </div>
+      </AppModal>
+
+      {/* Add Revision Entry Modal */}
+      <AppModal
+        open={revModalOpen && activeProject !== null}
+        onClose={() => setRevModalOpen(false)}
+        title={isRtl ? "ثبت ویرایش جدید (ISO 7200)" : "Add Document Revision (ISO 7200)"}
+        maxWidthClass="max-w-md"
+        footer={
+          <button
+            type="button"
+            data-testid="wb-save-revision-confirm"
+            disabled={!revCode.trim()}
+            onClick={() => {
+              if (!activeProject || !revCode.trim()) return;
+              addRevisionEntry(activeProject.id, {
+                rev: revCode,
+                status: revStatus,
+                description:
+                  revDesc || (revStatus === "IFC" ? "Issued for Construction" : "Updated revision"),
+                by: revBy || activeProject.engineer || "METRA Engineer",
+              });
+              setRevModalOpen(false);
+            }}
+            className="metra-control-border border-accent bg-accent text-accent-fg rounded px-3 py-1.5 text-xs font-semibold disabled:opacity-45 cursor-pointer"
+          >
+            {isRtl ? "ثبت ویرایش" : "Save Revision"}
+          </button>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1 text-xs text-ink-muted">
+              <span>{isRtl ? "شماره ویرایش *" : "Revision *"}</span>
+              <input
+                type="text"
+                data-testid="wb-rev-code-input"
+                dir="ltr"
+                value={revCode}
+                onChange={(e) => setRevCode(e.target.value)}
+                className="metra-control-border border-border bg-surface-recessed rounded px-2.5 py-1.5 text-xs text-ink font-mono"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-ink-muted">
+              <span>{isRtl ? "وضعیت" : "Status"}</span>
+              <select
+                data-testid="wb-rev-status-select"
+                value={revStatus}
+                onChange={(e) => setRevStatus(e.target.value as ProjectDocStatus)}
+                className="metra-control-border border-border bg-surface-recessed rounded px-2.5 py-1.5 text-xs text-ink"
+              >
+                {PROJECT_DOC_STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className="flex flex-col gap-1 text-xs text-ink-muted">
+            <span>{isRtl ? "شرح تغییرات" : "Revision Description"}</span>
+            <input
+              type="text"
+              data-testid="wb-rev-desc-input"
+              value={revDesc}
+              onChange={(e) => setRevDesc(e.target.value)}
+              placeholder={isRtl ? "مثلاً: بررسی نهایی کارفرما" : "e.g. Issued for construction"}
+              className="metra-control-border border-border bg-surface-recessed rounded px-2.5 py-1.5 text-xs text-ink"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs text-ink-muted">
+            <span>{isRtl ? "تهیه‌کننده" : "Prepared By"}</span>
+            <input
+              type="text"
+              value={revBy}
+              onChange={(e) => setRevBy(e.target.value)}
+              className="metra-control-border border-border bg-surface-recessed rounded px-2.5 py-1.5 text-xs text-ink"
+            />
+          </label>
+        </div>
+      </AppModal>
+
+      {/* Offline QR Share Modal */}
+      <ShareSheetModal sheet={shareTarget} onClose={() => setShareTarget(null)} />
     </div>
   );
 }

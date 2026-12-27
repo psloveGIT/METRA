@@ -32,7 +32,11 @@
   --glass-intensity: 0.68;
   --glass-blur: 12px;
   --eyecare-alpha: 0;
-  --metra-header-height: 3.5rem;
+  --metra-safe-top: env(safe-area-inset-top, 0px);
+  --metra-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --metra-header-row-h: 3.5rem;
+  --metra-header-total-h: calc(var(--metra-header-row-h) + var(--metra-safe-top));
+  --metra-header-height: var(--metra-header-total-h);
   --metra-border-width: 1px;
   --metra-body-weight: 400;
   --metra-label-weight: 500;
@@ -454,6 +458,7 @@ html {
   background-color: var(--metra-canvas);
   color: var(--metra-ink);
   font-weight: var(--metra-body-weight);
+  scroll-padding-top: calc(var(--metra-header-total-h) + 0.75rem);
 }
 
 html[lang="fa"] {
@@ -799,6 +804,10 @@ html[data-contrast="outdoor"] .metra-svg-hatch-shaft {
   html:not(#_) .metra-no-print,
   html:not(#_) #metra-eyecare-overlay {
     display: none;
+  }
+
+  html:not(#_) .metra-header-offset {
+    padding-top: 0;
   }
 
   html:not(#_) #metra-print-sheet {

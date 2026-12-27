@@ -29,6 +29,7 @@ import {
 } from "@metra/standards-data/plant-equipment";
 import { ArrowUpRight } from "lucide-react";
 import { useMemo, useState } from "react";
+import { VesselTankSchematicSvg } from "./components/VesselTankSchematicSvg";
 import { PLANT_COPY } from "./copy";
 
 export interface VesselsFormState {
@@ -458,6 +459,15 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
               )}
             </div>
           )}
+
+          <VesselTankSchematicSvg
+            mode="asme-vessel"
+            componentType={form.componentType}
+            pressureMpa={form.designPressureMpa}
+            radiusMm={form.insideRadiusMm}
+            requiredTMm={asmeRes?.ok ? asmeRes.requiredThicknessMm : undefined}
+            mawpMpa={asmeRes?.ok ? asmeRes.mawpMpa : undefined}
+          />
         </div>
       </SurfaceCard>
 
@@ -674,6 +684,14 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
               size="sm"
             />
           </div>
+
+          <VesselTankSchematicSvg
+            mode="api-tank"
+            diameterM={form.tankDiameterM}
+            liquidHeightM={form.liquidHeightM}
+            governingTMm={tankRes?.ok ? tankRes.requiredThicknessMm : undefined}
+            basePressureKpa={tankRes?.ok ? tankRes.baseDesignPressureKpa : undefined}
+          />
 
           <EngineeringTable
             rows={VALIDATED_API_650_MIN_PLATES}

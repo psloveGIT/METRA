@@ -21,8 +21,8 @@ export const COATINGS_COPY = {
     preservation: { fa: "انبارداری IPS", en: "Preservation" } satisfies BilingualText,
   },
   ralDisclaimer: {
-    fa: "نمایش رنگ روی نمایشگر (sRGB) تقریبی است. برای خرید، تطبیق رنگ و کنترل کیفیت حتماً از کالیته فیزیکی رسمی RAL K7 / K5 استفاده کنید. (۷۲ شید پرکاربرد صنعتی از مجموعه ۲۱۳ رنگ کلاسیک RAL)",
-    en: "On-screen sRGB swatches are approximate. Always verify procurement and QC shades against an official physical RAL K7/K5 fan deck. (72 core industrial shades from the 213-color RAL Classic registry)",
+    fa: "نمایش رنگ روی نمایشگر (sRGB) تقریبی است. برای خرید، تطبیق رنگ و کنترل کیفیت حتماً از کالیته فیزیکی رسمی RAL K7 / K5 استفاده کنید. (مجموعه کامل ۲۱۳ رنگ کلاسیک رسمی RAL — RAL 1000 تا RAL 9023)",
+    en: "On-screen sRGB swatches are approximate. Always verify procurement and QC shades against an official physical RAL K7/K5 fan deck. (Complete 213 official RAL Classic shades — RAL 1000 to RAL 9023)",
   },
   errors: {
     invalidNumber: { fa: "مقدار عددی نامعتبر است.", en: "Enter a valid numeric value." },

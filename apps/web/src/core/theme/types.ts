@@ -4,6 +4,13 @@ export type VisualStyle = "swiss-precision" | "blueprint-cad" | "anodized-panel"
 
 export type ColorMode = "light" | "dark";
 export type ContrastMode = "standard" | "outdoor";
+export type UnitProfile = "metric-bar" | "si" | "us-imperial";
+
+export const VALID_UNIT_PROFILES: readonly UnitProfile[] = [
+  "metric-bar",
+  "si",
+  "us-imperial",
+] as const;
 
 export interface ThemePreferences {
   readonly style: VisualStyle;
@@ -14,6 +21,7 @@ export interface ThemePreferences {
   readonly eyeCareIntensity: number; // 0..70
   readonly eyeCareAutoSchedule: boolean;
   readonly locale: Locale;
+  readonly unitProfile: UnitProfile;
 }
 
 export const STORAGE_KEY = "metra.preferences.v1";
@@ -34,6 +42,7 @@ export const DEFAULT_PREFERENCES: ThemePreferences = {
   eyeCareIntensity: 0,
   eyeCareAutoSchedule: false,
   locale: "fa",
+  unitProfile: "metric-bar",
 };
 
 export interface StylePaletteMeta {

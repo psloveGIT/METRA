@@ -14,7 +14,7 @@ import {
 } from "@core/ui";
 import { useWorkbench } from "@core/workbench";
 import { toPersianDigits, type WorkbenchProject } from "@metra/engineering-core";
-import { Download, FileJson, Printer, Sparkles, X } from "lucide-react";
+import { Download, FileJson, FileSpreadsheet, FileText, Printer, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WORKBENCH_COPY } from "../copy";
 import { CalculationSheetDocument } from "./CalculationSheetDocument";
@@ -143,6 +143,54 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
     window.setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
 
+  const handleExportXlsx = async () => {
+    if (!activeProject) return;
+    setExporting(true);
+    setStatusError(null);
+    setStatusMessage(null);
+    try {
+      const { exportProjectXlsx } = await import("../export/exportXlsx");
+      const res = exportProjectXlsx({
+        project: activeProject,
+        sheets: includedSheets,
+        language: reportLang,
+      });
+      setStatusMessage(
+        isRtl
+          ? `فایل اکسل ${res.filename} (${Math.round(res.byteLength / 1024)} KB) با موفقیت ذخیره شد.`
+          : `Downloaded Excel ${res.filename} (${Math.round(res.byteLength / 1024)} KB).`,
+      );
+    } catch (err) {
+      setStatusError(err instanceof Error ? err.message : "XLSX export failed");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleExportCsv = async () => {
+    if (!activeProject) return;
+    setExporting(true);
+    setStatusError(null);
+    setStatusMessage(null);
+    try {
+      const { exportProjectCsv } = await import("../export/exportCsv");
+      const res = exportProjectCsv({
+        project: activeProject,
+        sheets: includedSheets,
+        language: reportLang,
+      });
+      setStatusMessage(
+        isRtl
+          ? `فایل CSV ${res.filename} (UTF-8 BOM) با موفقیت ذخیره شد.`
+          : `Downloaded CSV ${res.filename} (UTF-8 BOM).`,
+      );
+    } catch (err) {
+      setStatusError(err instanceof Error ? err.message : "CSV export failed");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const handleDraftSummaryWithAi = async () => {
     if (!activeProject || !online || !aiReady || includedSheets.length === 0) return;
     const targetProjectId = activeProject.id;
@@ -265,6 +313,30 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
                 >
                   <Printer className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                   <span>{t(WORKBENCH_COPY.pdf.printBtn)}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="wb-export-xlsx"
+                  disabled={exporting}
+                  onClick={() => {
+                    void handleExportXlsx();
+                  }}
+                  className="metra-control-border border-border bg-surface-recessed hover:border-accent text-ink disabled:opacity-50 inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 text-xs font-medium cursor-pointer"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  <span>{isRtl ? "اکسل (.xlsx)" : "Export Excel (.xlsx)"}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="wb-export-csv"
+                  disabled={exporting}
+                  onClick={() => {
+                    void handleExportCsv();
+                  }}
+                  className="metra-control-border border-border bg-surface-recessed hover:border-accent text-ink disabled:opacity-50 inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 text-xs font-medium cursor-pointer"
+                >
+                  <FileText className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  <span>{isRtl ? "خروجی CSV" : "Export CSV (.csv)"}</span>
                 </button>
                 <button
                   type="button"

@@ -19,6 +19,7 @@ import {
   VALIDATED_EARTHING_K,
 } from "@metra/standards-data/electrical";
 import { useMemo } from "react";
+import { CableGlandSvg } from "./components/CableGlandSvg";
 import { ELECTRICAL_COPY } from "./copy";
 
 export const PHASE_CONDUCTOR_K_OPTIONS = [
@@ -342,6 +343,7 @@ export function EarthingGlandsTab({ form, onChange, initialGlandQuery }: Earthin
           </div>
         }
       >
+        <CableGlandSvg />
         <EngineeringTable
           rows={VALIDATED_CABLE_GLANDS}
           columns={glandColumns}

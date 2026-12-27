@@ -23,7 +23,7 @@ export function MetraLogo({ size = 32, showWordmark = true, compact = false }: M
   const plateFill = isOutdoor ? (prefs.mode === "dark" ? "#000000" : "#FFFFFF") : palette.surface;
 
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
+    <span className="inline-flex items-center gap-1.5 sm:gap-2.5 select-none">
       <svg
         width={size}
         height={size}
@@ -52,7 +52,7 @@ export function MetraLogo({ size = 32, showWordmark = true, compact = false }: M
         <span className="flex flex-col leading-none">
           <span
             dir="ltr"
-            className="font-mono text-sm font-bold tracking-[0.18em] text-ink uppercase"
+            className="font-mono text-xs sm:text-sm font-bold tracking-[0.12em] sm:tracking-[0.18em] text-ink uppercase"
           >
             METRA
           </span>

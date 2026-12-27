@@ -97,7 +97,8 @@ export function PwaUpdateToast() {
   return (
     <aside
       aria-live="polite"
-      className="print:hidden metra-no-print fixed bottom-5 end-5 sm:bottom-6 sm:end-6 z-40 w-[calc(100vw-2.5rem)] max-w-sm"
+      className="print:hidden metra-no-print fixed end-5 sm:end-6 z-40 w-[calc(100vw-2.5rem)] max-w-sm"
+      style={{ bottom: "calc(1.25rem + var(--metra-safe-bottom))" }}
     >
       <div className="metra-surface-elevated metra-overlay-panel p-3.5 shadow-lg">
         <div className="flex items-start justify-between gap-2">
@@ -149,3 +150,5 @@ export function PwaUpdateToast() {
     </aside>
   );
 }
+
+export default PwaUpdateToast;

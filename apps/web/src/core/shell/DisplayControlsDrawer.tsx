@@ -1,7 +1,8 @@
 import { useI18n } from "@core/i18n/useI18n";
 import { useTheme } from "@core/theme/ThemeProvider";
 import { type ColorMode, STYLE_META, VALID_STYLES, type VisualStyle } from "@core/theme/types";
-import { SegmentedControl, SlideDrawer, TechValue } from "@core/ui";
+import { renderBidiProse, SegmentedControl, SlideDrawer, TechValue } from "@core/ui";
+import { UNIT_PROFILE_META, type UnitProfile } from "@core/units/UnitProfileProvider";
 import { type Locale, toPersianDigits } from "@metra/engineering-core";
 import { Check, Eye, Moon, RotateCcw, Sparkles, Sun, SunMedium } from "lucide-react";
 
@@ -19,6 +20,7 @@ export function DisplayControlsDrawer() {
     setEyeCareIntensity,
     setEyeCareAutoSchedule,
     setLocale,
+    setUnitProfile,
     resetPreferences,
   } = useTheme();
   const { t, dict, isRtl } = useI18n();
@@ -289,6 +291,26 @@ export function DisplayControlsDrawer() {
               </div>
             </label>
           </div>
+        </section>
+
+        {/* Global Unit System Profile */}
+        <section className="flex flex-col gap-2">
+          <h3 className="text-xs font-semibold text-ink-muted">{t(dict.display.unitProfile)}</h3>
+          <SegmentedControl<UnitProfile>
+            dataTestId="unit-profile-control"
+            options={(["metric-bar", "si", "us-imperial"] as const).map((id) => ({
+              value: id,
+              label: t(UNIT_PROFILE_META[id].shortLabel),
+            }))}
+            value={prefs.unitProfile}
+            onChange={setUnitProfile}
+            ariaLabel={t(dict.display.unitProfile)}
+            size="sm"
+            fullWidth
+          />
+          <p className="text-[11px] text-ink-subtle">
+            {renderBidiProse(t(UNIT_PROFILE_META[prefs.unitProfile].hint), isRtl)}
+          </p>
         </section>
 
         {/* Language & Direction */}

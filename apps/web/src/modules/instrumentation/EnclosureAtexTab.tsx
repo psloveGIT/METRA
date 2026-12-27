@@ -35,6 +35,7 @@ import {
   VALIDATED_NEMA_MATRIX,
 } from "@metra/standards-data/instrumentation";
 import { useMemo } from "react";
+import { EnclosureIngressSvg } from "./components/EnclosureIngressSvg";
 import { INSTRUMENTATION_COPY } from "./copy";
 
 export interface EnclosureFormState {
@@ -254,6 +255,11 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
                 ) : null}
               </div>
             ) : null}
+            <EnclosureIngressSvg
+              code={ipParsed?.code ?? "IP67"}
+              solidDigit={ipParsed?.solidDigit ?? "6"}
+              liquidDigit={ipParsed?.liquidDigit ?? "7"}
+            />
           </div>
 
           <div>

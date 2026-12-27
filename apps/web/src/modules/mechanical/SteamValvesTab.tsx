@@ -10,8 +10,9 @@ import {
   TechValue,
   UnitInput,
 } from "@core/ui";
+import { useUnitProfile } from "@core/units/UnitProfileProvider";
 import { SaveToProjectButton } from "@core/workbench";
-import { normalizeNumericInput, tryDec } from "@metra/engineering-core";
+import { formatEngineering, normalizeNumericInput, tryDec } from "@metra/engineering-core";
 import {
   calculateSaturatedSteam,
   STEAM_STANDARD_REF,
@@ -29,6 +30,7 @@ import {
   VALIDATED_VALVE_STANDARDS,
 } from "@metra/standards-data/mechanical";
 import { useMemo } from "react";
+import { ValveCutawaySvg } from "./components/ValveCutawaySvg";
 import { MECHANICAL_COPY } from "./copy";
 
 export type SteamSubTab = "steam" | "valves";
@@ -55,6 +57,7 @@ export function SteamValvesTab({
   onSteamQualityChange,
 }: SteamValvesTabProps) {
   const { t, isRtl } = useI18n();
+  const { unitProfile } = useUnitProfile();
   const isEmpty = steamValue.trim() === "";
 
   const steamResult = useMemo(() => {
@@ -339,6 +342,20 @@ export function SteamValvesTab({
                 size="sm"
               />
             </div>
+
+            {steamResult?.ok && unitProfile !== "metric-bar" ? (
+              <div
+                data-testid="mech-unit-profile-cue"
+                className="mt-3 rounded-[var(--radius-control)] metra-border border-accent/40 bg-accent-soft px-3 py-1.5 text-[11px] text-ink"
+              >
+                {renderBidiProse(
+                  unitProfile === "si"
+                    ? `SI: T_sat = ${formatEngineering(steamResult.tempC.plus("273.15"), { decimalPlaces: 2, trimTrailingZeros: true })} K · P_sat = ${formatEngineering(steamResult.pressureBar.times("100000"), { decimalPlaces: 0, trimTrailingZeros: true })} Pa`
+                    : `US Imperial: T_sat = ${formatEngineering(steamResult.tempC.times("9").div("5").plus("32"), { decimalPlaces: 2, trimTrailingZeros: true })} °F · P_sat = ${formatEngineering(steamResult.pressureBar.times("14.503773773"), { decimalPlaces: 2, trimTrailingZeros: true })} psia`,
+                  isRtl,
+                )}
+              </div>
+            ) : null}
           </SurfaceCard>
 
           <SurfaceCard
@@ -506,6 +523,8 @@ export function SteamValvesTab({
               </div>
             </div>
           </SurfaceCard>
+
+          <ValveCutawaySvg />
 
           <SurfaceCard
             code="API 600–609"

@@ -66,6 +66,36 @@ export const CalculationVerdictSchema = z.object({
 });
 export type CalculationVerdict = z.infer<typeof CalculationVerdictSchema>;
 
+export const PROJECT_DOC_STATUSES = ["IFA", "IFR", "IFC", "As-Built"] as const;
+
+export const ProjectDocStatusSchema = z.enum(PROJECT_DOC_STATUSES);
+export type ProjectDocStatus = z.infer<typeof ProjectDocStatusSchema>;
+
+export const RevisionEntrySchema = z.object({
+  id: z.string().trim().min(1),
+  rev: z.string().trim().min(1).max(20),
+  date: z.string().trim().min(1).max(32),
+  status: ProjectDocStatusSchema,
+  description: z.string().trim().max(240),
+  by: z.string().trim().max(120),
+});
+export type RevisionEntry = z.infer<typeof RevisionEntrySchema>;
+
+export const MAX_COMPANY_LOGO_DATA_URL_LEN = 300_000;
+const SAFE_LOGO_DATA_URL_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i;
+
+export function isSafeCompanyLogoDataUrl(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= MAX_COMPANY_LOGO_DATA_URL_LEN &&
+    SAFE_LOGO_DATA_URL_RE.test(value)
+  );
+}
+
+export function sanitizeCompanyLogoDataUrl(value: unknown): string | undefined {
+  return isSafeCompanyLogoDataUrl(value) ? value : undefined;
+}
+
 export const WorkbenchProjectSchema = z.object({
   id: z.string().trim().min(1),
   code: z.string().trim().min(1).max(60),
@@ -74,6 +104,16 @@ export const WorkbenchProjectSchema = z.object({
   discipline: ProjectDisciplineSchema,
   engineer: z.string().trim().max(160),
   revision: z.string().trim().min(1).max(40),
+  docStatus: ProjectDocStatusSchema.default("IFA"),
+  revisionHistory: z.array(RevisionEntrySchema).default([]),
+  companyLogoDataUrl: z
+    .string()
+    .max(MAX_COMPANY_LOGO_DATA_URL_LEN)
+    .refine(
+      (v) => isSafeCompanyLogoDataUrl(v),
+      "Invalid image data URL (expected PNG, JPEG, or WebP base64)",
+    )
+    .optional(),
   notes: z.string().max(2000),
   createdAt: z.number().finite().nonnegative(),
   updatedAt: z.number().finite().nonnegative(),
@@ -91,6 +131,7 @@ export const CalculationSheetSchema = z.object({
   outputs: z.array(CalculationFieldSchema),
   verdict: CalculationVerdictSchema.optional(),
   userNote: z.string().max(2000),
+  frozen: z.boolean().default(false),
   order: z.number().int().nonnegative(),
   createdAt: z.number().finite().nonnegative(),
   updatedAt: z.number().finite().nonnegative(),
@@ -203,3 +244,24 @@ export function deduplicateBookmarksByRoute(
   }
   return Array.from(byRoute.values()).sort((a, b) => b.createdAt - a.createdAt);
 }
+
+export const MAX_SHARE_ENCODED_LEN = 2900;
+
+export const SharedSheetPayloadSchema = z.object({
+  v: z.literal(1),
+  m: WorkbenchModuleIdSchema,
+  t: BilingualTextSchema,
+  r: z
+    .string()
+    .trim()
+    .min(1)
+    .max(240)
+    .refine((v) => v.startsWith("/") && !v.startsWith("//"), "Route must be relative"),
+  s: z.array(StandardReferenceSchema).min(1).max(6),
+  i: z.array(CalculationFieldSchema).max(16),
+  o: z.array(CalculationFieldSchema).max(16),
+  vd: CalculationVerdictSchema.optional(),
+  n: z.string().max(400).optional(),
+});
+
+export type SharedSheetPayload = z.infer<typeof SharedSheetPayloadSchema>;

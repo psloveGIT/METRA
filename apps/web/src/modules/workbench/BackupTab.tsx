@@ -91,7 +91,7 @@ export function BackupTab() {
 
   return (
     <SurfaceCard
-      code="DEXIE v4"
+      code="DEXIE v5"
       title={t(WORKBENCH_COPY.backup.title)}
       subtitle={t(WORKBENCH_COPY.backup.subtitle)}
       headerAction={

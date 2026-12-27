@@ -1,7 +1,9 @@
 import {
   DEFAULT_PREFERENCES,
   type ThemePreferences,
+  type UnitProfile,
   VALID_STYLES,
+  VALID_UNIT_PROFILES,
   type VisualStyle,
 } from "./types";
 
@@ -14,6 +16,10 @@ function clampNumber(value: unknown, min: number, max: number, fallback: number)
 
 function isValidStyle(value: unknown): value is VisualStyle {
   return typeof value === "string" && (VALID_STYLES as readonly string[]).includes(value);
+}
+
+function isValidUnitProfile(value: unknown): value is UnitProfile {
+  return typeof value === "string" && (VALID_UNIT_PROFILES as readonly string[]).includes(value);
 }
 
 export function parseStoredPreferences(raw: string | null): ThemePreferences {
@@ -49,6 +55,9 @@ export function parseStoredPreferences(raw: string | null): ThemePreferences {
           ? obj.eyeCareAutoSchedule
           : DEFAULT_PREFERENCES.eyeCareAutoSchedule,
       locale: obj.locale === "fa" || obj.locale === "en" ? obj.locale : DEFAULT_PREFERENCES.locale,
+      unitProfile: isValidUnitProfile(obj.unitProfile)
+        ? obj.unitProfile
+        : DEFAULT_PREFERENCES.unitProfile,
     };
   } catch {
     return DEFAULT_PREFERENCES;

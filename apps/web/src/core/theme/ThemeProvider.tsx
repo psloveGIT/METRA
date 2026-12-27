@@ -18,6 +18,7 @@ import {
   STORAGE_KEY,
   STYLE_META,
   type ThemePreferences,
+  type UnitProfile,
   type VisualStyle,
 } from "./types";
 
@@ -37,6 +38,7 @@ export interface ThemeContextValue {
   setEyeCareAutoSchedule: (enabled: boolean) => void;
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
+  setUnitProfile: (profile: UnitProfile) => void;
   resetPreferences: () => void;
 }
 
@@ -107,6 +109,7 @@ export function ThemeProvider({ children }: { readonly children: ReactNode }) {
     root.setAttribute("data-mode", prefs.mode);
     root.setAttribute("data-contrast", prefs.contrast);
     root.setAttribute("data-glass", prefs.glassEnabled ? "on" : "off");
+    root.setAttribute("data-unit-profile", prefs.unitProfile);
     root.setAttribute("lang", prefs.locale);
     root.setAttribute("dir", prefs.locale === "fa" ? "rtl" : "ltr");
 
@@ -224,6 +227,13 @@ export function ThemeProvider({ children }: { readonly children: ReactNode }) {
     updatePrefs((prev) => ({ ...prev, locale: prev.locale === "fa" ? "en" : "fa" }));
   }, [updatePrefs]);
 
+  const setUnitProfile = useCallback(
+    (unitProfile: UnitProfile) => {
+      updatePrefs((prev) => ({ ...prev, unitProfile }));
+    },
+    [updatePrefs],
+  );
+
   const resetPreferences = useCallback(() => {
     updatePrefs(() => DEFAULT_PREFERENCES);
   }, [updatePrefs]);
@@ -245,6 +255,7 @@ export function ThemeProvider({ children }: { readonly children: ReactNode }) {
       setEyeCareAutoSchedule,
       setLocale,
       toggleLocale,
+      setUnitProfile,
       resetPreferences,
     }),
     [
@@ -262,6 +273,7 @@ export function ThemeProvider({ children }: { readonly children: ReactNode }) {
       setEyeCareAutoSchedule,
       setLocale,
       toggleLocale,
+      setUnitProfile,
       resetPreferences,
     ],
   );

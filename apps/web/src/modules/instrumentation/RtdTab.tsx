@@ -24,6 +24,7 @@ import {
   VALIDATED_RTD_ROWS,
 } from "@metra/standards-data/instrumentation";
 import { useMemo } from "react";
+import { RtdWiringSvg } from "./components/RtdWiringSvg";
 import { INSTRUMENTATION_COPY } from "./copy";
 
 export interface RtdFormState {
@@ -320,6 +321,11 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
         <p className="mt-3 text-[11px] leading-relaxed text-ink-subtle">
           {renderBidiProse(t(copy.wireNote), isRtl)}
         </p>
+
+        <RtdWiringSvg
+          sensorType={form.type}
+          resistanceOhm={!calc.idle && calc.res.ok ? calc.res.resistanceFormatted : undefined}
+        />
       </SurfaceCard>
 
       <SurfaceCard

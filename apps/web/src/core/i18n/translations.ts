@@ -46,6 +46,7 @@ export interface TranslationDictionary {
     readonly language: BilingualText;
     readonly langFaLabel: BilingualText;
     readonly langEnLabel: BilingualText;
+    readonly unitProfile: BilingualText;
     readonly resetDefaults: BilingualText;
   };
   readonly dashboard: {
@@ -246,6 +247,7 @@ export const TRANSLATIONS: TranslationDictionary = {
     language: { fa: "زبان و جهت رابط کاربری", en: "Language & Direction" },
     langFaLabel: { fa: "فارسی (RTL)", en: "فارسی (RTL)" },
     langEnLabel: { fa: "English (LTR)", en: "English (LTR)" },
+    unitProfile: { fa: "سیستم واحد پیش‌فرض", en: "Unit System Profile" },
     resetDefaults: { fa: "بازنشانی به پیش‌فرض کارخانه", en: "Reset to Defaults" },
   },
   dashboard: {
