@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
 const ROUTE_REFRESH_EVENT = "metra:route-refresh";
+let routeHandoffSeq = 0;
+
+interface RouteRefreshDetail {
+  readonly route: string;
+  readonly search: string;
+  readonly seq: number;
+}
 
 export interface ParsedHashRoute {
   readonly route: string;
@@ -23,13 +30,16 @@ function parseHash(hash: string): ParsedHashRoute {
 export function navigateToRoute(target: string): void {
   const parsed = parseHash(target);
   const targetHash = `#${parsed.route}${parsed.search}`;
-  if (window.location.hash === targetHash) {
-    if (parsed.search.length > 0) {
-      window.dispatchEvent(new CustomEvent(ROUTE_REFRESH_EVENT));
-    }
-    return;
+  routeHandoffSeq += 1;
+  if (window.location.hash !== targetHash) {
+    window.location.hash = targetHash;
   }
-  window.location.hash = targetHash;
+  const detail: RouteRefreshDetail = {
+    route: parsed.route,
+    search: parsed.search,
+    seq: routeHandoffSeq,
+  };
+  window.dispatchEvent(new CustomEvent<RouteRefreshDetail>(ROUTE_REFRESH_EVENT, { detail }));
 }
 
 export function useHashRoute() {
@@ -40,11 +50,21 @@ export function useHashRoute() {
 
   useEffect(() => {
     const onHashChange = () => {
-      setLocation(parseHash(window.location.hash));
+      const next = parseHash(window.location.hash);
+      setLocation((prev) =>
+        prev.route === next.route && prev.search === next.search ? prev : next,
+      );
     };
-    const onRefresh = () => {
-      setLocation(parseHash(window.location.hash));
-      setRefreshTick((prev) => prev + 1);
+    const onRefresh = (event: Event) => {
+      const detail = (event as CustomEvent<RouteRefreshDetail | undefined>).detail;
+      const next =
+        detail && typeof detail.route === "string" && typeof detail.search === "string"
+          ? { route: detail.route, search: detail.search }
+          : parseHash(window.location.hash);
+      setLocation((prev) =>
+        prev.route === next.route && prev.search === next.search ? prev : next,
+      );
+      setRefreshTick((prev) => (typeof detail?.seq === "number" ? detail.seq : prev + 1));
     };
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener(ROUTE_REFRESH_EVENT, onRefresh);
@@ -55,12 +75,7 @@ export function useHashRoute() {
   }, []);
 
   const navigate = useCallback((nextTarget: string) => {
-    const parsed = parseHash(nextTarget);
     navigateToRoute(nextTarget);
-    setLocation(parsed);
-    if (parsed.search.length > 0) {
-      setRefreshTick((prev) => prev + 1);
-    }
   }, []);
 
   return { route: location.route, search: location.search, refreshTick, navigate };

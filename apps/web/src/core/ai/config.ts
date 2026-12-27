@@ -35,10 +35,20 @@ export const METRA_AI_LOCKED_CONFIG = {
   baseUrl: "https://api.gapgpt.app/v1",
   iranFallbackBaseUrl: "https://api.gapgpt.ir/v1",
   timeoutsMs: {
-    text: 30_000,
-    vision: 45_000,
-    audio: 30_000,
+    text: 45_000,
+    vision: 60_000,
+    audio: 60_000,
   },
+  routeTimeoutsMs: {
+    health_check_and_json: 20_000,
+    copilot_default: 45_000,
+    iran_backup_and_light: 45_000,
+    formal_qa_writer: 45_000,
+    deep_reasoning: 90_000,
+    vision_routine: 60_000,
+    vision_heavy_ocr: 60_000,
+    stt_voice: 60_000,
+  } satisfies Readonly<Record<AiRouteId, number>>,
   routes: {
     copilot_default: {
       id: "copilot_default",
@@ -181,6 +191,10 @@ export function normalizeBaseUrl(rawUrl: string): string | null {
   } catch {
     return null;
   }
+}
+
+export function getRouteTimeoutMs(routeId: AiRouteId): number {
+  return METRA_AI_LOCKED_CONFIG.routeTimeoutsMs[routeId];
 }
 
 export function resolveCopilotRouteId(mode: AiCopilotMode, iranResilienceMode: boolean): AiRouteId {

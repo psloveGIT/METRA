@@ -8,12 +8,18 @@ import {
   SlideDrawer,
   TechValue,
 } from "@core/ui";
-import { ArrowUpRight, Mic, MicOff, Send, Trash2 } from "lucide-react";
+import { ArrowUpRight, Mic, MicOff, Send, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AiMessageContent } from "./AiMessageContent";
 import { AiSettingsPanel } from "./AiSettingsPanel";
 import { type AiCopilotMode, METRA_AI_LOCKED_CONFIG, resolveCopilotRouteId } from "./config";
 import { AI_COPY, getRouteQuickPrompts } from "./copy";
-import { runCopilotEngineeringQuery, transcribeAudioWithWhisper } from "./gapgptClient";
+import {
+  formatLocalizedAiError,
+  type LocalizedAiError,
+  runCopilotEngineeringQuery,
+  transcribeAudioWithWhisper,
+} from "./gapgptClient";
 import { NameplateScannerTab } from "./NameplateScannerTab";
 import {
   AI_SETTINGS_CHANGED_EVENT,
@@ -78,7 +84,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  const [chatError, setChatError] = useState<string | null>(null);
+  const [chatError, setChatError] = useState<LocalizedAiError | null>(null);
 
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
@@ -150,6 +156,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
     if (!open || activeTab !== "chat") {
       stopActiveVoice();
     }
+    setChatError(null);
   }, [open, activeTab, stopActiveVoice]);
 
   useEffect(() => {
@@ -198,7 +205,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
     setMessages((prev) => mergeAiMessages(prev, [userMsg]));
 
     try {
-      const historyForApi = messages.slice(-8).map((m) => ({
+      const historyForApi = messages.slice(-10).map((m) => ({
         role: m.role,
         content: m.content,
       }));
@@ -233,12 +240,12 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
         setMessages((prev) => mergeAiMessages(prev, [userMsg, assistantMsg]));
         setStorageWarning(saved.error ?? "IndexedDB unavailable");
       }
+      setChatError(null);
     } catch (err) {
-      const saved = await appendAiMessages([userMsg]);
-      if (!saved.ok) {
-        setStorageWarning(saved.error ?? "IndexedDB unavailable");
-      }
-      setChatError(err instanceof Error ? err.message : "Failed to query AI endpoint.");
+      // Do not persist failed orphaned user turn so retries stay strictly alternating (QA-119)
+      setMessages((prev) => prev.filter((m) => m.id !== userMsg.id));
+      if (!overridePrompt) setDraft(text);
+      setChatError(formatLocalizedAiError(err, locale));
     } finally {
       setSending(false);
     }
@@ -253,6 +260,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
 
   const handleToggleVoice = async () => {
     setVoiceNote(null);
+    setChatError(null);
 
     if (recording) {
       if (speechRef.current) {
@@ -278,7 +286,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
           setDraft((prev) => (prev ? `${prev} ${res.text}` : res.text));
           setVoiceNote(`${res.model} · ${res.latencyMs} ms`);
         } catch (err) {
-          setChatError(err instanceof Error ? err.message : "Voice transcription failed.");
+          setChatError(formatLocalizedAiError(err, locale));
         } finally {
           setTranscribing(false);
         }
@@ -299,7 +307,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
         return;
       } catch (err) {
         if (isMountedRef.current) {
-          setChatError(err instanceof Error ? err.message : "Microphone permission denied.");
+          setChatError(formatLocalizedAiError(err, locale));
         }
         return;
       }
@@ -312,9 +320,12 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
           setDraft(baseText ? `${baseText} ${transcript}` : transcript);
         },
         onError: (code) => {
-          setChatError(
-            isRtl ? `خطای تشخیص گفتار محلی: ${code}` : `Local Web Speech API error: ${code}`,
-          );
+          setChatError({
+            message: isRtl
+              ? "خطا در تشخیص گفتار محلی مرورگر. مجوز میکروفون را بررسی کنید."
+              : "Local browser speech recognition error. Check microphone permissions.",
+            techDetail: code,
+          });
           setRecording(false);
           speechRef.current = null;
         },
@@ -331,7 +342,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
       }
     }
 
-    setChatError(t(AI_COPY.chat.voiceUnsupported));
+    setChatError({ message: t(AI_COPY.chat.voiceUnsupported) });
   };
 
   return (
@@ -341,7 +352,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
       title={t(AI_COPY.drawerTitle)}
       subtitle={t(AI_COPY.drawerSubtitle)}
       side="end"
-      widthClass="w-full md:max-w-xl lg:max-w-2xl"
+      size="lg"
     >
       <div className="flex flex-col gap-3.5">
         <div
@@ -438,9 +449,13 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
                         : "border-border bg-surface self-start max-w-[95%]"
                     }`.trim()}
                   >
-                    <div className="whitespace-pre-wrap leading-relaxed text-ink">
-                      {renderBidiProse(msg.content, isRtl)}
-                    </div>
+                    {msg.role === "assistant" ? (
+                      <AiMessageContent content={msg.content} isRtl={isRtl} />
+                    ) : (
+                      <div className="whitespace-pre-wrap leading-relaxed text-ink">
+                        {renderBidiProse(msg.content, isRtl)}
+                      </div>
+                    )}
                     {msg.suggestedRoute ? (
                       <button
                         type="button"
@@ -501,9 +516,24 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
               <div
                 role="alert"
                 data-testid="ai-chat-error"
-                className="metra-border border-status-danger bg-surface-recessed rounded-[var(--radius-control)] px-3 py-2 text-xs text-status-danger"
+                className="metra-border border-status-danger bg-surface-recessed rounded-[var(--radius-control)] px-3 py-2 text-xs text-status-danger flex items-start justify-between gap-2"
               >
-                {renderBidiProse(chatError, isRtl)}
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span>{renderBidiProse(chatError.message, isRtl)}</span>
+                  {chatError.techDetail ? (
+                    <TechValue className="rounded metra-border border-status-danger/40 bg-surface px-1.5 py-0.5 text-[10px]">
+                      {chatError.techDetail}
+                    </TechValue>
+                  ) : null}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setChatError(null)}
+                  aria-label={isRtl ? "بستن خطا" : "Dismiss error"}
+                  className="shrink-0 rounded p-0.5 hover:bg-surface text-status-danger cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               </div>
             ) : null}
 

@@ -3,7 +3,7 @@ import { useHashRoute } from "@core/router/useHashRoute";
 import { SegmentedControl, StandardBadge, SurfaceCard } from "@core/ui";
 import { defineStandardRef } from "@metra/engineering-core";
 import type { RtdType, ThermocoupleType } from "@metra/engineering-core/instrumentation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { INSTRUMENTATION_COPY, type InstrumentationTabId } from "./copy";
 import { EnclosureAtexTab, type EnclosureFormState } from "./EnclosureAtexTab";
 import { type RtdFormState, RtdTab } from "./RtdTab";
@@ -128,8 +128,13 @@ export default function InstrumentationView() {
     kksInput: initialParams.get("kks") ?? "10LBA10AA001",
   }));
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshTick re-applies repeated deep-link handoffs
+  const lastAppliedSigRef = useRef<string>(`${search}|${refreshTick}`);
+
   useEffect(() => {
+    const handoffSig = `${search}|${refreshTick}`;
+    if (lastAppliedSigRef.current === handoffSig) return;
+    lastAppliedSigRef.current = handoffSig;
+
     const params = new URLSearchParams(search);
     const tab = params.get("tab");
     if (tab && (VALID_TABS as readonly string[]).includes(tab)) {

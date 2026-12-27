@@ -1,10 +1,11 @@
 import { useI18n } from "@core/i18n/useI18n";
 import { MicroLedStatus, renderBidiProse, TechValue } from "@core/ui";
 import { hasPersianOrArabic } from "@metra/engineering-core";
-import { Eye, EyeOff, Radio, ShieldBan, Trash2 } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Radio, ShieldBan, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import {
   BANNED_MODELS,
+  getRouteTimeoutMs,
   isBannedModel,
   LOCKED_ROUTE_ORDER,
   METRA_AI_LOCKED_CONFIG,
@@ -12,7 +13,12 @@ import {
   normalizeBaseUrl,
 } from "./config";
 import { AI_COPY } from "./copy";
-import { type AiHealthCheckResult, runAiHealthCheck } from "./gapgptClient";
+import {
+  type AiHealthCheckResult,
+  formatLocalizedAiError,
+  type LocalizedAiError,
+  runAiHealthCheck,
+} from "./gapgptClient";
 import { type AiStoredSettings, clearStoredApiKey, writeStoredApiKey } from "./storage";
 
 export interface AiSettingsPanelProps {
@@ -30,11 +36,11 @@ export function AiSettingsPanel({
   onUpdateSettings,
   onApiKeyChange,
 }: AiSettingsPanelProps) {
-  const { t, isRtl } = useI18n();
+  const { t, locale, isRtl } = useI18n();
   const [showKey, setShowKey] = useState(false);
   const [pinging, setPinging] = useState(false);
   const [pingResult, setPingResult] = useState<AiHealthCheckResult | null>(null);
-  const [pingError, setPingError] = useState<string | null>(null);
+  const [pingError, setPingError] = useState<LocalizedAiError | null>(null);
   const [modelCheckInput, setModelCheckInput] = useState("");
 
   const primaryUrlValid = normalizeBaseUrl(settings.baseUrl) !== null;
@@ -68,7 +74,7 @@ export function AiSettingsPanel({
       const res = await runAiHealthCheck({ settings, apiKey });
       setPingResult(res);
     } catch (err) {
-      setPingError(err instanceof Error ? err.message : "Health check failed.");
+      setPingError(formatLocalizedAiError(err, locale));
     } finally {
       setPinging(false);
     }
@@ -254,72 +260,75 @@ export function AiSettingsPanel({
           <div
             role="alert"
             data-testid="ai-ping-error"
-            className="metra-border border-status-danger bg-surface-recessed rounded-[var(--radius-control)] px-2.5 py-2 text-xs text-status-danger"
+            className="metra-border border-status-danger bg-surface-recessed rounded-[var(--radius-control)] px-2.5 py-2 text-xs text-status-danger flex items-start justify-between gap-2"
           >
-            {renderBidiProse(pingError, isRtl)}
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span>{renderBidiProse(pingError.message, isRtl)}</span>
+              {pingError.techDetail ? (
+                <TechValue className="rounded metra-border border-status-danger/40 bg-surface px-1.5 py-0.5 text-[10px]">
+                  {pingError.techDetail}
+                </TechValue>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={() => setPingError(null)}
+              aria-label={isRtl ? "بستن خطا" : "Dismiss error"}
+              className="shrink-0 rounded p-0.5 hover:bg-surface text-status-danger cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         ) : null}
       </section>
 
-      {/* Locked Route Table */}
+      {/* Locked Route Map — Responsive Spacious Cards (QA-118) */}
       <section className="metra-border border-border bg-surface rounded-[var(--radius-card)] p-3.5 flex flex-col gap-2.5">
         <h3 className="text-xs font-semibold text-ink">
           {renderBidiProse(t(AI_COPY.settings.lockedRoutesTitle), isRtl)}
         </h3>
-        <div
-          data-testid="ai-locked-routes-table"
-          className="overflow-x-auto metra-scrollbar metra-border border-border rounded-[var(--radius-control)]"
-        >
-          <table className="w-full border-collapse text-start text-[11px]">
-            <thead className="bg-surface-recessed text-ink-muted">
-              <tr className="metra-border-b border-border">
-                <th className="px-2 py-1.5 text-start font-medium">
-                  {renderBidiProse(isRtl ? "مسیر (Route)" : "Route", isRtl)}
-                </th>
-                <th className="px-2 py-1.5 text-start font-medium">
-                  {isRtl ? "مدل اصلی" : "Primary"}
-                </th>
-                <th className="px-2 py-1.5 text-start font-medium">
-                  {isRtl ? "پشتیبان" : "Fallback"}
-                </th>
-                <th className="px-2 py-1.5 text-end font-medium whitespace-nowrap">
-                  <TechValue>max_tokens</TechValue>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {LOCKED_ROUTE_ORDER.map((id) => {
-                const r = METRA_AI_LOCKED_CONFIG.routes[id];
-                return (
-                  <tr key={id}>
-                    <td className="px-2 py-1.5 align-top">
-                      <TechValue className="text-[10px] font-semibold text-accent">
-                        {r.id}
+        <div data-testid="ai-locked-routes-table" className="flex flex-col gap-2">
+          {LOCKED_ROUTE_ORDER.map((id) => {
+            const r = METRA_AI_LOCKED_CONFIG.routes[id];
+            const timeoutSec = Math.round(getRouteTimeoutMs(id) / 1000);
+            return (
+              <div
+                key={id}
+                className="metra-border border-border bg-surface-recessed rounded-[var(--radius-control)] px-3 py-2.5 flex flex-col gap-1.5"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <TechValue className="text-[11px] font-semibold text-accent">{r.id}</TechValue>
+                    <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                      {renderBidiProse(isRtl ? r.purposeFa : r.purposeEn, isRtl)}
+                    </p>
+                  </div>
+                  <TechValue className="shrink-0 rounded metra-border border-border bg-surface px-1.5 py-0.5 text-[10px] text-ink-subtle">
+                    {`${timeoutSec} s`}
+                  </TechValue>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <TechValue className="rounded metra-border border-accent/40 bg-surface px-2 py-0.5 text-[10px] font-medium text-ink">
+                    {r.primary}
+                  </TechValue>
+                  {r.fallback ? (
+                    <>
+                      <ArrowRight
+                        className={`h-3 w-3 text-ink-subtle shrink-0 ${isRtl ? "rotate-180" : ""}`}
+                        aria-hidden="true"
+                      />
+                      <TechValue className="rounded metra-border border-border bg-surface px-2 py-0.5 text-[10px] text-ink-muted">
+                        {r.fallback}
                       </TechValue>
-                      <div className="mt-0.5 text-[10px] text-ink-muted">
-                        {renderBidiProse(isRtl ? r.purposeFa : r.purposeEn, isRtl)}
-                      </div>
-                    </td>
-                    <td className="px-2 py-1.5 align-top whitespace-nowrap">
-                      <TechValue className="text-[10px] text-ink">{r.primary}</TechValue>
-                    </td>
-                    <td className="px-2 py-1.5 align-top whitespace-nowrap">
-                      {r.fallback ? (
-                        <TechValue className="text-[10px] text-ink-muted">{r.fallback}</TechValue>
-                      ) : (
-                        <span className="text-ink-subtle">—</span>
-                      )}
-                    </td>
-                    <td className="px-2 py-1.5 align-top text-end whitespace-nowrap">
-                      <TechValue className="text-[10px] text-ink-muted">
-                        {r.maxTokens > 0 ? String(r.maxTokens) : "STT"}
-                      </TechValue>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    </>
+                  ) : null}
+                  <TechValue className="ms-auto rounded metra-border border-border bg-surface px-1.5 py-0.5 text-[10px] text-ink-subtle">
+                    {r.maxTokens > 0 ? `max ${r.maxTokens}` : "STT"}
+                  </TechValue>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

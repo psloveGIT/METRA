@@ -3,6 +3,7 @@ import { type NameplateExtraction, parseNameplateExtractionJson } from "@metra/e
 import {
   type AiCopilotMode,
   type AiRouteId,
+  getRouteTimeoutMs,
   isBannedModel,
   METRA_AI_LOCKED_CONFIG,
   METRA_HEALTH_CHECK_TOKEN,
@@ -11,6 +12,7 @@ import {
   resolveEffectiveMaxTokens,
   shouldOmitTemperature,
 } from "./config";
+import { applyDeterministicImperialConversions } from "./nameplate";
 import type { AiStoredSettings } from "./storage";
 
 export type AiClientErrorCode =
@@ -20,22 +22,142 @@ export type AiClientErrorCode =
   | "banned-model"
   | "auth-error"
   | "rate-limit"
+  | "bad-request"
   | "timeout"
   | "network-error"
   | "server-error"
   | "empty-content"
   | "invalid-response";
 
+export interface LocalizedAiError {
+  readonly message: string;
+  readonly techDetail?: string;
+}
+
 export class AiClientError extends Error {
   readonly code: AiClientErrorCode;
   readonly status?: number;
+  readonly detail?: string;
 
-  constructor(code: AiClientErrorCode, message: string, status?: number) {
+  constructor(code: AiClientErrorCode, message: string, status?: number, detail?: string) {
     super(message);
     this.name = "AiClientError";
     this.code = code;
     this.status = status;
+    this.detail = detail;
   }
+}
+
+export function formatLocalizedAiError(err: unknown, locale: Locale): LocalizedAiError {
+  const isFa = locale === "fa";
+
+  if (err instanceof AiClientError) {
+    switch (err.code) {
+      case "offline":
+        return {
+          message: isFa
+            ? "دستگاه آفلاین است. اتصال اینترنت را بررسی کنید؛ تمام ۹ ماژول مهندسی آفلاین فعال هستند."
+            : "Device is offline. Check your connection; all 9 offline engineering modules remain active.",
+        };
+      case "missing-key":
+        return {
+          message: isFa
+            ? "کلید API هنوز تنظیم نشده است. از تب تنظیمات، کلید خود را وارد کنید."
+            : "API key is not configured yet. Enter your key in the Settings tab.",
+        };
+      case "invalid-url":
+        return {
+          message: isFa
+            ? "نشانی Base URL نامعتبر یا غیرایمن است. از HTTPS (یا localhost برای سرور محلی) استفاده کنید."
+            : "Invalid or insecure Base URL. Use HTTPS (or loopback http://localhost for local gateways).",
+        };
+      case "banned-model":
+        return {
+          message: isFa
+            ? "این مدل در فهرست مدل‌های ممنوعه METRA قرار دارد و مسدود شد."
+            : "This model is blocked by METRA's BANNED_MODELS policy.",
+        };
+      case "auth-error":
+        return {
+          message: isFa
+            ? "کلید API نامعتبر یا فاقد دسترسی است. کلید خود را در تنظیمات بررسی کنید."
+            : "API key is invalid or unauthorized. Verify your key in Settings.",
+          techDetail: err.detail ?? (err.status ? `HTTP ${err.status}` : undefined),
+        };
+      case "rate-limit":
+        return {
+          message: isFa
+            ? "محدودیت نرخ درخواست (Rate Limit) فعال شده است. چند لحظه دیگر دوباره تلاش کنید."
+            : "Rate limit exceeded. Wait a moment and try again.",
+          techDetail: err.detail ?? "HTTP 429",
+        };
+      case "bad-request":
+        return {
+          message: isFa
+            ? "درخواست توسط سرویس‌دهنده پذیرفته نشد. کوتاه‌تر کردن پرسش یا تغییر مدل را امتحان کنید."
+            : "The provider rejected this request. Try shortening the prompt or switching models.",
+          techDetail: err.detail ?? (err.status ? `HTTP ${err.status}` : undefined),
+        };
+      case "timeout":
+        return {
+          message: isFa
+            ? "زمان انتظار برای پاسخ هوش مصنوعی به پایان رسید. دوباره تلاش کنید یا از حالت سریع/ایران استفاده نمایید."
+            : "AI request timed out. Retry or switch to Fast / Iran Resilience mode.",
+          techDetail: err.detail,
+        };
+      case "server-error":
+        return {
+          message: isFa
+            ? "سرور سرویس‌دهنده موقتاً با خطا مواجه شد. چند لحظه بعد دوباره تلاش کنید."
+            : "The AI provider returned a temporary server error. Please retry shortly.",
+          techDetail: err.detail ?? (err.status ? `HTTP ${err.status}` : undefined),
+        };
+      case "empty-content":
+        return {
+          message: isFa
+            ? "پاسخ خالی از مدل دریافت شد (احتمال اتمام توکن‌های استدلال). دوباره تلاش کنید."
+            : "The model returned an empty response (reasoning tokens may have been exhausted). Please retry.",
+        };
+      case "network-error":
+        return {
+          message: isFa
+            ? "خطای شبکه یا CORS در ارتباط با سرویس‌دهنده. حالت پایداری ایران یا نشانی پشتیبان را بررسی کنید."
+            : "Network or CORS error contacting the provider. Check connectivity or Iran fallback URL.",
+        };
+      case "invalid-response":
+        return {
+          message: isFa
+            ? "پاسخ دریافتی از سرویس‌دهنده قالب معتبر نداشت."
+            : "The provider returned an invalid or unexpected response format.",
+          techDetail: err.detail,
+        };
+    }
+  }
+
+  if (err instanceof Error) {
+    const name = err.name.toLowerCase();
+    const msg = err.message.toLowerCase();
+    if (name === "notallowederror" || msg.includes("permission denied")) {
+      return {
+        message: isFa
+          ? "دسترسی به میکروفون رد شد. مجوز میکروفون مرورگر را بررسی کنید."
+          : "Microphone access was denied. Check browser microphone permissions.",
+      };
+    }
+    if (name === "notfounderror" || msg.includes("requested device not found")) {
+      return {
+        message: isFa
+          ? "هیچ میکروفونی روی این دستگاه شناسایی نشد."
+          : "No microphone device was detected on this system.",
+      };
+    }
+  }
+
+  return {
+    message: isFa
+      ? "خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید."
+      : "An unexpected error occurred. Please try again.",
+  };
 }
 
 export type ChatMessageContentPart =
@@ -254,7 +376,13 @@ async function fetchAndReadWithTimeout<T>(
       throw err;
     }
     if (err instanceof Error && err.name === "AbortError") {
-      throw new AiClientError("timeout", `Request timed out after ${timeoutMs} ms.`);
+      const secs = Math.max(1, Math.round(timeoutMs / 1000));
+      throw new AiClientError(
+        "timeout",
+        `Request timed out after ${timeoutMs} ms.`,
+        undefined,
+        `Timeout · ${secs} s`,
+      );
     }
     throw new AiClientError(
       "network-error",
@@ -272,16 +400,30 @@ function isEndpointFailoverEligible(err: unknown): boolean {
 
 function mapHttpStatusError(status: number, bodyText: string): AiClientError {
   const snippet = bodyText.slice(0, 180).trim();
+  const detail = `HTTP ${status}`;
   if (status === 401 || status === 403) {
-    return new AiClientError("auth-error", snippet || "Invalid or unauthorized API key.", status);
+    return new AiClientError(
+      "auth-error",
+      snippet || "Invalid or unauthorized API key.",
+      status,
+      detail,
+    );
   }
   if (status === 429) {
-    return new AiClientError("rate-limit", snippet || "Rate limit exceeded.", status);
+    return new AiClientError("rate-limit", snippet || "Rate limit exceeded.", status, detail);
+  }
+  if (status === 400 || status === 422) {
+    return new AiClientError("bad-request", snippet || `HTTP ${status}`, status, detail);
   }
   if (status >= 500) {
-    return new AiClientError("server-error", snippet || `Server error (${status}).`, status);
+    return new AiClientError(
+      "server-error",
+      snippet || `Server error (${status}).`,
+      status,
+      detail,
+    );
   }
-  return new AiClientError("invalid-response", snippet || `HTTP ${status}`, status);
+  return new AiClientError("invalid-response", snippet || `HTTP ${status}`, status, detail);
 }
 
 export interface SendAiChatParams {
@@ -312,10 +454,7 @@ export async function sendAiChatCompletion(params: SendAiChatParams): Promise<Ai
     assertAllowedModelOrThrow(routeSpec.fallback);
   }
 
-  const timeoutMs =
-    routeSpec.kind === "vision"
-      ? METRA_AI_LOCKED_CONFIG.timeoutsMs.vision
-      : METRA_AI_LOCKED_CONFIG.timeoutsMs.text;
+  const timeoutMs = getRouteTimeoutMs(effectiveRouteId);
 
   const startedAt = nowMs();
 
@@ -478,6 +617,38 @@ export function parseCopilotSuggestedLink(rawContent: string): {
   }
 }
 
+export function sanitizeChatHistory(
+  history: readonly AiChatMessage[],
+  newPrompt: string,
+): AiChatMessage[] {
+  const alternating: AiChatMessage[] = [];
+  for (const msg of history) {
+    if (msg.role === "system") continue;
+    const text = typeof msg.content === "string" ? msg.content.trim() : "";
+    if (!text) continue;
+    if (alternating.length === 0 && msg.role === "assistant") continue;
+    const last = alternating[alternating.length - 1];
+    if (last && last.role === msg.role) {
+      if (msg.role === "user") {
+        alternating[alternating.length - 1] = { role: "user", content: text };
+      } else {
+        alternating[alternating.length - 1] = {
+          role: "assistant",
+          content: `${String(last.content)}\n\n${text}`,
+        };
+      }
+      continue;
+    }
+    alternating.push({ role: msg.role, content: text });
+  }
+  // Drop any orphaned trailing user turn before appending the new prompt
+  if (alternating[alternating.length - 1]?.role === "user") {
+    alternating.pop();
+  }
+  alternating.push({ role: "user", content: newPrompt.trim() });
+  return alternating;
+}
+
 export async function runCopilotEngineeringQuery(params: {
   readonly prompt: string;
   readonly history: readonly AiChatMessage[];
@@ -497,6 +668,7 @@ export async function runCopilotEngineeringQuery(params: {
   const systemPrompt = [
     "You are METRA Engineering AI Copilot, assisting industrial, power-plant, piping, electrical, instrumentation, and coatings engineers.",
     "STRICT DETERMINISTIC RULE: Never claim final authoritative numerical calculations as guaranteed truth—always tell the user to run/verify numbers inside METRA's deterministic Decimal.js calculators.",
+    "FORMULA FORMATTING RULE: Write formulas in clean plain Unicode math (e.g. S = I × √t / k, I = P / (√3 × V × cosφ × η)). NEVER emit raw LaTeX delimiters such as \\[ \\], $$ $$, \\frac{...}, or \\sqrt{...}.",
     "Cite only recognized engineering standards (ASME, ASTM, ISO, IEC, NIST, BIPM, API, TEMA, NFPA/NEC, ISA, AWS, NACE, SSPC, RAL gGmbH, ISIRI, IPS, DIN, EN, IAPWS, VGB). Never cite encyclopedias or informal blogs.",
     `Active METRA route: ${params.currentRoute || "/"}`,
     "Available METRA module routes: /converter, /materials, /mechanical, /instrumentation, /electrical, /coatings, /reference-wiki, /plant-equipment, /workbench.",
@@ -506,8 +678,7 @@ export async function runCopilotEngineeringQuery(params: {
 
   const messages: AiChatMessage[] = [
     { role: "system", content: systemPrompt },
-    ...params.history.slice(-8),
-    { role: "user", content: params.prompt },
+    ...sanitizeChatHistory(params.history.slice(-10), params.prompt),
   ];
 
   const res = await sendAiChatCompletion({
@@ -544,8 +715,8 @@ export async function scanEquipmentNameplate(params: {
     "You are an industrial equipment nameplate OCR & structured data extractor.",
     "Return ONLY a single valid JSON object with NO markdown prose outside it.",
     "Schema keys (use null when not visible/readable):",
-    '{ "equipmentType": "motor|pump|valve|flange|instrument|exchanger|general", "tagNo": string|null, "manufacturer": string|null, "model": string|null, "serialNo": string|null, "standardCodes": string[], "powerKw": string|null, "voltageV": string|null, "currentA": string|null, "frequencyHz": string|null, "powerFactor": string|null, "rpm": string|null, "ipRating": string|null, "atexMarking": string|null, "flowM3h": string|null, "headM": string|null, "pressureBar": string|null, "temperatureC": string|null, "nps": string|null, "pressureClass": string|null, "materialGrade": string|null, "notes": string|null }',
-    "Rules: Numeric fields must be plain ASCII decimal strings without units (e.g. '75', '400', '0.88'). Convert W to kW when clearly labeled in watts, bar/psi/MPa to bar only if unambiguous—otherwise put raw text in notes. Never hallucinate missing fields.",
+    '{ "equipmentType": "motor|pump|valve|flange|instrument|exchanger|general", "tagNo": string|null, "manufacturer": string|null, "model": string|null, "serialNo": string|null, "standardCodes": string[], "powerKw": string|null, "powerHp": string|null, "voltageV": string|null, "currentA": string|null, "frequencyHz": string|null, "powerFactor": string|null, "rpm": string|null, "ipRating": string|null, "atexMarking": string|null, "flowM3h": string|null, "flowGpm": string|null, "headM": string|null, "headFt": string|null, "pressureBar": string|null, "pressurePsi": string|null, "temperatureC": string|null, "temperatureF": string|null, "nps": string|null, "pressureClass": string|null, "materialGrade": string|null, "notes": string|null }',
+    "Rules: Numeric fields must be plain ASCII decimal strings without units (e.g. '75', '400', '0.88'). If printed in US customary units (HP, GPM, PSI, ft, °F), place the raw printed number in powerHp / flowGpm / pressurePsi / headFt / temperatureF and leave the SI field null so METRA converts it deterministically via NIST SP 811. Never hallucinate missing fields.",
     params.locale === "fa"
       ? "Write any short summary text in `notes` in concise Persian if helpful."
       : "Write any short summary text in `notes` in concise English.",
@@ -578,9 +749,10 @@ export async function scanEquipmentNameplate(params: {
   if (!parsed.ok) {
     throw new AiClientError("invalid-response", parsed.error);
   }
+  const { extraction } = applyDeterministicImperialConversions(parsed.data);
 
   return {
-    extraction: parsed.data,
+    extraction,
     model: res.model,
     routeId: res.routeId,
     baseUrl: res.baseUrl,
@@ -605,7 +777,7 @@ export async function transcribeAudioWithWhisper(params: {
   );
   const model = METRA_AI_LOCKED_CONFIG.routes.stt_voice.primary;
   assertAllowedModelOrThrow(model);
-  const timeoutMs = METRA_AI_LOCKED_CONFIG.timeoutsMs.audio;
+  const timeoutMs = getRouteTimeoutMs("stt_voice");
   const startedAt = nowMs();
 
   const callWhisper = async (baseUrl: string): Promise<WhisperTranscriptionResult> => {

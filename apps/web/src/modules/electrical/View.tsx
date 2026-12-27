@@ -2,7 +2,7 @@ import { useI18n } from "@core/i18n/useI18n";
 import { useHashRoute } from "@core/router/useHashRoute";
 import { SegmentedControl, StandardBadge, SurfaceCard } from "@core/ui";
 import { defineStandardRef } from "@metra/engineering-core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type CableFormState, CableSizingTab, type CableSubTab } from "./CableSizingTab";
 import { ELECTRICAL_COPY, type ElectricalTabId } from "./copy";
 import { type EarthingFormState, EarthingGlandsTab } from "./EarthingGlandsTab";
@@ -166,8 +166,13 @@ export default function ElectricalView() {
     smdInput: initialParams.get("smd") ?? "01C",
   }));
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshTick re-applies repeated deep-link handoffs
+  const lastAppliedSigRef = useRef<string>(`${search}|${refreshTick}`);
+
   useEffect(() => {
+    const sig = `${search}|${refreshTick}`;
+    if (lastAppliedSigRef.current === sig) return;
+    lastAppliedSigRef.current = sig;
+
     const params = new URLSearchParams(search);
     const tab = params.get("tab");
     if (tab && (VALID_TABS as readonly string[]).includes(tab)) {

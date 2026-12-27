@@ -14,7 +14,7 @@ import {
 } from "@core/ui";
 import { useWorkbench } from "@core/workbench";
 import { toPersianDigits, type WorkbenchProject } from "@metra/engineering-core";
-import { Download, FileJson, Printer, Sparkles } from "lucide-react";
+import { Download, FileJson, Printer, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WORKBENCH_COPY } from "../copy";
 import { CalculationSheetDocument } from "./CalculationSheetDocument";
@@ -45,7 +45,10 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
     readonly model: string;
     readonly latencyMs: number;
   } | null>(null);
-  const [aiSummaryError, setAiSummaryError] = useState<string | null>(null);
+  const [aiSummaryError, setAiSummaryError] = useState<{
+    readonly message: string;
+    readonly techDetail?: string;
+  } | null>(null);
   const [undoSummarySnapshot, setUndoSummarySnapshot] = useState<{
     readonly projectId: string;
     readonly notes: string;
@@ -148,27 +151,39 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
     setAiSummaryError(null);
     setAiSummaryMeta(null);
     try {
-      const { draftFormalEngineeringSummary } = await import("@core/ai/gapgptClient");
-      const res = await draftFormalEngineeringSummary({
-        project: activeProject,
-        sheets: includedSheets,
-        language: reportLang,
-        settings: readAiSettings(),
-        apiKey: readStoredApiKey(),
-      });
-      updateProject(targetProjectId, { notes: res.content });
-      setIncludeNotes(true);
-      if (activeProjectIdRef.current === targetProjectId) {
-        if (prevNotes.trim().length > 0) {
-          setUndoSummarySnapshot({ projectId: targetProjectId, notes: prevNotes });
-        } else {
-          setUndoSummarySnapshot(null);
+      const { draftFormalEngineeringSummary, formatLocalizedAiError } = await import(
+        "@core/ai/gapgptClient"
+      );
+      try {
+        const res = await draftFormalEngineeringSummary({
+          project: activeProject,
+          sheets: includedSheets,
+          language: reportLang,
+          settings: readAiSettings(),
+          apiKey: readStoredApiKey(),
+        });
+        updateProject(targetProjectId, { notes: res.content });
+        setIncludeNotes(true);
+        if (activeProjectIdRef.current === targetProjectId) {
+          if (prevNotes.trim().length > 0) {
+            setUndoSummarySnapshot({ projectId: targetProjectId, notes: prevNotes });
+          } else {
+            setUndoSummarySnapshot(null);
+          }
+          setAiSummaryMeta({ model: res.model, latencyMs: res.latencyMs });
         }
-        setAiSummaryMeta({ model: res.model, latencyMs: res.latencyMs });
+      } catch (err) {
+        if (activeProjectIdRef.current === targetProjectId) {
+          setAiSummaryError(formatLocalizedAiError(err, locale));
+        }
       }
-    } catch (err) {
+    } catch {
       if (activeProjectIdRef.current === targetProjectId) {
-        setAiSummaryError(err instanceof Error ? err.message : "Failed to draft summary.");
+        setAiSummaryError({
+          message: isRtl
+            ? "بارگذاری ماژول دستیار هوش مصنوعی ناموفق بود."
+            : "Could not load the AI summary module.",
+        });
       }
     } finally {
       if (activeProjectIdRef.current === targetProjectId) {
@@ -419,9 +434,27 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
                 </div>
               ) : null}
               {aiSummaryError ? (
-                <p role="alert" className="text-[11px] text-status-danger">
-                  {renderBidiProse(aiSummaryError, isRtl)}
-                </p>
+                <div
+                  role="alert"
+                  className="metra-border border-status-danger bg-surface-recessed rounded-[var(--radius-control)] px-2.5 py-1.5 text-[11px] text-status-danger flex items-start justify-between gap-2"
+                >
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span>{renderBidiProse(aiSummaryError.message, isRtl)}</span>
+                    {aiSummaryError.techDetail ? (
+                      <TechValue className="rounded metra-border border-status-danger/40 bg-surface px-1.5 py-0.5 text-[10px]">
+                        {aiSummaryError.techDetail}
+                      </TechValue>
+                    ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAiSummaryError(null)}
+                    aria-label={isRtl ? "بستن خطا" : "Dismiss error"}
+                    className="shrink-0 rounded p-0.5 hover:bg-surface text-status-danger cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
               ) : null}
             </div>
 

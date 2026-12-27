@@ -11,10 +11,16 @@ export interface SlideDrawerProps {
   readonly title: string;
   readonly subtitle?: string;
   readonly side?: "start" | "end";
+  readonly size?: "md" | "lg";
   readonly widthClass?: string;
   readonly children: ReactNode;
   readonly footer?: ReactNode;
 }
+
+const SIZE_WIDTH_MAP = {
+  md: "w-full max-w-md",
+  lg: "w-full sm:max-w-[560px] lg:max-w-[640px]",
+} as const;
 
 export function SlideDrawer({
   open,
@@ -22,10 +28,12 @@ export function SlideDrawer({
   title,
   subtitle,
   side = "end",
-  widthClass = "w-full max-w-md",
+  size = "md",
+  widthClass,
   children,
   footer,
 }: SlideDrawerProps) {
+  const resolvedWidth = widthClass ?? SIZE_WIDTH_MAP[size];
   const { t, dict, isRtl } = useI18n();
   const titleId = useId();
   const overlayId = useId();
@@ -74,7 +82,7 @@ export function SlideDrawer({
         className="fixed inset-0 bg-black/60 metra-transition"
       />
       <aside
-        className={`metra-surface-elevated metra-overlay-panel metra-drawer-panel fixed top-0 bottom-0 ${edgeClasses} z-10 ${widthClass} flex flex-col`}
+        className={`metra-surface-elevated metra-overlay-panel metra-drawer-panel fixed top-0 bottom-0 ${edgeClasses} z-10 ${resolvedWidth} flex flex-col`}
       >
         <header className="flex items-start justify-between gap-3 metra-border-b border-border px-4 py-3.5">
           <div className="min-w-0">

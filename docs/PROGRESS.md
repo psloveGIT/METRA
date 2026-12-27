@@ -12,7 +12,7 @@
 | **Phase 5** | Coatings, RAL Palette & Reference Wiki (`coatings`, `reference-wiki`) | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR PHASE 5.5) | Signed Off (2026-12-25) |
 | **Phase 5.5** | Process, Power-Plant & Factory Equipment (`plant-equipment` / `MOD-09`) | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR PHASE 6) | Signed Off (2026-12-26) |
 | **Phase 6** | Project Workbench & Bilingual PDF Export (`workbench` / `MOD-08` — all 8 modules) | `APPROVED / COMPLETE — RELEASED v1.0.0 (2026-12-26)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR v1.0 RELEASE) | Signed Off — v1.0.0 Release (2026-12-26) |
-| **Phase 7A** | Bilingual Engineering AI Copilot (GapGPT Architecture, Nameplate Vision, Voice STT & `MOD-08` Writer) | `PHASE 7A: READY FOR RE-AUDIT (STOP POINT 7A)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Remediation Pass Complete (STOP POINT 7A) | Pending |
+| **Phase 7A** | Bilingual Engineering AI Copilot (GapGPT Architecture, Nameplate Vision, Voice STT & `MOD-08` Writer) | `PHASE 7A: READY FOR FINAL RE-AUDIT (STOP POINT 7A)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Remediation + Live-Test Polish (`QA-113`–`QA-119`) | Pending |
 
 ---
 
@@ -355,7 +355,33 @@
 ---
 
 ## Phase 7A Verification Notes (METRA v2.0 Milestone 1 — GapGPT AI Copilot, Nameplate Vision, Voice STT & `MOD-08` Summary Writer)
-- **2026-12-27 (Phase 7A Remediation Pass — All 14 Audit Findings Cleared: 6 MAJOR, 6 MINOR, 2 ADVISORY — `PHASE 7A: READY FOR RE-AUDIT (STOP POINT 7A)`):**
+- **2026-12-27 (Phase 7A Live-Test Polish Pass — `QA-113` through `QA-119` Cleared — `PHASE 7A: READY FOR FINAL RE-AUDIT (STOP POINT 7A)`):**
+  - **`QA-113` (Same-Route & Partial-Parameter Calculator Handoff):** Updated `useHashRoute.ts` with monotonic `routeHandoffSeq` and synchronous `metra:route-refresh` dispatch (deduping duplicate `hashchange` updates). Wired `lastAppliedSigRef` (`${search}|${refreshTick}`) into `MOD-05` (`electrical/View.tsx`), `MOD-09` (`plant-equipment/View.tsx`, also accepting pump params when `!tab`), and `MOD-04` (`instrumentation/View.tsx`) so any partial subset (`v=460` alone while already on `#/electrical?tab=power&kw=45&v=400&pf=0.85`) updates immediately without overwriting later manual edits. Upgraded `cleanNumericParam()` in `nameplate.ts` to extract positive leading decimals from unit-suffixed strings (e.g. `"460 V"` → `v=460`). Locked with E2E regression test in `e2e/phase7a-ai-copilot.spec.ts`.
+  - **`QA-114` (Zero-Dependency Safe Markdown + Math Formatter):** Added `apps/web/src/core/ai/AiMessageContent.tsx` (zero `dangerouslySetInnerHTML`, zero external deps) converting stray LaTeX blocks (`\[...\]`, `$$...$$`, `\(...\)`) and nested `\frac`/`\sqrt`/Greek/exponent tokens into clean Unicode equation callout boxes (`S = √(I² · t) / k`, `I = P / (√3 · V · cosφ · η)`), plus `**bold**`, inline `` `code` ``, headings, and lists with strict BiDi and zero `font-mono` on Persian. Updated Copilot system prompt to request clean Unicode math directly. Locked with unit tests & E2E assertions.
+  - **`QA-115` & `QA-119` (Route Timeouts, Alternating-Turn Sanitizer & Localized Errors):** Replaced flat timeout with route-specific budgets in `config.ts` (`health_check_and_json`: `20 s`; `copilot_default`/`iran_backup_and_light`/`formal_qa_writer`: `45 s`; `vision_routine`/`vision_heavy_ocr`/`stt_voice`: `60 s`; `deep_reasoning`: `90 s`). Added `sanitizeChatHistory()` enforcing strict `user → assistant → ... → user` alternation and rolled back failed user bubbles on error so `deepseek-reasoner` never hits HTTP 400 on orphaned turns. Added `bad-request` mapping and `formatLocalizedAiError()` rendering natural Persian/English copy + `<TechValue>` pill (`HTTP 400`, `Timeout · 45 s`) + dismiss `×` button across Chat, Nameplate, Settings, and `MOD-08`, auto-clearing errors on new actions/tab switches/clears.
+  - **`QA-116` (Deterministic Imperial-to-SI Conversion):** Added `powerHp`, `flowGpm`, `pressurePsi`, `headFt`, `temperatureF` to `NameplateExtractionSchema` and Vision prompt; added `applyDeterministicImperialConversions()` in `nameplate.ts` converting missing SI fields via 40-digit `EngineeringDecimal` (`NIST SP 811`: `15 HP → 11.19 kW`, `10 GPM → 2.27 m³/h`, `2050 PSI → 141.34 bar`, `100 ft → 30.48 m`, `140 °F → 60 °C`) with transparent conversion notes appended to `notes`.
+  - **`QA-117` (Compact Extracted-First Nameplate Form):** Split Nameplate verification card into populated primary fields (always visible alongside `equipmentType`), immediately followed by 1-click **Send to Calculator** & **Save to Project**, notes, and a collapsed-by-default toggle (`nameplate-toggle-empty-fields`) for empty fields. Deduplicated `Speed` / `RPM` label vs unit badge.
+  - **`QA-118` (Wider Desktop AI Drawer & Spacious Route Cards):** Added optional `size?: "md" | "lg"` (`lg`: `w-full sm:max-w-[560px] lg:max-w-[640px]`) to `SlideDrawer.tsx` without altering `ComparisonDrawer`/`DisplayControlsDrawer`. Replaced the cramped 4-column locked-route table in `AiSettingsPanel.tsx` with clean responsive 2-line route cards displaying route ID, timeout pill, purpose, primary → fallback model pills, and `max_tokens`/`STT` pill.
+  - **Fresh Verification Gates (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`GITHUB_ACTIONS=true`, `base: '/METRA/'`): **PASSED** (`4646 ms`, Vite `878 ms`, 0 warnings; `index-DJEOAzOe.js`: **`104.08 kB` raw / `31.54 kB` gzip** [ceiling `<= 106 kB` / `<= 32 kB`]; lazy `AiCopilotDrawer-IpN3aDkv.js`: `51.24 kB` / `14.81 kB` gz; lazy `gapgptClient-BgscX015.js`: `30.91 kB` / `11.95 kB` gz; lazy `exportPdf-Dgy-NPZi.js`: `16.69 kB` / `6.93 kB` gz; **65 unique SW precache entries / 2313.11 KiB**, 0 duplicates; `/METRA/` verified in `dist/index.html`, `manifest.webmanifest`, `sw.js`; **zero eager `<link rel="modulepreload">` for any AI or lazy dataset chunk**).
+    - `guard:sources`: **PASSED** (`254 ms`, **284 files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check`: **PASSED** (`348 ms`, `biome check` across **312 files in 130 ms**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`15573 ms`, strict `tsc --noEmit` across `@metra/engineering-core`, `@metra/standards-data`, and `@metra/web` `tsconfig.json`, `tsconfig.node.json`, `tsconfig.test.json`).
+    - `test`: **PASSED** (`2180 ms`, **31 test files / 156 tests** in `1.64 s`, incl. `ai.test.ts` (16), `pdfPackager.test.ts` (6), and `isolation.test.ts`).
+    - `build` (local `base: '/'` restored): **PASSED** (`4587 ms`, Vite `890 ms`, 0 warnings; `index-2R5kk1g6.js`: **`104.06 kB` raw / `31.54 kB` gzip**; **65 SW precache entries / 2312.94 KiB**).
+    - `test:e2e`: **PASSED** (`26072 ms`, **37/37 Playwright E2E specs** in `25.4 s`).
+  - **Exact Owner `cmd.exe` Verification Commands:**
+    ```cmd
+    cd /d C:\Users\Arash\Projects\METRA-v1
+    pnpm run build:pages
+    pnpm run guard:sources
+    pnpm check
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    pnpm test:e2e
+    ```
+- **2026-12-27 (Phase 7A Remediation Pass — All 14 Audit Findings Cleared — superseded by Live-Test Polish Pass above):**
   - **MAJOR Fixes (`M-01`–`M-06`):**
     - `M-01` (`apps/web/src/core/ai/storage.ts`, `AiCopilotDrawer.tsx`): Refactored `appendAiMessages()` to return `AiStorageResult<AiMessageRecord[]>` (`ok`/`data`/`error`); on IndexedDB failure, `AiCopilotDrawer` merges new turns into existing in-memory `messages` (deduplicated by `id`, bounded to `50`) instead of wiping history, and displays a subtle non-blocking `ai-storage-warning` notice.
     - `M-02` (`NameplateScannerTab.tsx`, `nameplate.ts`): Removed `.trim()` from controlled `<input>` `onChange` so multi-word fields (`ABB Group`, `Siemens AG`, `M3BP 280SMA`, `Ex db IIC T4 Gb`, `ASTM A312 TP316L`, `Class 300`) accept spaces freely; trimmed on `onBlur` and defensively inside `buildNameplateHandoffTargets()` / `buildNameplateSnapshotDraft()`.

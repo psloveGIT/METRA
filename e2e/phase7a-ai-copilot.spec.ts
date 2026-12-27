@@ -187,7 +187,8 @@ test.describe("METRA Phase 7A — Bilingual Engineering AI Copilot (GapGPT)", ()
       }
 
       const reply = [
-        "Verify exact motor FLC in MOD-05 deterministic calculator (IEC 60034-1).",
+        "Verify exact motor **FLC** in MOD-05 deterministic calculator (`IEC 60034-1`).",
+        "\\[I = \\frac{P}{\\sqrt{3} \\cdot V \\cdot \\cos\\varphi \\cdot \\eta}\\]",
         "```metra-link",
         JSON.stringify({
           route: "/electrical?tab=power&kw=45&v=400&pf=0.88",
@@ -239,6 +240,11 @@ test.describe("METRA Phase 7A — Bilingual Engineering AI Copilot (GapGPT)", ()
 
     const linkBtn = page.getByTestId("ai-suggested-calc-link").last();
     await expect(linkBtn).toBeVisible();
+    await expect(page.getByTestId("ai-chat-messages")).toContainText("√3");
+    await expect(page.getByTestId("ai-chat-messages")).toContainText("cosφ");
+    const rawChatText = await page.getByTestId("ai-chat-messages").innerText();
+    expect(rawChatText).not.toContain("\\frac");
+    expect(rawChatText).not.toContain("\\[");
     await linkBtn.click();
 
     await expect(page).toHaveURL(/#\/electrical\?tab=power&kw=45&v=400&pf=0\.88/);
@@ -296,6 +302,25 @@ test.describe("METRA Phase 7A — Bilingual Engineering AI Copilot (GapGPT)", ()
         return;
       }
 
+      if (body.model === "gemini-3.8-flash") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            model: body.model,
+            choices: [
+              {
+                message: {
+                  role: "assistant",
+                  content: JSON.stringify({ equipmentType: "motor", voltageV: "460" }),
+                },
+              },
+            ],
+          }),
+        });
+        return;
+      }
+
       if (body.model === "claude-haiku-5-5") {
         await route.fulfill({
           status: 200,
@@ -345,6 +370,11 @@ test.describe("METRA Phase 7A — Bilingual Engineering AI Copilot (GapGPT)", ()
     await expect(page.getByTestId("nameplate-field-powerFactor")).toHaveValue("0.89");
     await expect(page.getByTestId("nameplate-field-ipRating")).toHaveValue("IP55");
 
+    // Empty fields are collapsed by default and expand on demand (QA-117)
+    await expect(page.getByTestId("nameplate-field-flowM3h")).toHaveCount(0);
+    await page.getByTestId("nameplate-toggle-empty-fields").click();
+    await expect(page.getByTestId("nameplate-field-flowM3h")).toBeVisible();
+
     // Verify spacebar works freely in multi-word editable fields (M-02 regression guard)
     const mfgInput = page.getByTestId("nameplate-field-manufacturer");
     await mfgInput.fill("ABB Group");
@@ -360,6 +390,24 @@ test.describe("METRA Phase 7A — Bilingual Engineering AI Copilot (GapGPT)", ()
     await expect(page.getByTestId("elec-kw-input")).toHaveValue("75");
     await expect(page.getByTestId("elec-voltage-input")).toHaveValue("400");
     await expect(page.getByTestId("elec-pf-input")).toHaveValue("0.89");
+
+    // QA-113 regression: same-route partial handoff (v=460 alone) updates Voltage while keeping kW
+    await page.goto("./#/electrical?tab=power&kw=45&v=400&pf=0.85");
+    await expect(page.getByTestId("elec-voltage-input")).toHaveValue("400");
+    await expect(page.getByTestId("elec-kw-input")).toHaveValue("45");
+    await page.keyboard.press("Alt+a");
+    await page.getByTestId("ai-drawer-tabs").getByRole("button").nth(1).click();
+    await page.getByTestId("nameplate-vision-mode").getByRole("button").nth(1).click();
+    await page.getByTestId("nameplate-file-input").setInputFiles({
+      name: "voltage-only.png",
+      mimeType: "image/png",
+      buffer: TINY_PNG,
+    });
+    await page.getByTestId("nameplate-scan-btn").click();
+    await expect(page.getByTestId("nameplate-field-voltageV")).toHaveValue("460");
+    await page.getByTestId("nameplate-handoff-electrical").click();
+    await expect(page.getByTestId("elec-voltage-input")).toHaveValue("460");
+    await expect(page.getByTestId("elec-kw-input")).toHaveValue("45");
 
     // Navigate to MOD-08 PDF Export, preserve existing note via 1-click Undo, then draft summary
     await page.goto("./#/workbench?tab=pdf");

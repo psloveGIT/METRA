@@ -7,7 +7,7 @@ import type {
   TemaRearCode,
   TemaShellCode,
 } from "@metra/engineering-core/plant-equipment";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PLANT_COPY, type PlantTabId } from "./copy";
 import { type PsvFormState, PsvSizingTab } from "./PsvSizingTab";
 import { type PumpFormState, PumpsApi610Tab } from "./PumpsApi610Tab";
@@ -176,8 +176,13 @@ export default function PlantEquipmentView() {
     angleDeg: "60",
   });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshTick re-applies repeated deep-link handoffs
+  const lastAppliedSigRef = useRef<string>(`${search}|${refreshTick}`);
+
   useEffect(() => {
+    const sig = `${search}|${refreshTick}`;
+    if (lastAppliedSigRef.current === sig) return;
+    lastAppliedSigRef.current = sig;
+
     const params = new URLSearchParams(search);
     const tab = params.get("tab");
     if (tab && (VALID_TABS as readonly string[]).includes(tab)) {
@@ -194,7 +199,7 @@ export default function PlantEquipmentView() {
     }
     const orifice = params.get("orifice");
     if (orifice) setPsvInitOrifice(orifice.toUpperCase());
-    if (tab === "pumps") {
+    if (tab === "pumps" || !tab) {
       const qVal = params.get("q");
       const hVal = params.get("h");
       const nVal = params.get("n");

@@ -2,12 +2,24 @@ import { useI18n } from "@core/i18n/useI18n";
 import { navigateToRoute } from "@core/router/useHashRoute";
 import { MicroLedStatus, renderBidiProse, SegmentedControl, TechValue } from "@core/ui";
 import { useWorkbench } from "@core/workbench";
-import { hasPersianOrArabic } from "@metra/engineering-core";
-import { ArrowUpRight, Camera, FolderPlus, ScanLine } from "lucide-react";
+import { hasPersianOrArabic, toPersianDigits } from "@metra/engineering-core";
+import {
+  ArrowUpRight,
+  Camera,
+  ChevronDown,
+  ChevronUp,
+  FolderPlus,
+  ScanLine,
+  X,
+} from "lucide-react";
 import { type ChangeEvent, useMemo, useState } from "react";
 import type { AiVisionMode } from "./config";
 import { AI_COPY } from "./copy";
-import { scanEquipmentNameplate } from "./gapgptClient";
+import {
+  formatLocalizedAiError,
+  type LocalizedAiError,
+  scanEquipmentNameplate,
+} from "./gapgptClient";
 import {
   buildNameplateHandoffTargets,
   buildNameplateSnapshotDraft,
@@ -30,33 +42,37 @@ export interface NameplateScannerTabProps {
   readonly onOpenSettings: () => void;
 }
 
-const EDITABLE_SPEC_FIELDS: readonly {
-  readonly key: keyof Pick<
-    NameplateExtraction,
-    | "tagNo"
-    | "manufacturer"
-    | "model"
-    | "serialNo"
-    | "powerKw"
-    | "voltageV"
-    | "currentA"
-    | "frequencyHz"
-    | "powerFactor"
-    | "rpm"
-    | "ipRating"
-    | "atexMarking"
-    | "flowM3h"
-    | "headM"
-    | "pressureBar"
-    | "temperatureC"
-    | "nps"
-    | "pressureClass"
-    | "materialGrade"
-  >;
+type EditableSpecKey = keyof Pick<
+  NameplateExtraction,
+  | "tagNo"
+  | "manufacturer"
+  | "model"
+  | "serialNo"
+  | "powerKw"
+  | "voltageV"
+  | "currentA"
+  | "frequencyHz"
+  | "powerFactor"
+  | "rpm"
+  | "ipRating"
+  | "atexMarking"
+  | "flowM3h"
+  | "headM"
+  | "pressureBar"
+  | "temperatureC"
+  | "nps"
+  | "pressureClass"
+  | "materialGrade"
+>;
+
+interface EditableFieldDef {
+  readonly key: EditableSpecKey;
   readonly fa: string;
   readonly en: string;
   readonly unit?: string;
-}[] = [
+}
+
+const EDITABLE_SPEC_FIELDS: readonly EditableFieldDef[] = [
   { key: "tagNo", fa: "تگ تجهیز", en: "Tag No." },
   { key: "manufacturer", fa: "سازنده", en: "Manufacturer" },
   { key: "model", fa: "مدل", en: "Model" },
@@ -66,7 +82,7 @@ const EDITABLE_SPEC_FIELDS: readonly {
   { key: "currentA", fa: "جریان", en: "Current", unit: "A" },
   { key: "frequencyHz", fa: "فرکانس", en: "Frequency", unit: "Hz" },
   { key: "powerFactor", fa: "ضریب قدرت", en: "Power Factor" },
-  { key: "rpm", fa: "دور نامی", en: "RPM", unit: "rpm" },
+  { key: "rpm", fa: "دور نامی", en: "Speed", unit: "RPM" },
   { key: "ipRating", fa: "درجه حفاظت IP", en: "IP Rating" },
   { key: "atexMarking", fa: "نشانه‌گذاری ATEX", en: "ATEX Marking" },
   { key: "flowM3h", fa: "دبی", en: "Flow", unit: "m³/h" },
@@ -91,8 +107,10 @@ export function NameplateScannerTab({
 
   const [image, setImage] = useState<CompressedImageResult | null>(null);
   const [scanning, setScanning] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<LocalizedAiError | null>(null);
   const [extraction, setExtraction] = useState<NameplateExtraction | null>(null);
+  const [populatedKeys, setPopulatedKeys] = useState<ReadonlySet<EditableSpecKey>>(() => new Set());
+  const [showEmptyFields, setShowEmptyFields] = useState(false);
   const [scanMeta, setScanMeta] = useState<{
     readonly model: string;
     readonly latencyMs: number;
@@ -106,6 +124,19 @@ export function NameplateScannerTab({
     [extraction],
   );
 
+  const { primaryFields, emptyFields } = useMemo(() => {
+    const primary: EditableFieldDef[] = [];
+    const empty: EditableFieldDef[] = [];
+    for (const field of EDITABLE_SPEC_FIELDS) {
+      if (populatedKeys.has(field.key) || (extraction?.[field.key]?.trim().length ?? 0) > 0) {
+        primary.push(field);
+      } else {
+        empty.push(field);
+      }
+    }
+    return { primaryFields: primary, emptyFields: empty };
+  }, [extraction, populatedKeys]);
+
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -115,26 +146,27 @@ export function NameplateScannerTab({
     setSaveStorageWarning(null);
     const check = validateNameplateImageFile(file);
     if (!check.ok) {
-      setErrorMsg(
-        check.reason === "file-too-large"
-          ? isRtl
-            ? "حجم تصویر بیش از حد مجاز (20 MB) است."
-            : "Image file exceeds the 20 MB limit."
-          : isRtl
-            ? "فرمت فایل نامعتبر است؛ فقط فایل تصویر مجاز است."
-            : "Invalid file type; please select an image file.",
-      );
+      setErrorMsg({
+        message:
+          check.reason === "file-too-large"
+            ? isRtl
+              ? "حجم تصویر بیش از حد مجاز (20 MB) است."
+              : "Image file exceeds the 20 MB limit."
+            : isRtl
+              ? "فرمت فایل نامعتبر است؛ فقط فایل تصویر مجاز است."
+              : "Invalid file type; please select an image file.",
+      });
       return;
     }
     try {
       const compressed = await compressImageFileToJpegDataUrl(file, 1600, 0.85);
       setImage(compressed);
     } catch {
-      setErrorMsg(
-        isRtl
+      setErrorMsg({
+        message: isRtl
           ? "پردازش یا رمزگشایی فایل تصویر ناموفق بود."
           : "Could not decode or process the selected image file.",
-      );
+      });
     }
   };
 
@@ -143,6 +175,7 @@ export function NameplateScannerTab({
     setScanning(true);
     setErrorMsg(null);
     setSavedProjectId(null);
+    setSaveStorageWarning(null);
     try {
       const res = await scanEquipmentNameplate({
         imageDataUrl: image.dataUrl,
@@ -151,6 +184,15 @@ export function NameplateScannerTab({
         settings,
         apiKey,
       });
+      const nextPopulated = new Set<EditableSpecKey>();
+      for (const field of EDITABLE_SPEC_FIELDS) {
+        const val = res.extraction[field.key];
+        if (val && val.trim().length > 0) {
+          nextPopulated.add(field.key);
+        }
+      }
+      setPopulatedKeys(nextPopulated);
+      setShowEmptyFields(nextPopulated.size === 0);
       setExtraction(res.extraction);
       setScanMeta({
         model: res.model,
@@ -158,7 +200,7 @@ export function NameplateScannerTab({
         usedFallback: res.usedEndpointFallback || res.usedModelFallback,
       });
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Nameplate scan failed.");
+      setErrorMsg(formatLocalizedAiError(err, locale));
     } finally {
       setScanning(false);
     }
@@ -259,9 +301,24 @@ export function NameplateScannerTab({
         <div
           role="alert"
           data-testid="nameplate-error"
-          className="metra-border border-status-danger bg-surface-recessed rounded-[var(--radius-control)] px-3 py-2 text-xs text-status-danger"
+          className="metra-border border-status-danger bg-surface-recessed rounded-[var(--radius-control)] px-3 py-2 text-xs text-status-danger flex items-start justify-between gap-2"
         >
-          {renderBidiProse(errorMsg, isRtl)}
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span>{renderBidiProse(errorMsg.message, isRtl)}</span>
+            {errorMsg.techDetail ? (
+              <TechValue className="rounded metra-border border-status-danger/40 bg-surface px-1.5 py-0.5 text-[10px]">
+                {errorMsg.techDetail}
+              </TechValue>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={() => setErrorMsg(null)}
+            aria-label={isRtl ? "بستن خطا" : "Dismiss error"}
+            className="shrink-0 rounded p-0.5 hover:bg-surface text-status-danger cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </div>
       ) : null}
 
@@ -307,58 +364,45 @@ export function NameplateScannerTab({
             </select>
           </label>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {EDITABLE_SPEC_FIELDS.map((field) => {
-              const val = extraction[field.key] ?? "";
-              return (
-                <label key={field.key} className="flex flex-col gap-1 text-[11px] text-ink-muted">
-                  <span className="inline-flex items-center justify-between gap-1">
-                    <span>{renderBidiProse(isRtl ? field.fa : field.en, isRtl)}</span>
-                    {field.unit ? (
-                      <TechValue className="text-[10px]">{field.unit}</TechValue>
-                    ) : null}
-                  </span>
-                  <input
-                    type="text"
-                    dir={hasPersianOrArabic(val) ? "rtl" : "ltr"}
-                    data-testid={`nameplate-field-${field.key}`}
-                    value={val}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      setExtraction({
-                        ...extraction,
-                        [field.key]: raw.length > 0 ? raw : null,
-                      });
-                    }}
-                    onBlur={(e) => {
-                      const trimmed = e.target.value.trim();
-                      setExtraction((prev) =>
-                        prev ? { ...prev, [field.key]: trimmed || null } : prev,
-                      );
-                    }}
-                    className={`metra-control-border border-border focus:border-accent bg-surface-recessed rounded-[var(--radius-control)] px-2 py-1 text-xs text-ink outline-none ${
-                      hasPersianOrArabic(val) ? "" : "font-mono"
-                    }`.trim()}
-                  />
-                </label>
-              );
-            })}
-          </div>
-
-          <label className="flex flex-col gap-1 text-[11px] text-ink-muted">
-            <span>{isRtl ? "یادداشت پلاک" : "Notes"}</span>
-            <textarea
-              rows={2}
-              value={extraction.notes ?? ""}
-              onChange={(e) =>
-                setExtraction({
-                  ...extraction,
-                  notes: e.target.value || null,
-                })
-              }
-              className="metra-control-border border-border focus:border-accent bg-surface-recessed rounded-[var(--radius-control)] px-2 py-1.5 text-xs text-ink outline-none"
-            />
-          </label>
+          {primaryFields.length > 0 ? (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {primaryFields.map((field) => {
+                const val = extraction[field.key] ?? "";
+                return (
+                  <label key={field.key} className="flex flex-col gap-1 text-[11px] text-ink-muted">
+                    <span className="inline-flex items-center justify-between gap-1">
+                      <span>{renderBidiProse(isRtl ? field.fa : field.en, isRtl)}</span>
+                      {field.unit ? (
+                        <TechValue className="text-[10px]">{field.unit}</TechValue>
+                      ) : null}
+                    </span>
+                    <input
+                      type="text"
+                      dir={hasPersianOrArabic(val) ? "rtl" : "ltr"}
+                      data-testid={`nameplate-field-${field.key}`}
+                      value={val}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setExtraction({
+                          ...extraction,
+                          [field.key]: raw.length > 0 ? raw : null,
+                        });
+                      }}
+                      onBlur={(e) => {
+                        const trimmed = e.target.value.trim();
+                        setExtraction((prev) =>
+                          prev ? { ...prev, [field.key]: trimmed || null } : prev,
+                        );
+                      }}
+                      className={`metra-control-border border-border focus:border-accent bg-surface-recessed rounded-[var(--radius-control)] px-2 py-1 text-xs text-ink outline-none ${
+                        hasPersianOrArabic(val) ? "" : "font-mono"
+                      }`.trim()}
+                    />
+                  </label>
+                );
+              })}
+            </div>
+          ) : null}
 
           {handoffTargets.length > 0 ? (
             <div className="metra-border-t border-border pt-3 flex flex-col gap-2">
@@ -426,6 +470,95 @@ export function NameplateScannerTab({
                     : t(AI_COPY.nameplate.savedMsg)
                 }
               />
+            </div>
+          ) : null}
+
+          <label className="flex flex-col gap-1 text-[11px] text-ink-muted">
+            <span>
+              {isRtl ? "یادداشت پلاک و تبدیل‌های استاندارد" : "Notes & Standard Conversions"}
+            </span>
+            <textarea
+              rows={2}
+              value={extraction.notes ?? ""}
+              onChange={(e) =>
+                setExtraction({
+                  ...extraction,
+                  notes: e.target.value || null,
+                })
+              }
+              className="metra-control-border border-border focus:border-accent bg-surface-recessed rounded-[var(--radius-control)] px-2 py-1.5 text-xs text-ink outline-none"
+            />
+          </label>
+
+          {emptyFields.length > 0 ? (
+            <div className="metra-border-t border-border pt-2.5 flex flex-col gap-2">
+              <button
+                type="button"
+                data-testid="nameplate-toggle-empty-fields"
+                aria-expanded={showEmptyFields}
+                onClick={() => setShowEmptyFields((prev) => !prev)}
+                className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-ink-muted hover:text-ink inline-flex items-center justify-between gap-2 rounded-[var(--radius-control)] px-2.5 py-1.5 text-[11px] font-medium cursor-pointer"
+              >
+                <span>
+                  {isRtl
+                    ? showEmptyFields
+                      ? `مخفی کردن فیلدهای خالی (${toPersianDigits(String(emptyFields.length))})`
+                      : `+ نمایش فیلدهای خالی (${toPersianDigits(String(emptyFields.length))})`
+                    : showEmptyFields
+                      ? `Hide empty fields (${emptyFields.length})`
+                      : `+ Show empty fields (${emptyFields.length})`}
+                </span>
+                {showEmptyFields ? (
+                  <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+              </button>
+              {showEmptyFields ? (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {emptyFields.map((field) => {
+                    const val = extraction[field.key] ?? "";
+                    return (
+                      <label
+                        key={field.key}
+                        className="flex flex-col gap-1 text-[11px] text-ink-muted"
+                      >
+                        <span className="inline-flex items-center justify-between gap-1">
+                          <span>{renderBidiProse(isRtl ? field.fa : field.en, isRtl)}</span>
+                          {field.unit ? (
+                            <TechValue className="text-[10px]">{field.unit}</TechValue>
+                          ) : null}
+                        </span>
+                        <input
+                          type="text"
+                          dir={hasPersianOrArabic(val) ? "rtl" : "ltr"}
+                          data-testid={`nameplate-field-${field.key}`}
+                          value={val}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            if (raw.length > 0) {
+                              setPopulatedKeys((prev) => new Set(prev).add(field.key));
+                            }
+                            setExtraction({
+                              ...extraction,
+                              [field.key]: raw.length > 0 ? raw : null,
+                            });
+                          }}
+                          onBlur={(e) => {
+                            const trimmed = e.target.value.trim();
+                            setExtraction((prev) =>
+                              prev ? { ...prev, [field.key]: trimmed || null } : prev,
+                            );
+                          }}
+                          className={`metra-control-border border-border focus:border-accent bg-surface-recessed rounded-[var(--radius-control)] px-2 py-1 text-xs text-ink outline-none ${
+                            hasPersianOrArabic(val) ? "" : "font-mono"
+                          }`.trim()}
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
           ) : null}
         </section>

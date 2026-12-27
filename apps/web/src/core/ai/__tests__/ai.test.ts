@@ -4,25 +4,30 @@ import {
   type WorkspaceBackupPayload,
 } from "@metra/engineering-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { convertLatexToUnicode, parseAiMessageBlocks } from "../AiMessageContent";
 import {
   assertAllowedModel,
   BANNED_MODELS,
+  getRouteTimeoutMs,
   isBannedModel,
   METRA_AI_LOCKED_CONFIG,
   METRA_HEALTH_CHECK_TOKEN,
   normalizeBaseUrl,
 } from "../config";
 import {
-  type AiClientError,
+  AiClientError,
   buildChatRequestBody,
   draftFormalEngineeringSummary,
   type FetchLike,
+  formatLocalizedAiError,
   parseCopilotSuggestedLink,
   runAiHealthCheck,
+  sanitizeChatHistory,
   sendAiChatCompletion,
   transcribeAudioWithWhisper,
 } from "../gapgptClient";
 import {
+  applyDeterministicImperialConversions,
   buildNameplateHandoffTargets,
   buildNameplateSnapshotDraft,
   parseNameplateExtractionJson,
@@ -535,5 +540,99 @@ describe("Phase 7A — METRA Engineering AI (GapGPT Locked Architecture)", () =>
 
     clearStoredApiKey();
     expect(readStoredApiKey()).toBe("");
+  });
+
+  it("enforces route-specific timeouts, alternates chat history, and localizes errors (QA-115/QA-119)", () => {
+    expect(getRouteTimeoutMs("health_check_and_json")).toBe(20_000);
+    expect(getRouteTimeoutMs("copilot_default")).toBe(45_000);
+    expect(getRouteTimeoutMs("iran_backup_and_light")).toBe(45_000);
+    expect(getRouteTimeoutMs("formal_qa_writer")).toBe(45_000);
+    expect(getRouteTimeoutMs("vision_routine")).toBe(60_000);
+    expect(getRouteTimeoutMs("vision_heavy_ocr")).toBe(60_000);
+    expect(getRouteTimeoutMs("stt_voice")).toBe(60_000);
+    expect(getRouteTimeoutMs("deep_reasoning")).toBe(90_000);
+
+    const sanitized = sanitizeChatHistory(
+      [
+        { role: "assistant", content: "Orphan leading reply" },
+        { role: "user", content: "First question" },
+        { role: "user", content: "Second consecutive question" },
+        { role: "assistant", content: "Answer 1" },
+        { role: "assistant", content: "   " },
+        { role: "user", content: "Orphan failed user question" },
+      ],
+      "Fresh retry question",
+    );
+    expect(sanitized.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(sanitized[0]?.content).toBe("Second consecutive question");
+    expect(sanitized[2]?.content).toBe("Fresh retry question");
+
+    const faTimeout = formatLocalizedAiError(
+      new AiClientError(
+        "timeout",
+        "Request timed out after 45000 ms.",
+        undefined,
+        "Timeout · 45 s",
+      ),
+      "fa",
+    );
+    expect(faTimeout.message).not.toContain("Request timed out");
+    expect(faTimeout.techDetail).toBe("Timeout · 45 s");
+
+    const enBadReq = formatLocalizedAiError(
+      new AiClientError("bad-request", "bad req", 400, "HTTP 400"),
+      "en",
+    );
+    expect(enBadReq.techDetail).toBe("HTTP 400");
+  });
+
+  it("converts stray LaTeX formulas to clean Unicode and parses safe markdown blocks (QA-114)", () => {
+    expect(convertLatexToUnicode("S = \\frac{\\sqrt{I^2 \\cdot t}}{k}")).toBe("S = √(I² · t) / k");
+    expect(
+      convertLatexToUnicode("I = \\frac{P}{\\sqrt{3} \\cdot V \\cdot \\cos\\varphi \\cdot \\eta}"),
+    ).toBe("I = P / (√3 · V · cosφ · η)");
+
+    const blocks = parseAiMessageBlocks(
+      [
+        "### Motor Check",
+        "Use **IEC 60034-1** with `400 V` supply.",
+        "\\[I = \\frac{P}{\\sqrt{3} \\cdot V \\cdot \\cos\\varphi \\cdot \\eta}\\]",
+        "- Verify `cosφ`",
+        "- Run MOD-05",
+      ].join("\n"),
+    );
+    expect(blocks.some((b) => b.kind === "heading" && b.text === "Motor Check")).toBe(true);
+    expect(blocks.some((b) => b.kind === "math" && b.text === "I = P / (√3 · V · cosφ · η)")).toBe(
+      true,
+    );
+    expect(blocks.some((b) => b.kind === "ul" && b.items.length === 2)).toBe(true);
+  });
+
+  it("converts imperial nameplate values deterministically via EngineeringDecimal (QA-116)", () => {
+    const parsed = parseNameplateExtractionJson(
+      JSON.stringify({
+        equipmentType: "pump",
+        powerHp: "15",
+        flowGpm: "10",
+        pressurePsi: "2050",
+        headFt: "100",
+        temperatureF: "140",
+        voltageV: "460 V",
+      }),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    const { extraction, conversions } = applyDeterministicImperialConversions(parsed.data);
+    expect(extraction.powerKw).toBe("11.19");
+    expect(extraction.flowM3h).toBe("2.27");
+    expect(extraction.pressureBar).toBe("141.34");
+    expect(extraction.headM).toBe("30.48");
+    expect(extraction.temperatureC).toBe("60");
+    expect(conversions).toHaveLength(5);
+    expect(extraction.notes).toContain("NIST SP 811");
+
+    const handoffs = buildNameplateHandoffTargets({ ...extraction, voltageV: "460 V" });
+    expect(handoffs.some((h) => h.route.includes("v=460"))).toBe(true);
   });
 });

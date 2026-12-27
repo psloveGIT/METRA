@@ -2,9 +2,10 @@ import type { CalculationSnapshotDraft } from "@core/workbench";
 import {
   type BilingualText,
   type CalculationFieldItem,
+  dec,
   hasPersianOrArabic,
   ISO_7200_STANDARD_REF,
-  normalizeNumericInput,
+  toLatinDigits,
 } from "@metra/engineering-core";
 import {
   extractJsonObjectFromText,
@@ -15,6 +16,8 @@ import {
   type ParseNameplateResult,
   parseNameplateExtractionJson,
 } from "@metra/engineering-core/ai";
+
+type DecValue = ReturnType<typeof dec>;
 
 export {
   extractJsonObjectFromText,
@@ -51,11 +54,116 @@ function cleanOpt(val: string | null): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+const LEADING_POSITIVE_DECIMAL_RE = /^\d+(?:\.\d+)?/;
+
 function cleanNumericParam(val: string | null): string | null {
   const raw = cleanOpt(val);
   if (!raw) return null;
-  const normalized = normalizeNumericInput(raw);
-  return /^\d+(?:\.\d+)?$/.test(normalized) ? normalized : null;
+  let cleaned = toLatinDigits(raw).replace(/٬/g, ",").replace(/[−–—]/g, "-").trim();
+  if (cleaned.includes(",") && !cleaned.includes(".")) {
+    const thousandsMatch = cleaned.match(/^(\d{1,3}(?:,\d{3})+)(?:\s|$)/);
+    if (thousandsMatch?.[1]) {
+      cleaned = cleaned.replace(thousandsMatch[1], thousandsMatch[1].replace(/,/g, ""));
+    } else {
+      cleaned = cleaned.replace(",", ".");
+    }
+  } else if (cleaned.includes(",") && cleaned.includes(".")) {
+    cleaned = cleaned.replace(/,/g, "");
+  }
+  const match = cleaned.match(LEADING_POSITIVE_DECIMAL_RE);
+  if (!match?.[0]) return null;
+  return Number(match[0]) > 0 ? match[0] : null;
+}
+
+// Exact NIST SP 811 conversion factors applied deterministically via 40-digit EngineeringDecimal
+const KW_PER_HP_MECH = "0.74569987158227022";
+const M3H_PER_US_GPM = "0.22712470704";
+const BAR_PER_PSI = "0.06894757293168361";
+const M_PER_FT = "0.3048";
+
+function formatDeterministicSi(value: DecValue): string {
+  const decimals = !value.isZero() && value.abs().lt("0.1") ? 4 : 2;
+  const fixed = value.toFixed(decimals);
+  return fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
+}
+
+function parseFiniteDecimal(raw: string | null, requirePositive = false): DecValue | null {
+  const cleaned = cleanOpt(raw);
+  if (!cleaned) return null;
+  let normalized = toLatinDigits(cleaned).replace(/٬/g, ",").replace(/[−–—]/g, "-").trim();
+  if (normalized.includes(",") && !normalized.includes(".")) {
+    normalized = normalized.replace(",", ".");
+  } else if (normalized.includes(",") && normalized.includes(".")) {
+    normalized = normalized.replace(/,/g, "");
+  }
+  const match = normalized.match(/^[+-]?\d+(?:\.\d+)?/);
+  if (!match?.[0]) return null;
+  const d = dec(match[0]);
+  if (!d.isFinite()) return null;
+  if (requirePositive && d.lte(0)) return null;
+  return d;
+}
+
+export function applyDeterministicImperialConversions(data: NameplateExtraction): {
+  readonly extraction: NameplateExtraction;
+  readonly conversions: readonly string[];
+} {
+  let { powerKw, flowM3h, pressureBar, headM, temperatureC, notes } = data;
+  const conversions: string[] = [];
+
+  if (!cleanOpt(powerKw)) {
+    const hp = parseFiniteDecimal(data.powerHp, true);
+    if (hp) {
+      const converted = formatDeterministicSi(hp.times(KW_PER_HP_MECH));
+      powerKw = converted;
+      conversions.push(`${hp.toString()} HP → ${converted} kW (NIST SP 811)`);
+    }
+  }
+  if (!cleanOpt(flowM3h)) {
+    const gpm = parseFiniteDecimal(data.flowGpm, true);
+    if (gpm) {
+      const converted = formatDeterministicSi(gpm.times(M3H_PER_US_GPM));
+      flowM3h = converted;
+      conversions.push(`${gpm.toString()} GPM → ${converted} m³/h (NIST SP 811)`);
+    }
+  }
+  if (!cleanOpt(pressureBar)) {
+    const psi = parseFiniteDecimal(data.pressurePsi, true);
+    if (psi) {
+      const converted = formatDeterministicSi(psi.times(BAR_PER_PSI));
+      pressureBar = converted;
+      conversions.push(`${psi.toString()} PSI → ${converted} bar (NIST SP 811)`);
+    }
+  }
+  if (!cleanOpt(headM)) {
+    const ft = parseFiniteDecimal(data.headFt, true);
+    if (ft) {
+      const converted = formatDeterministicSi(ft.times(M_PER_FT));
+      headM = converted;
+      conversions.push(`${ft.toString()} ft → ${converted} m (NIST SP 811)`);
+    }
+  }
+  if (!cleanOpt(temperatureC)) {
+    const degF = parseFiniteDecimal(data.temperatureF, false);
+    if (degF) {
+      const converted = formatDeterministicSi(degF.minus("32").times("5").div("9"));
+      temperatureC = converted;
+      conversions.push(`${degF.toString()} °F → ${converted} °C (NIST SP 811)`);
+    }
+  }
+
+  if (conversions.length > 0) {
+    const existing = cleanOpt(notes) ?? "";
+    const additions = conversions.filter((line) => !existing.includes(line));
+    if (additions.length > 0) {
+      notes = existing ? `${existing}\n${additions.join("\n")}` : additions.join("\n");
+    }
+  }
+
+  return {
+    extraction: { ...data, powerKw, flowM3h, pressureBar, headM, temperatureC, notes },
+    conversions,
+  };
 }
 
 export interface CompressedImageResult {
