@@ -162,6 +162,43 @@ export function CalculationSheetDocument({
         </div>
       </header>
 
+      {/* Executive Summary / Project Notes */}
+      {includeNotes && project.notes.trim() ? (
+        <section
+          data-testid="iso7200-project-summary"
+          className="metra-print-card mb-4 rounded border border-slate-300 bg-slate-50 p-3"
+        >
+          <h3 className="mb-1 text-[11px] font-bold tracking-wider text-slate-700 uppercase">
+            {biLabel("Executive Summary / Project Notes", "خلاصه فنی و یادداشت پروژه", language)}
+          </h3>
+          <div className="flex flex-col gap-2">
+            {(() => {
+              const seen = new Map<string, number>();
+              return project.notes
+                .split(/\r?\n/)
+                .map((p) => p.trim())
+                .filter((p) => p.length > 0)
+                .map((para) => {
+                  const occ = (seen.get(para) ?? 0) + 1;
+                  seen.set(para, occ);
+                  const paraIsRtl = hasPersianOrArabic(para);
+                  return (
+                    <p
+                      key={`summary-p-${para}-${occ}`}
+                      dir={paraIsRtl ? "rtl" : "ltr"}
+                      className={`text-xs leading-relaxed text-slate-800 ${
+                        paraIsRtl ? "text-right" : "text-left"
+                      }`}
+                    >
+                      {renderBidiProse(para, paraIsRtl)}
+                    </p>
+                  );
+                });
+            })()}
+          </div>
+        </section>
+      ) : null}
+
       {/* Calculation Cards */}
       <div className="flex flex-col gap-4">
         {sheets.length === 0 ? (

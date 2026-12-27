@@ -108,4 +108,37 @@ describe("Zero-Coupling Module Registry Isolation", () => {
       }
     }
   });
+
+  it("forbids eager static imports of lazy AI client/UI modules outside src/core/ai", () => {
+    const lazyAiSpecifiers = [
+      "@core/ai/gapgptClient",
+      "@core/ai/AiCopilotDrawer",
+      "@core/ai/NameplateScannerTab",
+      "@core/ai/AiSettingsPanel",
+      "@metra/engineering-core/ai",
+    ];
+    const staticImportRe = /(?:^|\n)\s*import(?!\s+type\b)[\s\S]*?\bfrom\s+["']([^"']+)["']/g;
+    const aiDir = path.join(CORE_DIR, "ai");
+
+    const targets = [
+      ...walkSourceFiles(CORE_DIR).filter((f) => !f.startsWith(aiDir) && !f.endsWith(".test.ts")),
+      ...walkSourceFiles(MODULES_DIR).filter((f) => !f.endsWith(".test.ts")),
+    ];
+
+    for (const file of targets) {
+      const content = fs.readFileSync(file, "utf8");
+      for (const match of content.matchAll(staticImportRe)) {
+        const specifier = match[1] ?? "";
+        for (const forbidden of lazyAiSpecifiers) {
+          expect(specifier, `Eager AI import ${forbidden} found in ${file}`).not.toBe(forbidden);
+        }
+        expect(
+          /(?:^|\/)(?:gapgptClient|AiCopilotDrawer|NameplateScannerTab|AiSettingsPanel)$/.test(
+            specifier,
+          ),
+          `Eager relative AI import ${specifier} found in ${file}`,
+        ).toBe(false);
+      }
+    }
+  });
 });

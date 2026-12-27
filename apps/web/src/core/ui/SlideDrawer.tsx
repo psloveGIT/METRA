@@ -2,6 +2,7 @@ import { useI18n } from "@core/i18n/useI18n";
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { renderBidiProse } from "./BidiText";
 import { isTopOverlay, pushOverlay, removeOverlay } from "./overlayStack";
 
 export interface SlideDrawerProps {
@@ -25,7 +26,7 @@ export function SlideDrawer({
   children,
   footer,
 }: SlideDrawerProps) {
-  const { t, dict } = useI18n();
+  const { t, dict, isRtl } = useI18n();
   const titleId = useId();
   const overlayId = useId();
   const onCloseRef = useRef(onClose);
@@ -78,9 +79,11 @@ export function SlideDrawer({
         <header className="flex items-start justify-between gap-3 metra-border-b border-border px-4 py-3.5">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-ink">
-              {title}
+              {renderBidiProse(title, isRtl)}
             </h2>
-            {subtitle ? <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mt-0.5 text-xs text-ink-muted">{renderBidiProse(subtitle, isRtl)}</p>
+            ) : null}
           </div>
           <button
             type="button"

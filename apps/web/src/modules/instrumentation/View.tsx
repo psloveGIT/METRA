@@ -69,7 +69,7 @@ function parseTabParam(raw: string | null): InstrumentationTabId {
 
 export default function InstrumentationView() {
   const { t } = useI18n();
-  const { search } = useHashRoute();
+  const { search, refreshTick } = useHashRoute();
 
   const initialParams = new URLSearchParams(search);
   const [activeTab, setActiveTab] = useState<InstrumentationTabId>(() =>
@@ -128,6 +128,7 @@ export default function InstrumentationView() {
     kksInput: initialParams.get("kks") ?? "10LBA10AA001",
   }));
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshTick re-applies repeated deep-link handoffs
   useEffect(() => {
     const params = new URLSearchParams(search);
     const tab = params.get("tab");
@@ -167,7 +168,7 @@ export default function InstrumentationView() {
     if (isa) setTagsForm((prev) => ({ ...prev, isaInput: isa }));
     const kks = params.get("kks");
     if (kks) setTagsForm((prev) => ({ ...prev, kksInput: kks }));
-  }, [search]);
+  }, [search, refreshTick]);
 
   return (
     <div className="flex flex-col gap-5">

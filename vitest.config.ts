@@ -61,6 +61,10 @@ export default defineConfig({
         ),
       },
       {
+        find: "@metra/engineering-core/ai",
+        replacement: path.resolve(import.meta.dirname, "packages/engineering-core/src/ai/index.ts"),
+      },
+      {
         find: "@metra/engineering-core",
         replacement: path.resolve(import.meta.dirname, "packages/engineering-core/src/index.ts"),
       },

@@ -21,6 +21,7 @@ export interface TranslationDictionary {
     readonly searchShortcut: string;
     readonly displayControls: BilingualText;
     readonly comparisonTray: BilingualText;
+    readonly aiCopilot: BilingualText;
     readonly offlineReadyBadge: BilingualText;
     readonly switchToEn: string;
     readonly switchToFa: string;
@@ -199,6 +200,7 @@ export const TRANSLATIONS: TranslationDictionary = {
     searchShortcut: "Ctrl+K",
     displayControls: { fa: "تنظیمات نمایش", en: "Display Controls" },
     comparisonTray: { fa: "سینی مقایسه", en: "Compare" },
+    aiCopilot: { fa: "دستیار AI", en: "AI Copilot" },
     offlineReadyBadge: { fa: "آفلاین PWA", en: "Offline PWA" },
     switchToEn: "EN",
     switchToFa: "FA",

@@ -2,6 +2,7 @@ import { type CalculationSheet, ISO_7200_STANDARD_REF } from "@metra/engineering
 import { describe, expect, it } from "vitest";
 import {
   isolatePdfLtrRuns,
+  measureProjectNotesLayout,
   paginateCalculationSheets,
   splitOversizedSheet,
 } from "./canvasRenderer";
@@ -144,5 +145,26 @@ describe("pdfPackager (zero-dependency PDF-1.4 A4 writer)", () => {
       "\u2066MTR-PRJ-001\u2069 — پروژه نمونه",
     );
     expect(isolatePdfLtrRuns("آب دریا (< 50 °C)")).toBe("آب دریا \u2066(< 50 °C)\u2069");
+  });
+
+  it("preserves bilingual multi-paragraph Executive Summary separation and per-script alignment (M-06)", () => {
+    const layout = measureProjectNotesLayout(
+      null,
+      "English summary paragraph per ISO 7200.\n\nخلاصه فنی فارسی مطابق با استاندارد ISO 7200.",
+      true,
+      "both",
+    );
+    expect(layout.boxH).toBeGreaterThan(0);
+    expect(layout.lines.length).toBeGreaterThanOrEqual(2);
+    expect(layout.lines[0]?.align).toBe("left");
+    expect(layout.lines[0]?.isGapBefore).toBe(false);
+    const faLine = layout.lines.find((l) => l.align === "right");
+    expect(faLine).toBeDefined();
+    expect(faLine?.isGapBefore).toBe(true);
+    expect(faLine?.text).toContain("خلاصه فنی فارسی");
+
+    const disabled = measureProjectNotesLayout(null, "Some text\n\nمتن", false, "both");
+    expect(disabled.boxH).toBe(0);
+    expect(disabled.lines).toEqual([]);
   });
 });

@@ -12,6 +12,7 @@
 | **Phase 5** | Coatings, RAL Palette & Reference Wiki (`coatings`, `reference-wiki`) | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR PHASE 5.5) | Signed Off (2026-12-25) |
 | **Phase 5.5** | Process, Power-Plant & Factory Equipment (`plant-equipment` / `MOD-09`) | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR PHASE 6) | Signed Off (2026-12-26) |
 | **Phase 6** | Project Workbench & Bilingual PDF Export (`workbench` / `MOD-08` — all 8 modules) | `APPROVED / COMPLETE — RELEASED v1.0.0 (2026-12-26)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR v1.0 RELEASE) | Signed Off — v1.0.0 Release (2026-12-26) |
+| **Phase 7A** | Bilingual Engineering AI Copilot (GapGPT Architecture, Nameplate Vision, Voice STT & `MOD-08` Writer) | `PHASE 7A: READY FOR RE-AUDIT (STOP POINT 7A)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Remediation Pass Complete (STOP POINT 7A) | Pending |
 
 ---
 
@@ -350,3 +351,75 @@
     - `test`: **PASSED** (`2006 ms`, **30 test files / 132 tests**, incl. `workbench.test.ts` (4), `pdfPackager.test.ts` (3), and `quickTrigger.test.ts` (2)).
     - `build` (local `base: '/'` restored): **PASSED** (`4859 ms`, Vite `924 ms`, 0 warnings; `index-C8dJrR_e.js`: `100.02 kB` / `30.29 kB` gzip; **61 unique SW precache entries / 2117.95 KiB**).
     - `test:e2e`: **PASSED** (`21682 ms`, **33/33 Playwright E2E specs**: 29 prior specs updated to `9/9` + 4 new `phase6-workbench-pdf.spec.ts` covering `9/9`/`METRA-v1.0`, cross-module Save-to-Project + bookmark + reload persistence verifying `MTR-E2E-01` with zero stray `MTR-PRJ-001`, ISO 7200 FA/EN/Bilingual preview + real `.pdf` binary download `%PDF-1.`, JSON backup export + invalid JSON rejection, `Ctrl+K` non-collision incl. `23224 CC/W33` & `32010 X`, `390×844` mobile zero overflow across all 4 tabs, and true offline Service Worker check).
+
+---
+
+## Phase 7A Verification Notes (METRA v2.0 Milestone 1 — GapGPT AI Copilot, Nameplate Vision, Voice STT & `MOD-08` Summary Writer)
+- **2026-12-27 (Phase 7A Remediation Pass — All 14 Audit Findings Cleared: 6 MAJOR, 6 MINOR, 2 ADVISORY — `PHASE 7A: READY FOR RE-AUDIT (STOP POINT 7A)`):**
+  - **MAJOR Fixes (`M-01`–`M-06`):**
+    - `M-01` (`apps/web/src/core/ai/storage.ts`, `AiCopilotDrawer.tsx`): Refactored `appendAiMessages()` to return `AiStorageResult<AiMessageRecord[]>` (`ok`/`data`/`error`); on IndexedDB failure, `AiCopilotDrawer` merges new turns into existing in-memory `messages` (deduplicated by `id`, bounded to `50`) instead of wiping history, and displays a subtle non-blocking `ai-storage-warning` notice.
+    - `M-02` (`NameplateScannerTab.tsx`, `nameplate.ts`): Removed `.trim()` from controlled `<input>` `onChange` so multi-word fields (`ABB Group`, `Siemens AG`, `M3BP 280SMA`, `Ex db IIC T4 Gb`, `ASTM A312 TP316L`, `Class 300`) accept spaces freely; trimmed on `onBlur` and defensively inside `buildNameplateHandoffTargets()` / `buildNameplateSnapshotDraft()`.
+    - `M-03` (`NameplateScannerTab.tsx`, `nameplate.ts`): Added `validateNameplateImageFile()` enforcing image MIME/extension fallback and `20 MB` max size with localized bilingual FA/EN error messages; awaited `persistPromise` from `saveCalculation()` and displayed an amber in-memory-only warning if IndexedDB persistence fails.
+    - `M-04` (`voice.ts`, `AiCopilotDrawer.tsx`): Wrapped `MediaRecorder` creation/start in `try/catch` calling `stopTracks()` on failure; added `isOpenRef` / `isMountedRef` / `activeTabRef` guards canceling any late-resolving `startAudioRecorder()` stream immediately if the drawer closed, unmounted, or switched tabs during the mic permission prompt.
+    - `M-05` (`apps/web/src/modules/workbench/pdf/PdfExportTab.tsx`): Captured `targetProjectId` and `prevNotes` before awaiting `draftFormalEngineeringSummary()`, guarded `aiSummaryMeta`/`undoSummarySnapshot`/`aiSummaryError` against stale project switches via `activeProjectIdRef`, and added 1-click Undo (`wb-ai-summary-undo`) restoring prior user notes.
+    - `M-06` (`canvasRenderer.ts`, `CalculationSheetDocument.tsx`, `pdfPackager.test.ts`): Added `measureProjectNotesLayout()` splitting Executive Summary on `/\r?\n/` with per-paragraph script font wrapping, `PARAGRAPH_GAP_H = 8` spacing, and per-paragraph alignment (`align: "right"` for Persian, `"left"` for Latin in `"both"` mode); rendered per-paragraph `<p dir={...}>` blocks in `CalculationSheetDocument.tsx`.
+  - **MINOR Fixes (`m-01`–`m-06`):**
+    - `m-01` (`config.ts`): Restricted `http:` in `normalizeBaseUrl()` strictly to loopback hosts (`localhost`, `127.0.0.1`, `[::1]`, `::1`); required `https:` for all remote hosts.
+    - `m-02` (`nameplate.ts`, `nameplate-schema.ts`, `NameplateScannerTab.tsx`): Exported `EQUIPMENT_LABELS` and localized `<select>` `<option>` labels; added Vision equipment-type synonym mapping (`electric motor` → `motor`, `centrifugal pump` → `pump`, `heat exchanger` → `exchanger`, `pressure transmitter` → `instrument`, unrecognized strings → `general`, non-strings rejected).
+    - `m-03` (`electrical/View.tsx`, `plant-equipment/View.tsx`, `nameplate.ts`): Enforced strict `> 0` numeric query validation (`kw`, `v`, `i`, `q`, `h`, `n`, `p`) and `pf ∈ (0, 1]`; normalized Persian-digit nameplate edits via `normalizeNumericInput()` in `buildNameplateHandoffTargets()`.
+    - `m-04` (`gapgptClient.ts`, `AppShell.tsx`): Kept `AbortController` timeout active through response body consumption (`fetchAndReadWithTimeout`); threw typed `AiClientError("banned-model", ...)` for banned models; added `!event.shiftKey` and editable-input guard to `Alt+A` when closed.
+    - `m-05` (`PdfExportTab.tsx`, `AiSettingsPanel.tsx`, `NameplateScannerTab.tsx`, `SlideDrawer.tsx`): Wrapped mixed FA+Latin UI labels and `SlideDrawer` `title`/`subtitle` through `renderBidiProse(..., isRtl)`.
+    - `m-06` (`e2e/phase7a-ai-copilot.spec.ts`): Added `pageerror`/`console.error` zero-error checks across ALL 4 specs, stacked-overlay `Escape` precedence (`CommandPalette` over `AiCopilotDrawer`), `deepseek-reasoner` wire check (`max_tokens >= 4096`, no `temperature`), multi-word spacebar test (`ABB Group`), `MOD-08` Undo restoration flow, and true offline `page.reload()` verification with `expect(swSupported).toBe(true)`.
+  - **ADVISORY Closures (`A-01`–`A-02`):**
+    - `A-01` (`isolation.test.ts`): Added static eager-import regression guard blocking `gapgptClient`, `AiCopilotDrawer`, `NameplateScannerTab`, `AiSettingsPanel`, and `@metra/engineering-core/ai` outside `src/core/ai`.
+    - `A-02` (`AiCopilotDrawer.tsx`): Automatically stops active voice recording when switching drawer tabs away from `chat`.
+  - **Fresh Verification Gates (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`GITHUB_ACTIONS=true`, `base: '/METRA/'`): **PASSED** (`5309 ms`, Vite `989 ms`, 0 warnings; `index-scuCHLtk.js`: **`104.21 kB` raw / `31.56 kB` gzip** [ceiling `<= 106 kB` / `<= 32 kB`]; lazy `AiCopilotDrawer-DjJAbgTP.js`: `47.43 kB` / `14.54 kB` gz; lazy `gapgptClient-D8Wh_qcl.js`: `17.99 kB` / `7.27 kB` gz; lazy `exportPdf-C15-kMG5.js`: `16.73 kB` / `6.94 kB` gz; **66 unique SW precache entries / 2295.86 KiB**; `/METRA/` verified in `dist/index.html`, `manifest.webmanifest`, `sw.js`; **zero eager `<link rel="modulepreload">` for any AI or lazy dataset chunk**).
+    - `guard:sources`: **PASSED** (`280 ms`, **283 files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check`: **PASSED** (`378 ms`, `biome check` across **311 files in 136 ms**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`19221 ms`, strict `tsc --noEmit` across `@metra/engineering-core`, `@metra/standards-data`, and `@metra/web` `tsconfig.json`, `tsconfig.node.json`, `tsconfig.test.json`).
+    - `test`: **PASSED** (`2308 ms`, **31 test files / 153 tests** in `1.71 s`, incl. `ai.test.ts` (13), `pdfPackager.test.ts` (6), and `isolation.test.ts`).
+    - `build` (local `base: '/'` restored): **PASSED** (`5202 ms`, Vite `990 ms`, 0 warnings; `index-BYSmczNI.js`: **`104.19 kB` raw / `31.56 kB` gzip**; **66 SW precache entries / 2295.69 KiB**).
+    - `test:e2e`: **PASSED** (`25273 ms`, **37/37 Playwright E2E specs** in `24.5 s`).
+  - **Exact Owner `cmd.exe` Verification Commands:**
+    ```cmd
+    cd /d C:\Users\Arash\Projects\METRA-v1
+    pnpm run build:pages
+    pnpm run guard:sources
+    pnpm check
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    pnpm test:e2e
+    ```
+- **2026-12-27 (Phase 7A Initial Implementation — superseded by Remediation Pass above):**
+  - **Zero-External-Origin & BYOK Privacy:** Zero external network requests on app load, navigation, or opening the `Alt+A` drawer until a user configures an API key and explicitly triggers Ping / Send / Scan Nameplate / Transcribe / Draft Technical Summary. User API keys are stored in `sessionStorage` by default (`rememberKeyOnDevice: false`) or `localStorage` only when toggled ON, with a 1-click Clear API Key button. API keys and `aiMessages` are strictly excluded from `MOD-08` JSON project backups (`exportWorkspaceJson`).
+  - **Locked GapGPT Architecture (`apps/web/src/core/ai/`):**
+    - `config.ts` (`METRA_AI_LOCKED_CONFIG`): Primary endpoint `https://api.gapgpt.app/v1`, Iran fallback `https://api.gapgpt.ir/v1` (editable in Settings), all 8 locked routes (`copilot_default`, `health_check_and_json`, `iran_backup_and_light`, `formal_qa_writer`, `deep_reasoning`, `vision_routine`, `vision_heavy_ocr`, `stt_voice`), `BANNED_MODELS` guard (`gpt-5-nano`, `typesafe/jev-1.14`, `qwen3-coder`, `deepseek-v4-flash-vision-exp`), `max_tokens >= 2500` floor for DeepSeek models, and `4096` without `temperature` for `deepseek-reasoner`.
+    - `gapgptClient.ts`: Pure browser `fetch` OpenAI-compatible adapter (zero SDK bloat) with `30s` text/audio & `45s` vision `AbortController` timeouts, two-level automatic failover (`.app` → `.ir` on network/CORS/timeout/5xx; primary → fallback model on non-auth/empty-content failures; immediate stop on `401/403`), Iran Resilience Mode toggle, latency/model/fallback/usage telemetry, `OK_IRAN_READY` health check, allowlisted `metra-link` calculator suggestion parser, Whisper STT (`/audio/transcriptions`), and `draftFormalEngineeringSummary()` prose writer.
+    - `storage.ts` & lossless **Dexie `v4 → v5`** upgrade (`apps/web/src/core/db/metraDb.ts`): Added `aiMessages` table (bounded to last 50 messages) while preserving all 9 v4 tables and keeping `"DEXIE v4"` command metadata untouched for full backward compatibility.
+  - **Equipment Nameplate Vision-to-Calculator & Deep-Link Readers:**
+    - Added `@metra/engineering-core/ai` subpath schema (`packages/engineering-core/src/ai/nameplate-schema.ts`) using Zod with Persian/Arabic digit normalization, decimal-comma/unit stripping, and fenced JSON extraction.
+    - Added client-side HTML5 canvas resize/compression (`max 1600px JPEG`), Fast (`gemini-2.5-flash`) / Heavy OCR (`gemini-3.8-flash`) selector, editable verification card, 1-click **Save Equipment Sheet to Active Project (`MOD-08`)**, and 1-click **Send to Calculator** deep-links wired cleanly into `MOD-05` (`electrical/View.tsx`), `MOD-09` (`plant-equipment/View.tsx`), `MOD-04` (`instrumentation/View.tsx`), `MOD-02` (`materials/View.tsx` + `MaterialsExplorerTab.tsx`), and `MOD-03` (`mechanical/View.tsx`).
+  - **Lazy Copilot Drawer (`Alt+A`), Voice Input & `MOD-08` Formal Report Writer:**
+    - Header trigger (`data-testid="ai-copilot-trigger"`), global `Alt+A` shortcut respecting `overlayStack` (`Escape`), Command Palette action, and lazy-loaded 3-tab `AiCopilotDrawer.tsx` (Copilot Chat with route-aware chips & Whisper/Web Speech API fallback, Nameplate Scanner, Settings & Diagnostics with locked route table + banned-model policy check + `OK_IRAN_READY` ping). Zero imports from `src/modules/*` (`isolation.test.ts` clean).
+    - Added optional **Draft Engineering Summary (AI — Claude Haiku 5.5)** button and synced Executive Summary textarea inside `MOD-08` `PdfExportTab.tsx` (rendered in both `CalculationSheetDocument.tsx` preview and `canvasRenderer.ts` ISO 7200 PDF page 1 when `includeNotes` is enabled), keeping the first 3 checkbox positions untouched.
+  - **Fresh Verification Gates (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings):**
+    - `guard:sources`: **PASSED** (`261 ms`, **283 files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check`: **PASSED** (`371 ms`, `biome check` across **311 files in 129 ms**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`19445 ms`, strict `tsc --noEmit` across `@metra/engineering-core`, `@metra/standards-data`, and `@metra/web` `tsconfig.json`, `tsconfig.node.json`, `tsconfig.test.json`).
+    - `test`: **PASSED** (`2590 ms`, **31 test files / 148 tests** in `2.00 s`, incl. `apps/web/src/core/ai/__tests__/ai.test.ts` (10 tests) and `isolation.test.ts`).
+    - `build:pages` (`GITHUB_ACTIONS=true`, `base: '/METRA/'`): **PASSED** (`5180 ms`, Vite `981 ms`, 0 warnings; `index-C7H7pp3R.js`: **`104.00 kB` raw / `31.45 kB` gzip** [under `<= 106 kB` / `<= 32 kB` ceiling]; lazy `AiCopilotDrawer-DTrNELwW.js`: `45.24 kB` / `13.62 kB` gz; lazy `gapgptClient-DzgR5fyy.js`: `17.30 kB` / `6.96 kB` gz; **66 unique SW precache entries / 2291.27 KiB**; `/METRA/` paths verified in `dist/index.html`; **zero eager `<link rel="modulepreload">` for any AI chunk**).
+    - `build` (local `base: '/'` restored): **PASSED** (`5049 ms`, Vite `968 ms`, 0 warnings; `index-HwJNTkDy.js`: **`103.99 kB` raw / `31.46 kB` gzip**; lazy `AiCopilotDrawer-DD0YM6WN.js`: `45.24 kB` / `13.62 kB` gz; lazy `gapgptClient-DzgR5fyy.js`: `17.30 kB` / `6.96 kB` gz; **66 SW precache entries / 2291.10 KiB**).
+    - `test:e2e`: **PASSED** (`25282 ms`, **37/37 Playwright E2E specs** in `24.5 s`: 33 prior specs untouched & green + 4 new `e2e/phase7a-ai-copilot.spec.ts` specs covering zero external origins, `Alt+A`/`Escape`, banned models, mocked `OK_IRAN_READY` ping, chat calculator handoff, motor nameplate `gemini-2.5-flash` → save to `MOD-08` → pre-fill `MOD-05` → `claude-haiku-5-5` formal summary, offline graceful degradation, 4 styles + Outdoor AAA, zero `font-mono` on Persian, EN zero-leak, and `390×844` mobile zero overflow).
+  - **Exact Owner `cmd.exe` Verification Commands:**
+    ```cmd
+    cd /d C:\Users\Arash\Projects\METRA-v1
+    pnpm run build:pages
+    pnpm run guard:sources
+    pnpm check
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    pnpm test:e2e
+    ```

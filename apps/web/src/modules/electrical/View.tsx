@@ -78,27 +78,44 @@ function parseTabParam(raw: string | null): ElectricalTabId {
   return "power";
 }
 
+function isPositiveNumParam(v: string | null): v is string {
+  if (typeof v !== "string") return false;
+  const trimmed = v.trim();
+  return /^\d+(?:\.\d+)?$/.test(trimmed) && Number(trimmed) > 0;
+}
+
+function isValidPfParam(v: string | null): v is string {
+  return isPositiveNumParam(v) && Number(v.trim()) <= 1;
+}
+
 export default function ElectricalView() {
   const { t } = useI18n();
-  const { search } = useHashRoute();
+  const { search, refreshTick } = useHashRoute();
 
   const initialParams = new URLSearchParams(search);
   const [activeTab, setActiveTab] = useState<ElectricalTabId>(() =>
     parseTabParam(initialParams.get("tab")),
   );
 
-  const [powerForm, setPowerForm] = useState<PowerFormState>(() => ({
-    system: "3ph",
-    solveFor: "current",
-    voltageV: initialParams.get("v") ?? "400",
-    powerKw: initialParams.get("kw") ?? "30",
-    currentA: "55",
-    powerFactor: "0.85",
-    efficiencyPct: "93",
-    pfActiveKw: "100",
-    pfCurrent: "0.75",
-    pfTarget: "0.95",
-  }));
+  const [powerForm, setPowerForm] = useState<PowerFormState>(() => {
+    const kw = initialParams.get("kw");
+    const v = initialParams.get("v");
+    const curr = initialParams.get("i");
+    const pf = initialParams.get("pf");
+    const solveFor = isPositiveNumParam(curr) && !isPositiveNumParam(kw) ? "power" : "current";
+    return {
+      system: "3ph",
+      solveFor,
+      voltageV: isPositiveNumParam(v) ? v.trim() : "400",
+      powerKw: isPositiveNumParam(kw) ? kw.trim() : "30",
+      currentA: isPositiveNumParam(curr) ? curr.trim() : "55",
+      powerFactor: isValidPfParam(pf) ? pf.trim() : "0.85",
+      efficiencyPct: "93",
+      pfActiveKw: "100",
+      pfCurrent: "0.75",
+      pfTarget: "0.95",
+    };
+  });
 
   const [cableForm, setCableForm] = useState<CableFormState>(() => {
     const rawSub = initialParams.get("sub");
@@ -149,6 +166,7 @@ export default function ElectricalView() {
     smdInput: initialParams.get("smd") ?? "01C",
   }));
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshTick re-applies repeated deep-link handoffs
   useEffect(() => {
     const params = new URLSearchParams(search);
     const tab = params.get("tab");
@@ -157,11 +175,20 @@ export default function ElectricalView() {
     }
     const kw = params.get("kw");
     const v = params.get("v");
-    if (kw || v) {
+    const curr = params.get("i");
+    const pf = params.get("pf");
+    const validKw = isPositiveNumParam(kw) ? kw.trim() : null;
+    const validV = isPositiveNumParam(v) ? v.trim() : null;
+    const validI = isPositiveNumParam(curr) ? curr.trim() : null;
+    const validPf = isValidPfParam(pf) ? pf.trim() : null;
+    if (validKw || validV || validI || validPf) {
       setPowerForm((prev) => ({
         ...prev,
-        powerKw: kw ?? prev.powerKw,
-        voltageV: v ?? prev.voltageV,
+        solveFor: validI && !validKw ? "power" : validKw ? "current" : prev.solveFor,
+        powerKw: validKw ?? prev.powerKw,
+        voltageV: validV ?? prev.voltageV,
+        currentA: validI ?? prev.currentA,
+        powerFactor: validPf ?? prev.powerFactor,
       }));
     }
     const sub = params.get("sub");
@@ -178,7 +205,7 @@ export default function ElectricalView() {
     if (gland) setInitialGlandQuery(gland);
     const smd = params.get("smd");
     if (smd) setResistorForm((prev) => ({ ...prev, smdInput: smd }));
-  }, [search]);
+  }, [search, refreshTick]);
 
   return (
     <div className="flex flex-col gap-5">

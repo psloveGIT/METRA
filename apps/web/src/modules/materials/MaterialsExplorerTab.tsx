@@ -16,11 +16,12 @@ import {
   materialsDataset,
 } from "@metra/standards-data/materials";
 import { Eye, GitCompareArrows } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { MATERIALS_COPY, type MaterialFamilyFilter } from "./copy";
 
 export interface MaterialsExplorerTabProps {
   readonly onInspectGrade: (grade: MaterialGrade) => void;
+  readonly initialQuery?: string;
 }
 
 export function buildMaterialCompareItem(grade: MaterialGrade): ComparisonCandidate {
@@ -103,10 +104,16 @@ export function buildMaterialCompareItem(grade: MaterialGrade): ComparisonCandid
   };
 }
 
-export function MaterialsExplorerTab({ onInspectGrade }: MaterialsExplorerTabProps) {
+export function MaterialsExplorerTab({ onInspectGrade, initialQuery }: MaterialsExplorerTabProps) {
   const { t, isRtl, locale } = useI18n();
   const { items: comparisonItems, setOpen: setComparisonOpen } = useComparison();
   const [familyFilter, setFamilyFilter] = useState<MaterialFamilyFilter>("all");
+
+  useEffect(() => {
+    if (initialQuery && initialQuery.trim() !== "") {
+      setFamilyFilter("all");
+    }
+  }, [initialQuery]);
 
   const filteredRows = useMemo(() => {
     if (familyFilter === "all") return MATERIALS_CATALOG;
@@ -289,6 +296,7 @@ export function MaterialsExplorerTab({ onInspectGrade }: MaterialsExplorerTabPro
           columns={columns}
           standardRef={materialsDataset.standardRef}
           searchTextForRow={getMaterialSearchText}
+          initialQuery={initialQuery}
           searchPlaceholder={t(MATERIALS_COPY.explorer.searchPlaceholder)}
           enableCompare
           getCompareItem={getCompareItem}

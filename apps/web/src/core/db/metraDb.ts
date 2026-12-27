@@ -74,6 +74,20 @@ export interface PinnedUnitRecord {
   readonly pinnedAt: number;
 }
 
+export interface AiMessageRecord {
+  readonly id: string;
+  readonly role: "user" | "assistant";
+  readonly content: string;
+  readonly model?: string;
+  readonly routeId?: string;
+  readonly latencyMs?: number;
+  readonly usedFallback?: boolean;
+  readonly suggestedRoute?: string;
+  readonly suggestedLabelFa?: string;
+  readonly suggestedLabelEn?: string;
+  readonly createdAt: number;
+}
+
 export class MetraDatabase extends Dexie {
   preferences!: EntityTable<StoredPreferenceRecord, "key">;
   bookmarks!: EntityTable<BookmarkRecord, "id">;
@@ -84,6 +98,7 @@ export class MetraDatabase extends Dexie {
   calculationSheets!: EntityTable<CalculationSheet, "id">;
   conversionHistory!: EntityTable<ConversionHistoryRecord, "id">;
   pinnedUnits!: EntityTable<PinnedUnitRecord, "key">;
+  aiMessages!: EntityTable<AiMessageRecord, "id">;
 
   constructor() {
     super("metra-offline-v1");
@@ -151,6 +166,18 @@ export class MetraDatabase extends Dexie {
           }
         });
       });
+    this.version(5).stores({
+      preferences: "key, updatedAt",
+      bookmarks: "id, route, moduleId, createdAt",
+      comparisonItems: "id, moduleId, addedAt",
+      history: "++id, moduleId, createdAt",
+      projects: "id, code, updatedAt",
+      projectSheets: "id, projectId, moduleId, createdAt",
+      calculationSheets: "id, projectId, moduleId, order, createdAt, updatedAt",
+      conversionHistory: "++id, quantityId, createdAt",
+      pinnedUnits: "key, quantityId, pinnedAt",
+      aiMessages: "id, createdAt",
+    });
   }
 }
 

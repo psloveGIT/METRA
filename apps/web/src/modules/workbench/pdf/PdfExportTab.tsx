@@ -1,9 +1,21 @@
+import {
+  AI_SETTINGS_CHANGED_EVENT,
+  hasStoredApiKey,
+  readAiSettings,
+  readStoredApiKey,
+} from "@core/ai/storage";
 import { useI18n } from "@core/i18n/useI18n";
-import { MicroLedStatus, SegmentedControl, SurfaceCard } from "@core/ui";
+import {
+  MicroLedStatus,
+  renderBidiProse,
+  SegmentedControl,
+  SurfaceCard,
+  TechValue,
+} from "@core/ui";
 import { useWorkbench } from "@core/workbench";
 import { toPersianDigits, type WorkbenchProject } from "@metra/engineering-core";
-import { Download, FileJson, Printer } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Download, FileJson, Printer, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { WORKBENCH_COPY } from "../copy";
 import { CalculationSheetDocument } from "./CalculationSheetDocument";
 import type { ReportLanguage } from "./canvasRenderer";
@@ -14,7 +26,7 @@ export interface PdfExportTabProps {
 
 export function PdfExportTab({ activeProject }: PdfExportTabProps) {
   const { t, locale, isRtl } = useI18n();
-  const { calculationSheets, exportWorkspaceJson } = useWorkbench();
+  const { calculationSheets, exportWorkspaceJson, updateProject } = useWorkbench();
 
   const [reportLang, setReportLang] = useState<ReportLanguage>(locale === "fa" ? "fa" : "en");
   const [excludedIds, setExcludedIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -24,6 +36,36 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
   const [exporting, setExporting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
+  const [online, setOnline] = useState<boolean>(() =>
+    typeof navigator === "undefined" ? true : navigator.onLine,
+  );
+  const [aiReady, setAiReady] = useState<boolean>(() => hasStoredApiKey());
+  const [draftingSummary, setDraftingSummary] = useState(false);
+  const [aiSummaryMeta, setAiSummaryMeta] = useState<{
+    readonly model: string;
+    readonly latencyMs: number;
+  } | null>(null);
+  const [aiSummaryError, setAiSummaryError] = useState<string | null>(null);
+  const [undoSummarySnapshot, setUndoSummarySnapshot] = useState<{
+    readonly projectId: string;
+    readonly notes: string;
+  } | null>(null);
+  const activeProjectIdRef = useRef<string | undefined>(activeProject?.id);
+  activeProjectIdRef.current = activeProject?.id;
+
+  useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    const onSettingsChanged = () => setAiReady(hasStoredApiKey());
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener(AI_SETTINGS_CHANGED_EVENT, onSettingsChanged);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener(AI_SETTINGS_CHANGED_EVENT, onSettingsChanged);
+    };
+  }, []);
 
   const activeProjectId = activeProject?.id;
   useEffect(() => {
@@ -31,6 +73,9 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
     setExcludedIds(new Set());
     setStatusMessage(null);
     setStatusError(null);
+    setAiSummaryMeta(null);
+    setAiSummaryError(null);
+    setUndoSummarySnapshot(null);
   }, [activeProjectId]);
 
   const projectSheets = useMemo(() => {
@@ -93,6 +138,51 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+
+  const handleDraftSummaryWithAi = async () => {
+    if (!activeProject || !online || !aiReady || includedSheets.length === 0) return;
+    const targetProjectId = activeProject.id;
+    const prevNotes = activeProject.notes;
+    setDraftingSummary(true);
+    setAiSummaryError(null);
+    setAiSummaryMeta(null);
+    try {
+      const { draftFormalEngineeringSummary } = await import("@core/ai/gapgptClient");
+      const res = await draftFormalEngineeringSummary({
+        project: activeProject,
+        sheets: includedSheets,
+        language: reportLang,
+        settings: readAiSettings(),
+        apiKey: readStoredApiKey(),
+      });
+      updateProject(targetProjectId, { notes: res.content });
+      setIncludeNotes(true);
+      if (activeProjectIdRef.current === targetProjectId) {
+        if (prevNotes.trim().length > 0) {
+          setUndoSummarySnapshot({ projectId: targetProjectId, notes: prevNotes });
+        } else {
+          setUndoSummarySnapshot(null);
+        }
+        setAiSummaryMeta({ model: res.model, latencyMs: res.latencyMs });
+      }
+    } catch (err) {
+      if (activeProjectIdRef.current === targetProjectId) {
+        setAiSummaryError(err instanceof Error ? err.message : "Failed to draft summary.");
+      }
+    } finally {
+      if (activeProjectIdRef.current === targetProjectId) {
+        setDraftingSummary(false);
+      }
+    }
+  };
+
+  const handleUndoAiSummary = () => {
+    if (!activeProject || !undoSummarySnapshot) return;
+    if (undoSummarySnapshot.projectId !== activeProject.id) return;
+    updateProject(activeProject.id, { notes: undoSummarySnapshot.notes });
+    setUndoSummarySnapshot(null);
+    setAiSummaryMeta(null);
   };
 
   if (!activeProject) {
@@ -220,6 +310,120 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
                 ))}
               </div>
             )}
+
+            {/* Executive Summary / Optional AI Formal Report Writer */}
+            <div className="metra-border-t border-border pt-3 flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="wb-executive-summary-input"
+                  className="text-xs font-medium text-ink-muted"
+                >
+                  {renderBidiProse(
+                    isRtl
+                      ? "خلاصه فنی و یادداشت اجرایی گزارش (ISO 7200)"
+                      : "Executive Summary / Project Notes (ISO 7200)",
+                    isRtl,
+                  )}
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="wb-ai-draft-summary-btn"
+                    disabled={!online || !aiReady || draftingSummary || includedSheets.length === 0}
+                    onClick={() => {
+                      void handleDraftSummaryWithAi();
+                    }}
+                    className="metra-transition metra-control-border border-accent bg-accent-soft hover:bg-accent hover:text-accent-fg text-ink disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    <span>
+                      {draftingSummary
+                        ? isRtl
+                          ? "در حال نگارش..."
+                          : "Drafting summary..."
+                        : renderBidiProse(
+                            isRtl
+                              ? "نگارش خلاصه فنی (هوش مصنوعی — Claude Haiku 5.5)"
+                              : "Draft Engineering Summary (AI — Claude Haiku 5.5)",
+                            isRtl,
+                          )}
+                    </span>
+                  </button>
+                  {!aiReady && online ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        window.dispatchEvent(
+                          new CustomEvent("metra:open-ai-copilot", {
+                            detail: { tab: "settings" },
+                          }),
+                        )
+                      }
+                      className="text-[11px] font-medium text-accent hover:underline cursor-pointer"
+                    >
+                      {renderBidiProse(isRtl ? "تنظیم کلید API" : "Configure AI key", isRtl)}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+              <textarea
+                id="wb-executive-summary-input"
+                data-testid="wb-executive-summary-input"
+                rows={3}
+                value={activeProject.notes}
+                onChange={(e) => updateProject(activeProject.id, { notes: e.target.value })}
+                placeholder={
+                  isRtl
+                    ? "خلاصه مهندسی یا یادداشت پروژه برای درج در ابتدای گزارش PDF..."
+                    : "Optional executive summary or engineering notes rendered inside the ISO 7200 PDF..."
+                }
+                className="metra-control-border border-border focus:border-accent bg-surface-recessed rounded-[var(--radius-control)] px-3 py-2 text-xs text-ink outline-none"
+              />
+              {!online ? (
+                <p className="text-[11px] text-ink-subtle">
+                  {isRtl
+                    ? "در حالت آفلاین تولید خلاصه با هوش مصنوعی غیرفعال است؛ متن را می‌توانید به‌صورت دستی ویرایش کنید."
+                    : "Offline mode: AI drafting is disabled, manual editing works offline."}
+                </p>
+              ) : !aiReady ? (
+                <p className="text-[11px] text-ink-subtle">
+                  {renderBidiProse(
+                    isRtl
+                      ? "برای فعال‌سازی نگارش خودکار با claude-haiku-5-5، کلید API را در تنظیمات دستیار AI (Alt+A) وارد کنید."
+                      : "Enter your API key in AI Settings (Alt+A) to enable claude-haiku-5-5 summary drafting.",
+                    isRtl,
+                  )}
+                </p>
+              ) : null}
+              {aiSummaryMeta ? (
+                <div
+                  data-testid="wb-ai-summary-status"
+                  className="flex flex-wrap items-center gap-2 text-[11px] text-status-ok"
+                >
+                  <MicroLedStatus
+                    status="nominal"
+                    label={isRtl ? "خلاصه فنی درج شد" : "Summary drafted"}
+                  />
+                  <TechValue>{aiSummaryMeta.model}</TechValue>
+                  <TechValue>{`${aiSummaryMeta.latencyMs} ms`}</TechValue>
+                  {undoSummarySnapshot?.projectId === activeProject.id ? (
+                    <button
+                      type="button"
+                      data-testid="wb-ai-summary-undo"
+                      onClick={handleUndoAiSummary}
+                      className="metra-control-border border-border bg-surface hover:border-accent text-ink rounded-[var(--radius-control)] px-2 py-0.5 text-[10px] font-medium cursor-pointer"
+                    >
+                      {isRtl ? "بازگردانی یادداشت قبلی" : "Restore previous note"}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              {aiSummaryError ? (
+                <p role="alert" className="text-[11px] text-status-danger">
+                  {renderBidiProse(aiSummaryError, isRtl)}
+                </p>
+              ) : null}
+            </div>
 
             {(statusMessage || statusError) && (
               <div data-testid="workbench-pdf-status">

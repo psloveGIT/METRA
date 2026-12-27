@@ -131,7 +131,7 @@ function parseFlangeClassParam(raw: string | null): FlangeClass | null {
 
 export default function MechanicalView() {
   const { t, isRtl } = useI18n();
-  const { search } = useHashRoute();
+  const { search, refreshTick } = useHashRoute();
 
   const params = new URLSearchParams(search);
   const [activeTab, setActiveTab] = useState<MechanicalTabId>(() =>
@@ -212,7 +212,8 @@ export default function MechanicalView() {
     () => params.get("profile") ?? "",
   );
 
-  // Sync URL query params when navigated from Ctrl+K quick actions
+  // Sync URL query params when navigated from Ctrl+K quick actions or AI handoffs
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshTick re-applies repeated deep-link handoffs
   useEffect(() => {
     if (!search) return;
     const p = new URLSearchParams(search);
@@ -253,7 +254,7 @@ export default function MechanicalView() {
     }
     const profile = p.get("profile");
     if (profile) setInitialProfileQuery(profile);
-  }, [search]);
+  }, [search, refreshTick]);
 
   const handleSendIdToHydraulics = useCallback((idMm: string, label: string) => {
     setDarcyForm((prev) => ({ ...prev, idMm, preloadedLabel: label }));

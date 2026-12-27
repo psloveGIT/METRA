@@ -73,15 +73,17 @@ function parseTab(raw: string | null): PlantTabId {
 
 export default function PlantEquipmentView() {
   const { t } = useI18n();
-  const { search } = useHashRoute();
+  const { search, refreshTick } = useHashRoute();
   const initialParams = new URLSearchParams(search);
+  const rawInitQ = initialParams.get("q");
+  const isNumericInitQ = Boolean(rawInitQ && /^\d+(?:\.\d+)?$/.test(rawInitQ.trim()));
 
   const [activeTab, setActiveTab] = useState<PlantTabId>(() => parseTab(initialParams.get("tab")));
   const [psvInitOrifice, setPsvInitOrifice] = useState<string>(
     () => initialParams.get("orifice") ?? "",
   );
   const [pumpInitQuery, setPumpInitQuery] = useState<string>(() =>
-    initialParams.get("tab") === "pumps" ? (initialParams.get("q") ?? "") : "",
+    initialParams.get("tab") === "pumps" && !isNumericInitQ ? (rawInitQ ?? "") : "",
   );
 
   const [temaForm, setTemaForm] = useState<TemaFormState>({
@@ -116,22 +118,33 @@ export default function PlantEquipmentView() {
     kwLiquid: "1.0",
   });
 
-  const [pumpForm, setPumpForm] = useState<PumpFormState>({
-    q1: "100",
-    h1: "50",
-    p1: "18.5",
-    n1: "1450",
-    n2: "1750",
-    d1: "250",
-    d2: "250",
-    densityKgM3: "998",
-    pumpEffPct: "78",
-    motorEffPct: "94",
-    surfacePressureBar: "1.013",
-    vaporPressureBar: "0.032",
-    staticHeadM: "3",
-    frictionLossM: "1.2",
-    npshrM: "4",
+  const [pumpForm, setPumpForm] = useState<PumpFormState>(() => {
+    const qParam = initialParams.get("q");
+    const hParam = initialParams.get("h");
+    const nParam = initialParams.get("n");
+    const pParam = initialParams.get("p");
+    const isNum = (v: string | null): v is string => {
+      if (typeof v !== "string") return false;
+      const trimmed = v.trim();
+      return /^\d+(?:\.\d+)?$/.test(trimmed) && Number(trimmed) > 0;
+    };
+    return {
+      q1: isNum(qParam) ? qParam.trim() : "100",
+      h1: isNum(hParam) ? hParam.trim() : "50",
+      p1: isNum(pParam) ? pParam.trim() : "18.5",
+      n1: isNum(nParam) ? nParam.trim() : "1450",
+      n2: "1750",
+      d1: "250",
+      d2: "250",
+      densityKgM3: "998",
+      pumpEffPct: "78",
+      motorEffPct: "94",
+      surfacePressureBar: "1.013",
+      vaporPressureBar: "0.032",
+      staticHeadM: "3",
+      frictionLossM: "1.2",
+      npshrM: "4",
+    };
   });
 
   const [vesselsForm, setVesselsForm] = useState<VesselsFormState>({
@@ -163,6 +176,7 @@ export default function PlantEquipmentView() {
     angleDeg: "60",
   });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshTick re-applies repeated deep-link handoffs
   useEffect(() => {
     const params = new URLSearchParams(search);
     const tab = params.get("tab");
@@ -180,8 +194,33 @@ export default function PlantEquipmentView() {
     }
     const orifice = params.get("orifice");
     if (orifice) setPsvInitOrifice(orifice.toUpperCase());
-    if (tab === "pumps" && params.get("q")) {
-      setPumpInitQuery(params.get("q") ?? "");
+    if (tab === "pumps") {
+      const qVal = params.get("q");
+      const hVal = params.get("h");
+      const nVal = params.get("n");
+      const pVal = params.get("p");
+      const numOrNull = (v: string | null): string | null => {
+        if (!v) return null;
+        const trimmed = v.trim();
+        return /^\d+(?:\.\d+)?$/.test(trimmed) && Number(trimmed) > 0 ? trimmed : null;
+      };
+      const isPlainNumericText = Boolean(qVal && /^\d+(?:\.\d+)?$/.test(qVal.trim()));
+      const validQ = numOrNull(qVal);
+      const validH = numOrNull(hVal);
+      const validN = numOrNull(nVal);
+      const validP = numOrNull(pVal);
+      if (qVal && !isPlainNumericText) {
+        setPumpInitQuery(qVal);
+      }
+      if (validQ || validH || validN || validP) {
+        setPumpForm((prev) => ({
+          ...prev,
+          q1: validQ ?? prev.q1,
+          h1: validH ?? prev.h1,
+          n1: validN ?? prev.n1,
+          p1: validP ?? prev.p1,
+        }));
+      }
     }
     const vel = params.get("vel");
     if (vel && /^\d+(?:\.\d+)?$/.test(vel)) {
@@ -195,7 +234,7 @@ export default function PlantEquipmentView() {
     if (angle && /^\d+(?:\.\d+)?$/.test(angle)) {
       setRiggingForm((prev) => ({ ...prev, angleDeg: angle }));
     }
-  }, [search]);
+  }, [search, refreshTick]);
 
   return (
     <div className="flex flex-col gap-5">

@@ -43,6 +43,7 @@ export default function MaterialsModuleView() {
 
   const [activeTab, setActiveTab] = useState<MaterialsTab>("explorer");
   const [selectedGrade, setSelectedGrade] = useState<MaterialGrade | null>(null);
+  const [explorerQuery, setExplorerQuery] = useState<string>("");
   const [hardnessSeed, setHardnessSeed] = useState<{
     readonly table?: HardnessTableId;
     readonly scale?: HardnessScale;
@@ -58,6 +59,11 @@ export default function MaterialsModuleView() {
     const tabParam = params.get("tab");
     if (tabParam === "hardness" || tabParam === "calculators" || tabParam === "explorer") {
       setActiveTab(tabParam);
+    }
+    const qParam = params.get("q");
+    if (qParam !== null && qParam.trim() !== "") {
+      setActiveTab("explorer");
+      setExplorerQuery(qParam.trim());
     }
     const gradeParam = params.get("grade");
     if (gradeParam) {
@@ -139,7 +145,7 @@ export default function MaterialsModuleView() {
       </SurfaceCard>
 
       {activeTab === "explorer" ? (
-        <MaterialsExplorerTab onInspectGrade={setSelectedGrade} />
+        <MaterialsExplorerTab onInspectGrade={setSelectedGrade} initialQuery={explorerQuery} />
       ) : activeTab === "hardness" ? (
         <HardnessConverterTab
           initialTable={hardnessSeed.table}

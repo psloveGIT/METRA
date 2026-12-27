@@ -46,6 +46,8 @@ const FOOTER_H = 56;
 const CONTENT_BOTTOM = PAGE_H - MARGIN - FOOTER_H;
 const SIGN_OFF_H = 104;
 const MAX_NOTE_LINES = 8;
+const MAX_SUMMARY_LINES = 14;
+const PARAGRAPH_GAP_H = 8;
 const NOTE_LINE_H = 20;
 const MAX_ROWS_PER_SLICE = 28;
 
@@ -233,6 +235,70 @@ function measureNoteHeight(
   return { noteH, lines };
 }
 
+export interface MeasuredSummaryLine {
+  readonly text: string;
+  readonly align: "left" | "right";
+  readonly isGapBefore?: boolean;
+}
+
+export interface ProjectNotesLayout {
+  readonly boxH: number;
+  readonly lines: readonly MeasuredSummaryLine[];
+  readonly heading: string;
+}
+
+export function measureProjectNotesLayout(
+  ctx: CanvasRenderingContext2D | null,
+  notes: string | undefined,
+  includeNotes: boolean,
+  language: ReportLanguage,
+): ProjectNotesLayout {
+  const raw = notes ?? "";
+  if (!includeNotes || !raw.trim()) {
+    return { boxH: 0, lines: [], heading: "" };
+  }
+  const heading = biLabel(
+    "Executive Summary / Project Notes",
+    "خلاصه فنی و یادداشت پروژه",
+    language,
+  );
+  const paragraphs = raw
+    .split(/\r?\n/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0);
+  if (paragraphs.length === 0) {
+    return { boxH: 0, lines: [], heading: "" };
+  }
+
+  const lines: MeasuredSummaryLine[] = [];
+  for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
+    const remaining = MAX_SUMMARY_LINES - lines.length;
+    if (remaining <= 0) break;
+    const para = paragraphs[pIdx] ?? "";
+    const font = pickFont(para, 400, 14, false);
+    const wrapped = wrapLinesWithFont(ctx, para, font, CONTENT_W - 32, remaining);
+    const align: "left" | "right" =
+      language === "fa"
+        ? "right"
+        : language === "en"
+          ? "left"
+          : hasPersianOrArabic(para)
+            ? "right"
+            : "left";
+    wrapped.forEach((text, lineIdx) => {
+      lines.push({
+        text,
+        align,
+        isGapBefore: pIdx > 0 && lineIdx === 0,
+      });
+    });
+  }
+
+  const gapCount = lines.filter((l) => l.isGapBefore).length;
+  const boxH = 38 + Math.max(lines.length, 1) * NOTE_LINE_H + gapCount * PARAGRAPH_GAP_H + 10;
+  return { boxH, lines, heading };
+}
+
 function measureSheetCardHeight(
   ctx: CanvasRenderingContext2D | null,
   sheet: CalculationSheet,
@@ -254,6 +320,7 @@ export function paginateCalculationSheets(
     readonly includeStandardsTable: boolean;
     readonly language: ReportLanguage;
     readonly uniqueRefsCount: number;
+    readonly projectNotes?: string;
     readonly ctx?: CanvasRenderingContext2D | null;
     readonly maxRowsPerSlice?: number;
   },
@@ -261,7 +328,13 @@ export function paginateCalculationSheets(
   const ctx = options.ctx ?? null;
   const plans: PagePlan[] = [];
   let currentItems: SheetPagePlanItem[] = [];
-  let cursorY = MARGIN + 196 + 26;
+  const summaryMeta = measureProjectNotesLayout(
+    ctx,
+    options.projectNotes,
+    options.includeNotes,
+    options.language,
+  );
+  let cursorY = MARGIN + 196 + 26 + (summaryMeta.boxH > 0 ? summaryMeta.boxH + 18 : 0);
 
   for (let i = 0; i < sheets.length; i++) {
     const rawSheet = sheets[i];
@@ -912,6 +985,7 @@ export async function renderCalculationSheetToJpegPages(
     includeStandardsTable: opts.includeStandardsTable,
     language: lang,
     uniqueRefsCount: uniqueRefs.length,
+    projectNotes: opts.project.notes,
     ctx: measureCtx,
   });
 
@@ -930,6 +1004,43 @@ export async function renderCalculationSheetToJpegPages(
     ctx.fillRect(0, 0, PAGE_W, PAGE_H);
 
     let y = drawTitleBlock(ctx, opts, docNo, issueDate, p + 1, totalPages, p > 0);
+    if (p === 0) {
+      const summaryInfo = measureProjectNotesLayout(
+        ctx,
+        opts.project.notes,
+        opts.includeNotes,
+        lang,
+      );
+      if (summaryInfo.boxH > 0 && summaryInfo.lines.length > 0) {
+        ctx.fillStyle = "#F8FAFC";
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 1;
+        ctx.fillRect(MARGIN, y, CONTENT_W, summaryInfo.boxH);
+        ctx.strokeRect(MARGIN, y, CONTENT_W, summaryInfo.boxH);
+        drawAlignedText(
+          ctx,
+          summaryInfo.heading,
+          MARGIN + 16,
+          y + 10,
+          CONTENT_W - 32,
+          isRtl ? "right" : "left",
+          { weight: 700, size: 13, color: "#334155" },
+        );
+        let lineY = y + 34;
+        for (const line of summaryInfo.lines) {
+          if (line.isGapBefore) {
+            lineY += PARAGRAPH_GAP_H;
+          }
+          drawAlignedText(ctx, line.text, MARGIN + 16, lineY, CONTENT_W - 32, line.align, {
+            weight: 400,
+            size: 14,
+            color: "#1E293B",
+          });
+          lineY += NOTE_LINE_H;
+        }
+        y += summaryInfo.boxH + 18;
+      }
+    }
     for (const entry of plan.items) {
       y = drawSheetCard(ctx, entry, y, opts);
     }

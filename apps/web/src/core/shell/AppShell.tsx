@@ -34,15 +34,17 @@ import {
   Moon,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Sun,
 } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DashboardView } from "./DashboardView";
 import { PwaUpdateToast } from "./PwaUpdateToast";
 
 const LazyCommandPalette = lazy(() => import("@core/ui/CommandPalette"));
 const LazyComparisonDrawer = lazy(() => import("@core/ui/ComparisonDrawer"));
 const LazyDisplayControlsDrawer = lazy(() => import("./DisplayControlsDrawer"));
+const LazyAiCopilotDrawer = lazy(() => import("@core/ai/AiCopilotDrawer"));
 
 export function AppShell() {
   const {
@@ -71,6 +73,11 @@ export function AppShell() {
   const [paletteMounted, setPaletteMounted] = useState(false);
   const [comparisonMounted, setComparisonMounted] = useState(false);
   const [displayMounted, setDisplayMounted] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiMounted, setAiMounted] = useState(false);
+  const [aiInitialTab, setAiInitialTab] = useState<"chat" | "nameplate" | "settings">("chat");
+  const aiOpenRef = useRef(aiOpen);
+  aiOpenRef.current = aiOpen;
 
   useEffect(() => {
     if (paletteOpen) setPaletteMounted(true);
@@ -83,6 +90,53 @@ export function AppShell() {
   useEffect(() => {
     if (displayControlsOpen) setDisplayMounted(true);
   }, [displayControlsOpen]);
+
+  useEffect(() => {
+    if (aiOpen) setAiMounted(true);
+  }, [aiOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.altKey &&
+        !event.shiftKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        (event.code === "KeyA" || event.key.toLowerCase() === "a")
+      ) {
+        const target = event.target;
+        const isEditable =
+          target instanceof HTMLElement &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.tagName === "SELECT" ||
+            target.isContentEditable);
+        if (isEditable && !aiOpenRef.current) {
+          return;
+        }
+        event.preventDefault();
+        setAiInitialTab("chat");
+        setAiMounted(true);
+        setAiOpen((prev) => !prev);
+      }
+    };
+    const onOpenAi = (event: Event) => {
+      const detail = (event as CustomEvent<{ tab?: "chat" | "nameplate" | "settings" }>).detail;
+      if (detail?.tab === "chat" || detail?.tab === "nameplate" || detail?.tab === "settings") {
+        setAiInitialTab(detail.tab);
+      } else {
+        setAiInitialTab("chat");
+      }
+      setAiMounted(true);
+      setAiOpen(true);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("metra:open-ai-copilot", onOpenAi);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("metra:open-ai-copilot", onOpenAi);
+    };
+  }, []);
 
   const activeModule = useMemo(() => getModuleByRoute(route), [route]);
   const isUnknownRoute = route !== "/" && !activeModule;
@@ -139,6 +193,15 @@ export function AppShell() {
         keywords: ["language", "persian", "english", "rtl", "ltr", "زبان", "فارسی"],
         actionId: "toggle:locale",
       },
+      {
+        id: "action-open-ai-copilot",
+        kind: "action",
+        code: "Alt+A",
+        order: 113,
+        title: { fa: "باز کردن دستیار مهندسی AI", en: "Open Engineering AI Copilot" },
+        keywords: ["ai", "copilot", "gapgpt", "nameplate", "دستیار", "هوش مصنوعی", "پلاک"],
+        actionId: "open:ai",
+      },
     ];
 
     return [
@@ -177,6 +240,12 @@ export function AppShell() {
       }
       if (entry.actionId === "toggle:locale") {
         toggleLocale();
+        return;
+      }
+      if (entry.actionId === "open:ai") {
+        setAiInitialTab("chat");
+        setAiMounted(true);
+        setAiOpen(true);
         return;
       }
       if (entry.route) {
@@ -275,14 +344,14 @@ export function AppShell() {
 
       {/* Top Navigation Bar */}
       <header className="print:hidden metra-no-print metra-header-glass sticky top-0 z-30 h-[var(--metra-header-height)] metra-border-b border-border">
-        <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-5">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-5">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <button
               type="button"
               data-testid="mobile-menu-button"
               onClick={() => setMobileNavOpen(true)}
               aria-label={t(dict.nav.openMenu)}
-              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
+              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink lg:hidden inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -312,15 +381,30 @@ export function AppShell() {
           </button>
 
           {/* Topbar Action Cluster */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               data-testid="mobile-command-palette-trigger"
               onClick={openCommandPalette}
               aria-label={t(dict.commandPalette.title)}
-              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
+              className="metra-transition metra-control-border border-border bg-surface-recessed text-ink sm:hidden inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="ai-copilot-trigger"
+              onClick={() => {
+                setAiInitialTab("chat");
+                setAiMounted(true);
+                setAiOpen(true);
+              }}
+              aria-label={t(dict.topbar.aiCopilot)}
+              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-ink inline-flex h-8 w-8 sm:h-9 sm:w-auto items-center justify-center gap-1.5 rounded-[var(--radius-control)] sm:px-2.5 text-xs font-medium cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span className="hidden md:inline">{t(dict.topbar.aiCopilot)}</span>
             </button>
 
             <button
@@ -328,7 +412,7 @@ export function AppShell() {
               data-testid="comparison-drawer-trigger"
               onClick={() => setComparisonOpen(true)}
               aria-label={t(dict.topbar.comparisonTray)}
-              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-xs font-medium cursor-pointer"
+              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 rounded-[var(--radius-control)] px-1.5 sm:px-2.5 text-xs font-medium cursor-pointer"
             >
               <GitCompareArrows className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span className="hidden md:inline">{t(dict.topbar.comparisonTray)}</span>
@@ -347,7 +431,7 @@ export function AppShell() {
               type="button"
               data-testid="locale-toggle"
               onClick={toggleLocale}
-              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-9 items-center justify-center rounded-[var(--radius-control)] px-2.5 text-xs font-semibold cursor-pointer"
+              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-8 sm:h-9 items-center justify-center rounded-[var(--radius-control)] px-2 sm:px-2.5 text-xs font-semibold cursor-pointer"
             >
               <TechValue>
                 {prefs.locale === "fa" ? dict.topbar.switchToEn : dict.topbar.switchToFa}
@@ -359,7 +443,7 @@ export function AppShell() {
               data-testid="mode-toggle"
               onClick={toggleMode}
               aria-label={t(dict.display.colorMode)}
-              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
+              className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-border-strong text-ink inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-[var(--radius-control)] cursor-pointer"
             >
               {prefs.mode === "dark" ? (
                 <Sun className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -373,7 +457,7 @@ export function AppShell() {
               data-testid="display-controls-trigger"
               onClick={() => setDisplayControlsOpen(true)}
               aria-label={t(dict.topbar.displayControls)}
-              className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 sm:px-3 text-xs font-medium cursor-pointer"
+              className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-[var(--radius-control)] px-2 sm:px-3 text-xs font-medium cursor-pointer"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{t(dict.topbar.displayControls)}</span>
@@ -562,6 +646,23 @@ export function AppShell() {
         >
           <Suspense fallback={null}>
             <LazyDisplayControlsDrawer />
+          </Suspense>
+        </AppErrorBoundary>
+      ) : null}
+      {aiMounted ? (
+        <AppErrorBoundary
+          variant="overlay"
+          onReset={() => {
+            setAiOpen(false);
+            setAiMounted(false);
+          }}
+        >
+          <Suspense fallback={null}>
+            <LazyAiCopilotDrawer
+              open={aiOpen}
+              initialTab={aiInitialTab}
+              onClose={() => setAiOpen(false)}
+            />
           </Suspense>
         </AppErrorBoundary>
       ) : null}
