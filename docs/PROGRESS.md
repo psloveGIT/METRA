@@ -12,7 +12,7 @@
 | **Phase 5** | Coatings, RAL Palette & Reference Wiki (`coatings`, `reference-wiki`) | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR PHASE 5.5) | Signed Off (2026-12-25) |
 | **Phase 5.5** | Process, Power-Plant & Factory Equipment (`plant-equipment` / `MOD-09`) | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR PHASE 6) | Signed Off (2026-12-26) |
 | **Phase 6** | Project Workbench & Bilingual PDF Export (`workbench` / `MOD-08` — all 8 modules) | `APPROVED / COMPLETE — RELEASED v1.0.0 (2026-12-26)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR v1.0 RELEASE) | Signed Off — v1.0.0 Release (2026-12-26) |
-| **Phase 7A** | Bilingual Engineering AI Copilot (GapGPT Architecture, Nameplate Vision, Voice STT & `MOD-08` Writer) | `PHASE 7A: READY FOR FINAL RE-AUDIT (STOP POINT 7A)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Remediation + Live-Test Polish (`QA-113`–`QA-119`) | Pending |
+| **Phase 7A** | Bilingual Engineering AI Copilot (GapGPT Architecture, Nameplate Vision, Voice STT & `MOD-08` Writer) | `PHASE 7A: READY FOR FINAL RE-AUDIT (STOP POINT 7A)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Remediation + Live-Test Passes (`QA-113`–`QA-125`) | Pending |
 
 ---
 
@@ -407,6 +407,31 @@
     - `test`: **PASSED** (`2308 ms`, **31 test files / 153 tests** in `1.71 s`, incl. `ai.test.ts` (13), `pdfPackager.test.ts` (6), and `isolation.test.ts`).
     - `build` (local `base: '/'` restored): **PASSED** (`5202 ms`, Vite `990 ms`, 0 warnings; `index-BYSmczNI.js`: **`104.19 kB` raw / `31.56 kB` gzip**; **66 SW precache entries / 2295.69 KiB**).
     - `test:e2e`: **PASSED** (`25273 ms`, **37/37 Playwright E2E specs** in `24.5 s`).
+  - **Exact Owner `cmd.exe` Verification Commands:**
+    ```cmd
+    cd /d C:\Users\Arash\Projects\METRA-v1
+    pnpm run build:pages
+    pnpm run guard:sources
+    pnpm check
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    pnpm test:e2e
+    ```
+- **2026-12-27 (Phase 7A Live-Test Remediation Pass — `QA-120` through `QA-125` Resolved):**
+  - **`QA-120` (16 kHz Mono PCM-16 WAV Encoding & STT Error Copy):** Added zero-dependency `encodeMonoPcm16Wav()` and `convertAudioBlobToWav16k()` (`AudioContext` closed in `finally`, `OfflineAudioContext` downmix/resample with direct linear-resample fallback) + `MIN_VOICE_DURATION_SEC = 0.35` client-side short-audio guard in `apps/web/src/core/ai/voice.ts`; updated `transcribeAudioWithWhisper()` to pass `"dictation.wav"` for WAV blobs and added `AiErrorContext` (`"chat" | "vision" | "stt" | "ping"`) to `formatLocalizedAiError()` in `gapgptClient.ts` so voice HTTP 400 / empty responses display voice-specific bilingual guidance. Wired across `AiCopilotDrawer.tsx`, `NameplateScannerTab.tsx`, and `AiSettingsPanel.tsx`.
+  - **`QA-121` & `QA-122` (GapGPT Real-World Token & Timeout Budgets):** Raised `deep_reasoning` (`deepseek-reasoner`) `maxTokens` from `4096` to **`8192`** (enforced floor in `resolveEffectiveMaxTokens`, `temperature` strictly omitted) and timeout to **`120_000 ms` (`120 s`)**; raised `iran_backup_and_light` timeout to **`75_000 ms` (`75 s`)** and `formal_qa_writer` timeout to **`60_000 ms` (`60 s`)** in `apps/web/src/core/ai/config.ts`. Dynamic route cards in `AiSettingsPanel.tsx` reflect the updated `8192` / `120 s` / `75 s` / `60 s` pills automatically.
+  - **`QA-123` (GFM Pipe Tables & Horizontal Rules in AI Chat):** Extended zero-dependency, pure-React `apps/web/src/core/ai/AiMessageContent.tsx` (zero `dangerouslySetInnerHTML`) to parse standalone horizontal rules (`---` / `***` / `___`) and GFM pipe tables (`| ... |` + separator row) into themed horizontally-scrollable `<table>` elements (`<th scope="col">`, `metra-border border-border`, `bg-surface-recessed`) with inline bold/code/math + `renderBidiProse(..., isRtl)` and zero `font-mono` on Persian.
+  - **`QA-124` (BiDi Grouping Fixes for `SCH 40S`, `IEC 60364-5-54` & Inline Equations):** Fixed `apps/web/src/core/ui/bidi.ts` (`NUM_EXPR` multi-hyphen chains + `(?![A-Za-z0-9...])` preventing `40S` split, `MATH_SYM = "√÷±−"` inside `LATIN_PAREN`/`LATIN_WORD`, expanded `LATIN_OP_JOIN`) with dash placed last in character classes to prevent range errors. Verified `"SCH 40S"`, `"I = P / (√3 × V × cosφ)"`, `"IEC 60364-5-54"`, and `"S = √(I² · t) / k"` remain intact single `<bdi dir="ltr">` spans without breaking any prior `bidi.test.ts` vectors.
+  - **`QA-125` (Deterministic NIST SP 811 Imperial→SI Override & Strict No-Numeric-Guess Prompt):** Updated `applyDeterministicImperialConversions()` (aliased as `normalizeAndConvertNameplate`) in `apps/web/src/core/ai/nameplate.ts` to **always** compute authoritative SI values via 40-digit `EngineeringDecimal` when any imperial field (`powerHp`, `flowGpm`, `pressurePsi`, `headFt`, `temperatureF`) is valid — overriding rough LLM-rounded SI guesses (e.g., `2400 PSI` + `"165.5"` → `"165.47"` bar). Mapped `"hydraulic power unit"` / `"hpu"` cleanly to `"general"` in `packages/engineering-core/src/ai/nameplate-schema.ts`, ensured `buildNameplateHandoffTargets()` emits dual `MOD-05` + `MOD-09` handoffs for HPU units with flow + voltage, and strengthened `runCopilotEngineeringQuery()`'s `STRICT DETERMINISTIC RULE` to strictly forbid printing computed/estimated engineering numbers.
+  - **Fresh Verification Gates (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`GITHUB_ACTIONS=true`, `base: '/METRA/'`): **PASSED** (`5313 ms`, Vite `1.01 s`, 0 warnings; `index-CWiUc8-K.js`: **`104.08 kB` raw / `31.55 kB` gzip** [under `<= 106 kB` / `<= 32 kB`]; lazy `AiCopilotDrawer-DhdE2fVO.js`: `55.91 kB` / `16.45 kB` gz; lazy `gapgptClient-DDgK_qHF.js`: `31.88 kB` / `12.36 kB` gz; **65 unique SW precache entries / 2318.74 KiB**; `/METRA/` paths verified; **0 eager AI/dataset preloads**).
+    - `guard:sources`: **PASSED** (`275 ms`, **284 files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check`: **PASSED** (`376 ms`, `biome check` across **312 files in 139 ms**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`19820 ms`, strict `tsc --noEmit` across all 3 workspaces + `tsconfig.node.json` + `tsconfig.test.json`).
+    - `test`: **PASSED** (`2320 ms`, **31 test files / 160 tests** in `1.76 s`, incl. `ai.test.ts` (20 tests covering `QA-120`–`QA-125`) & `bidi.test.ts`).
+    - `build` (local `base: '/'` restored): **PASSED** (`5350 ms`, Vite `1.10 s`, 0 warnings; `index-Bv5kUkhW.js`: **`104.06 kB` raw / `31.54 kB` gzip**; **65 SW precache entries / 2318.57 KiB**).
+    - `test:e2e`: **PASSED** (`30192 ms`, **37/37 Playwright E2E specs** in `29.4 s`, incl. updated `max_tokens >= 8192` check and rendered GFM `<table>` / `<hr>` assertions with zero raw `|` leak and zero `font-mono` on Persian).
   - **Exact Owner `cmd.exe` Verification Commands:**
     ```cmd
     cd /d C:\Users\Arash\Projects\METRA-v1

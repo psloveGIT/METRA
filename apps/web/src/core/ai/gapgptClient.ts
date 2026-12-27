@@ -48,7 +48,13 @@ export class AiClientError extends Error {
   }
 }
 
-export function formatLocalizedAiError(err: unknown, locale: Locale): LocalizedAiError {
+export type AiErrorContext = "chat" | "vision" | "stt" | "ping";
+
+export function formatLocalizedAiError(
+  err: unknown,
+  locale: Locale,
+  context?: AiErrorContext,
+): LocalizedAiError {
   const isFa = locale === "fa";
 
   if (err instanceof AiClientError) {
@@ -92,6 +98,14 @@ export function formatLocalizedAiError(err: unknown, locale: Locale): LocalizedA
           techDetail: err.detail ?? "HTTP 429",
         };
       case "bad-request":
+        if (context === "stt") {
+          return {
+            message: isFa
+              ? "فرمت یا کیفیت فایل صوتی توسط سرویس تبدیل صوت پذیرفته نشد؛ لطفاً دوباره ضبط کنید."
+              : "Audio input was rejected by the transcription service; please record again.",
+            techDetail: err.detail ?? (err.status ? `HTTP ${err.status}` : undefined),
+          };
+        }
         return {
           message: isFa
             ? "درخواست توسط سرویس‌دهنده پذیرفته نشد. کوتاه‌تر کردن پرسش یا تغییر مدل را امتحان کنید."
@@ -113,6 +127,13 @@ export function formatLocalizedAiError(err: unknown, locale: Locale): LocalizedA
           techDetail: err.detail ?? (err.status ? `HTTP ${err.status}` : undefined),
         };
       case "empty-content":
+        if (context === "stt") {
+          return {
+            message: isFa
+              ? "متنی در فایل صوتی تشخیص داده نشد؛ لطفاً کمی واضح‌تر صحبت کنید."
+              : "No speech was detected in the recording; please speak more clearly.",
+          };
+        }
         return {
           message: isFa
             ? "پاسخ خالی از مدل دریافت شد (احتمال اتمام توکن‌های استدلال). دوباره تلاش کنید."
@@ -667,7 +688,7 @@ export async function runCopilotEngineeringQuery(params: {
 
   const systemPrompt = [
     "You are METRA Engineering AI Copilot, assisting industrial, power-plant, piping, electrical, instrumentation, and coatings engineers.",
-    "STRICT DETERMINISTIC RULE: Never claim final authoritative numerical calculations as guaranteed truth—always tell the user to run/verify numbers inside METRA's deterministic Decimal.js calculators.",
+    "STRICT DETERMINISTIC RULE: NEVER compute, estimate, approximate, or print calculated numerical engineering results (for example, do NOT output calculated figures such as approximate amperage like 73.9 A or apparent power like 51.1 kVA). Instead, summarize the given input values, name the governing formula and standard, and provide a metra-link pointing to METRA's deterministic Decimal.js calculator so the engineer runs the calculation there.",
     "FORMULA FORMATTING RULE: Write formulas in clean plain Unicode math (e.g. S = I × √t / k, I = P / (√3 × V × cosφ × η)). NEVER emit raw LaTeX delimiters such as \\[ \\], $$ $$, \\frac{...}, or \\sqrt{...}.",
     "Cite only recognized engineering standards (ASME, ASTM, ISO, IEC, NIST, BIPM, API, TEMA, NFPA/NEC, ISA, AWS, NACE, SSPC, RAL gGmbH, ISIRI, IPS, DIN, EN, IAPWS, VGB). Never cite encyclopedias or informal blogs.",
     `Active METRA route: ${params.currentRoute || "/"}`,
@@ -781,8 +802,11 @@ export async function transcribeAudioWithWhisper(params: {
   const startedAt = nowMs();
 
   const callWhisper = async (baseUrl: string): Promise<WhisperTranscriptionResult> => {
+    const defaultFilename = params.audioBlob.type.toLowerCase().includes("wav")
+      ? "dictation.wav"
+      : "dictation.webm";
     const form = new FormData();
-    form.append("file", params.audioBlob, params.filename ?? "dictation.webm");
+    form.append("file", params.audioBlob, params.filename ?? defaultFilename);
     form.append("model", model);
     form.append("language", params.language === "fa" ? "fa" : "en");
 

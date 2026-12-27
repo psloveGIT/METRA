@@ -83,6 +83,7 @@ const standardCodesSchema = z.preprocess(
 );
 
 const EQUIPMENT_SYNONYM_RULES: readonly (readonly [RegExp, NameplateEquipmentType])[] = [
+  [/\b(?:hydraulic\s+power\s+unit|hpu)\b/i, "general"],
   [/\b(?:motor|induction|synchronous|alternator|generator)\b/i, "motor"],
   [/\b(?:pump|impeller|centrifugal)\b/i, "pump"],
   [/\b(?:valve|actuator|psv|prv)\b/i, "valve"],

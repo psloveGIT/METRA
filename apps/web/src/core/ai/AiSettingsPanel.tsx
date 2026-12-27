@@ -74,7 +74,7 @@ export function AiSettingsPanel({
       const res = await runAiHealthCheck({ settings, apiKey });
       setPingResult(res);
     } catch (err) {
-      setPingError(formatLocalizedAiError(err, locale));
+      setPingError(formatLocalizedAiError(err, locale, "ping"));
     } finally {
       setPinging(false);
     }

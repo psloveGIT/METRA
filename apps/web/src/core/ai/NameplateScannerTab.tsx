@@ -200,7 +200,7 @@ export function NameplateScannerTab({
         usedFallback: res.usedEndpointFallback || res.usedModelFallback,
       });
     } catch (err) {
-      setErrorMsg(formatLocalizedAiError(err, locale));
+      setErrorMsg(formatLocalizedAiError(err, locale, "vision"));
     } finally {
       setScanning(false);
     }

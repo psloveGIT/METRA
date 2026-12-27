@@ -15,6 +15,7 @@ import { AiSettingsPanel } from "./AiSettingsPanel";
 import { type AiCopilotMode, METRA_AI_LOCKED_CONFIG, resolveCopilotRouteId } from "./config";
 import { AI_COPY, getRouteQuickPrompts } from "./copy";
 import {
+  AiClientError,
   formatLocalizedAiError,
   type LocalizedAiError,
   runCopilotEngineeringQuery,
@@ -34,8 +35,10 @@ import {
 } from "./storage";
 import {
   type ActiveVoiceRecorder,
+  convertAudioBlobToWav16k,
   isMediaRecorderSupported,
   isWebSpeechSupported,
+  MIN_VOICE_DURATION_SEC,
   type SpeechSessionHandle,
   startAudioRecorder,
   startBrowserSpeechRecognition,
@@ -245,7 +248,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
       // Do not persist failed orphaned user turn so retries stay strictly alternating (QA-119)
       setMessages((prev) => prev.filter((m) => m.id !== userMsg.id));
       if (!overridePrompt) setDraft(text);
-      setChatError(formatLocalizedAiError(err, locale));
+      setChatError(formatLocalizedAiError(err, locale, "chat"));
     } finally {
       setSending(false);
     }
@@ -275,10 +278,29 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
         setRecording(false);
         setTranscribing(true);
         try {
-          const { blob, filename } = await rec.stopAndGetBlob();
+          const { blob } = await rec.stopAndGetBlob();
+          let wav: { readonly blob: Blob; readonly durationSec: number };
+          try {
+            wav = await convertAudioBlobToWav16k(blob);
+          } catch {
+            setChatError({
+              message: isRtl
+                ? "فایل صوتی قابل پردازش نبود؛ لطفاً دوباره ضبط کنید."
+                : "Recorded audio could not be decoded; please record again.",
+            });
+            return;
+          }
+          if (wav.durationSec < MIN_VOICE_DURATION_SEC || wav.blob.size <= 44) {
+            setChatError({
+              message: isRtl
+                ? "ضبط صوتی خیلی کوتاه بود؛ لطفاً کمی طولانی‌تر صحبت کنید."
+                : "Recording was too short; please speak a bit longer.",
+            });
+            return;
+          }
           const res = await transcribeAudioWithWhisper({
-            audioBlob: blob,
-            filename,
+            audioBlob: wav.blob,
+            filename: "dictation.wav",
             language: locale,
             settings,
             apiKey,
@@ -286,7 +308,15 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
           setDraft((prev) => (prev ? `${prev} ${res.text}` : res.text));
           setVoiceNote(`${res.model} · ${res.latencyMs} ms`);
         } catch (err) {
-          setChatError(formatLocalizedAiError(err, locale));
+          if (err instanceof AiClientError) {
+            setChatError(formatLocalizedAiError(err, locale, "stt"));
+          } else {
+            setChatError({
+              message: isRtl
+                ? "فایل صوتی قابل پردازش نبود؛ لطفاً دوباره ضبط کنید."
+                : "Recorded audio could not be decoded; please record again.",
+            });
+          }
         } finally {
           setTranscribing(false);
         }
@@ -307,7 +337,7 @@ export function AiCopilotDrawer({ open, initialTab = "chat", onClose }: AiCopilo
         return;
       } catch (err) {
         if (isMountedRef.current) {
-          setChatError(formatLocalizedAiError(err, locale));
+          setChatError(formatLocalizedAiError(err, locale, "stt"));
         }
         return;
       }

@@ -189,6 +189,11 @@ test.describe("METRA Phase 7A — Bilingual Engineering AI Copilot (GapGPT)", ()
       const reply = [
         "Verify exact motor **FLC** in MOD-05 deterministic calculator (`IEC 60034-1`).",
         "\\[I = \\frac{P}{\\sqrt{3} \\cdot V \\cdot \\cos\\varphi \\cdot \\eta}\\]",
+        "---",
+        "| پارامتر | استاندارد | واحد |",
+        "| --- | --- | --- |",
+        "| جریان | IEC 60364-5-54 | A |",
+        "| ضخامت | ASME B31.3 | mm² |",
         "```metra-link",
         JSON.stringify({
           route: "/electrical?tab=power&kw=45&v=400&pf=0.88",
@@ -230,10 +235,10 @@ test.describe("METRA Phase 7A — Bilingual Engineering AI Copilot (GapGPT)", ()
 
     const reasonerBody = wireBodies.find((b) => b.model === "deepseek-reasoner");
     expect(reasonerBody).toBeDefined();
-    expect(Number(reasonerBody?.max_tokens)).toBeGreaterThanOrEqual(4096);
+    expect(Number(reasonerBody?.max_tokens)).toBeGreaterThanOrEqual(8192);
     expect("temperature" in (reasonerBody ?? {})).toBe(false);
 
-    // Switch back to Fast mode and verify deterministic calculator handoff link
+    // Switch back to Fast mode and verify deterministic calculator handoff link + GFM table
     await page.getByTestId("ai-mode-switcher").getByRole("button").nth(0).click();
     await page.getByTestId("ai-chat-input").fill("Motor 45 kW 400 V PF 0.88");
     await page.getByTestId("ai-send-btn").click();
@@ -242,9 +247,14 @@ test.describe("METRA Phase 7A — Bilingual Engineering AI Copilot (GapGPT)", ()
     await expect(linkBtn).toBeVisible();
     await expect(page.getByTestId("ai-chat-messages")).toContainText("√3");
     await expect(page.getByTestId("ai-chat-messages")).toContainText("cosφ");
+    await expect(page.getByTestId("ai-chat-messages").locator("table").last()).toBeVisible();
+    await expect(page.getByTestId("ai-chat-messages").locator("hr").last()).toBeVisible();
+    await assertNoMonoPersian(page);
     const rawChatText = await page.getByTestId("ai-chat-messages").innerText();
     expect(rawChatText).not.toContain("\\frac");
     expect(rawChatText).not.toContain("\\[");
+    expect(rawChatText).not.toContain("|---|");
+    expect(rawChatText).not.toContain("| --- |");
     await linkBtn.click();
 
     await expect(page).toHaveURL(/#\/electrical\?tab=power&kw=45&v=400&pf=0\.88/);

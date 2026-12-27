@@ -42,9 +42,9 @@ export const METRA_AI_LOCKED_CONFIG = {
   routeTimeoutsMs: {
     health_check_and_json: 20_000,
     copilot_default: 45_000,
-    iran_backup_and_light: 45_000,
-    formal_qa_writer: 45_000,
-    deep_reasoning: 90_000,
+    iran_backup_and_light: 75_000,
+    formal_qa_writer: 60_000,
+    deep_reasoning: 120_000,
     vision_routine: 60_000,
     vision_heavy_ocr: 60_000,
     stt_voice: 60_000,
@@ -94,7 +94,7 @@ export const METRA_AI_LOCKED_CONFIG = {
       id: "deep_reasoning",
       primary: "deepseek-reasoner",
       fallback: "gpt-6-luna",
-      maxTokens: 4096,
+      maxTokens: 8192,
       kind: "chat",
       purposeFa: "تحلیل عمیق چندرشته‌ای و تفسیر استانداردها (بدون temperature)",
       purposeEn: "Deep multi-discipline reasoning & standards analysis (no temperature)",
@@ -163,7 +163,7 @@ export function shouldOmitTemperature(modelId: string): boolean {
 export function resolveEffectiveMaxTokens(modelId: string, routeMaxTokens: number): number {
   const lower = modelId.trim().toLowerCase();
   if (lower.includes("deepseek-reasoner")) {
-    return Math.max(4096, routeMaxTokens);
+    return Math.max(8192, routeMaxTokens);
   }
   if (lower.includes("deepseek")) {
     return Math.max(2500, routeMaxTokens);

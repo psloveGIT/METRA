@@ -111,45 +111,35 @@ export function applyDeterministicImperialConversions(data: NameplateExtraction)
   let { powerKw, flowM3h, pressureBar, headM, temperatureC, notes } = data;
   const conversions: string[] = [];
 
-  if (!cleanOpt(powerKw)) {
-    const hp = parseFiniteDecimal(data.powerHp, true);
-    if (hp) {
-      const converted = formatDeterministicSi(hp.times(KW_PER_HP_MECH));
-      powerKw = converted;
-      conversions.push(`${hp.toString()} HP → ${converted} kW (NIST SP 811)`);
-    }
+  const hp = parseFiniteDecimal(data.powerHp, true);
+  if (hp) {
+    const converted = formatDeterministicSi(hp.times(KW_PER_HP_MECH));
+    powerKw = converted;
+    conversions.push(`${hp.toString()} HP → ${converted} kW (NIST SP 811)`);
   }
-  if (!cleanOpt(flowM3h)) {
-    const gpm = parseFiniteDecimal(data.flowGpm, true);
-    if (gpm) {
-      const converted = formatDeterministicSi(gpm.times(M3H_PER_US_GPM));
-      flowM3h = converted;
-      conversions.push(`${gpm.toString()} GPM → ${converted} m³/h (NIST SP 811)`);
-    }
+  const gpm = parseFiniteDecimal(data.flowGpm, true);
+  if (gpm) {
+    const converted = formatDeterministicSi(gpm.times(M3H_PER_US_GPM));
+    flowM3h = converted;
+    conversions.push(`${gpm.toString()} GPM → ${converted} m³/h (NIST SP 811)`);
   }
-  if (!cleanOpt(pressureBar)) {
-    const psi = parseFiniteDecimal(data.pressurePsi, true);
-    if (psi) {
-      const converted = formatDeterministicSi(psi.times(BAR_PER_PSI));
-      pressureBar = converted;
-      conversions.push(`${psi.toString()} PSI → ${converted} bar (NIST SP 811)`);
-    }
+  const psi = parseFiniteDecimal(data.pressurePsi, true);
+  if (psi) {
+    const converted = formatDeterministicSi(psi.times(BAR_PER_PSI));
+    pressureBar = converted;
+    conversions.push(`${psi.toString()} PSI → ${converted} bar (NIST SP 811)`);
   }
-  if (!cleanOpt(headM)) {
-    const ft = parseFiniteDecimal(data.headFt, true);
-    if (ft) {
-      const converted = formatDeterministicSi(ft.times(M_PER_FT));
-      headM = converted;
-      conversions.push(`${ft.toString()} ft → ${converted} m (NIST SP 811)`);
-    }
+  const ft = parseFiniteDecimal(data.headFt, true);
+  if (ft) {
+    const converted = formatDeterministicSi(ft.times(M_PER_FT));
+    headM = converted;
+    conversions.push(`${ft.toString()} ft → ${converted} m (NIST SP 811)`);
   }
-  if (!cleanOpt(temperatureC)) {
-    const degF = parseFiniteDecimal(data.temperatureF, false);
-    if (degF) {
-      const converted = formatDeterministicSi(degF.minus("32").times("5").div("9"));
-      temperatureC = converted;
-      conversions.push(`${degF.toString()} °F → ${converted} °C (NIST SP 811)`);
-    }
+  const degF = parseFiniteDecimal(data.temperatureF, false);
+  if (degF) {
+    const converted = formatDeterministicSi(degF.minus("32").times("5").div("9"));
+    temperatureC = converted;
+    conversions.push(`${degF.toString()} °F → ${converted} °C (NIST SP 811)`);
   }
 
   if (conversions.length > 0) {
@@ -165,6 +155,8 @@ export function applyDeterministicImperialConversions(data: NameplateExtraction)
     conversions,
   };
 }
+
+export const normalizeAndConvertNameplate = applyDeterministicImperialConversions;
 
 export interface CompressedImageResult {
   readonly dataUrl: string;
@@ -230,13 +222,22 @@ function extractFlangeClass(raw: string | null): string | null {
 
 export function buildNameplateHandoffTargets(data: NameplateExtraction): NameplateHandoffTarget[] {
   const targets: NameplateHandoffTarget[] = [];
-  const powerKw = cleanNumericParam(data.powerKw);
+  const hpFallback = parseFiniteDecimal(data.powerHp, true);
+  const gpmFallback = parseFiniteDecimal(data.flowGpm, true);
+  const ftFallback = parseFiniteDecimal(data.headFt, true);
+  const powerKw =
+    cleanNumericParam(data.powerKw) ??
+    (hpFallback ? formatDeterministicSi(hpFallback.times(KW_PER_HP_MECH)) : null);
   const voltageV = cleanNumericParam(data.voltageV);
   const currentA = cleanNumericParam(data.currentA);
   const powerFactor = cleanNumericParam(data.powerFactor);
   const rpm = cleanNumericParam(data.rpm);
-  const flowM3h = cleanNumericParam(data.flowM3h);
-  const headM = cleanNumericParam(data.headM);
+  const flowM3h =
+    cleanNumericParam(data.flowM3h) ??
+    (gpmFallback ? formatDeterministicSi(gpmFallback.times(M3H_PER_US_GPM)) : null);
+  const headM =
+    cleanNumericParam(data.headM) ??
+    (ftFallback ? formatDeterministicSi(ftFallback.times(M_PER_FT)) : null);
   const ipRating = cleanOpt(data.ipRating);
   const atexMarking = cleanOpt(data.atexMarking);
   const materialGrade = cleanOpt(data.materialGrade);

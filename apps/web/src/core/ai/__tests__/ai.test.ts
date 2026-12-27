@@ -1,3 +1,4 @@
+import { splitBidiSegments } from "@core/ui/bidi";
 import {
   CalculationSheetSchema,
   ISO_7200_STANDARD_REF,
@@ -39,6 +40,7 @@ import {
   readStoredApiKey,
   writeStoredApiKey,
 } from "../storage";
+import { encodeMonoPcm16Wav } from "../voice";
 
 function makeMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -112,7 +114,7 @@ describe("Phase 7A — METRA Engineering AI (GapGPT Locked Architecture)", () =>
 
     expect(routes.deep_reasoning.primary).toBe("deepseek-reasoner");
     expect(routes.deep_reasoning.fallback).toBe("gpt-6-luna");
-    expect(routes.deep_reasoning.maxTokens).toBe(4096);
+    expect(routes.deep_reasoning.maxTokens).toBe(8192);
     expect("temperature" in routes.deep_reasoning).toBe(false);
 
     expect(routes.vision_routine.primary).toBe("gemini-2.5-flash");
@@ -134,14 +136,14 @@ describe("Phase 7A — METRA Engineering AI (GapGPT Locked Architecture)", () =>
     );
     expect(flashBody.max_tokens).toBe(2500);
 
-    // deepseek-reasoner enforces >= 4096 tokens and strictly omits temperature
+    // deepseek-reasoner enforces >= 8192 tokens and strictly omits temperature
     const reasonerBody = buildChatRequestBody(
       "deep_reasoning",
       "deepseek-reasoner",
       [{ role: "user", content: "analyze" }],
       { maxTokens: 1000, temperature: 0.5 },
     );
-    expect(reasonerBody.max_tokens).toBe(4096);
+    expect(reasonerBody.max_tokens).toBe(8192);
     expect("temperature" in reasonerBody).toBe(false);
   });
 
@@ -542,15 +544,15 @@ describe("Phase 7A — METRA Engineering AI (GapGPT Locked Architecture)", () =>
     expect(readStoredApiKey()).toBe("");
   });
 
-  it("enforces route-specific timeouts, alternates chat history, and localizes errors (QA-115/QA-119)", () => {
+  it("enforces route-specific timeouts, alternates chat history, and localizes errors (QA-115/QA-119/QA-121/QA-122)", () => {
     expect(getRouteTimeoutMs("health_check_and_json")).toBe(20_000);
     expect(getRouteTimeoutMs("copilot_default")).toBe(45_000);
-    expect(getRouteTimeoutMs("iran_backup_and_light")).toBe(45_000);
-    expect(getRouteTimeoutMs("formal_qa_writer")).toBe(45_000);
+    expect(getRouteTimeoutMs("iran_backup_and_light")).toBe(75_000);
+    expect(getRouteTimeoutMs("formal_qa_writer")).toBe(60_000);
     expect(getRouteTimeoutMs("vision_routine")).toBe(60_000);
     expect(getRouteTimeoutMs("vision_heavy_ocr")).toBe(60_000);
     expect(getRouteTimeoutMs("stt_voice")).toBe(60_000);
-    expect(getRouteTimeoutMs("deep_reasoning")).toBe(90_000);
+    expect(getRouteTimeoutMs("deep_reasoning")).toBe(120_000);
 
     const sanitized = sanitizeChatHistory(
       [
@@ -634,5 +636,124 @@ describe("Phase 7A — METRA Engineering AI (GapGPT Locked Architecture)", () =>
 
     const handoffs = buildNameplateHandoffTargets({ ...extraction, voltageV: "460 V" });
     expect(handoffs.some((h) => h.route.includes("v=460"))).toBe(true);
+  });
+
+  it("encodes valid 16 kHz mono PCM-16 WAV headers and uses STT-specific error copy (QA-120)", async () => {
+    const samples = new Float32Array([0, 0.5, -0.5, 1]);
+    const wav = encodeMonoPcm16Wav(samples, 16000);
+    expect(wav.type).toBe("audio/wav");
+    expect(wav.size).toBe(44 + samples.length * 2);
+
+    const bytes = new Uint8Array(await wav.arrayBuffer());
+    const view = new DataView(bytes.buffer);
+    const ascii = (start: number, len: number) =>
+      String.fromCharCode(...bytes.slice(start, start + len));
+    expect(ascii(0, 4)).toBe("RIFF");
+    expect(view.getUint32(4, true)).toBe(36 + samples.length * 2);
+    expect(ascii(8, 4)).toBe("WAVE");
+    expect(ascii(12, 4)).toBe("fmt ");
+    expect(view.getUint32(16, true)).toBe(16);
+    expect(view.getUint16(20, true)).toBe(1);
+    expect(view.getUint16(22, true)).toBe(1);
+    expect(view.getUint32(24, true)).toBe(16000);
+    expect(view.getUint32(28, true)).toBe(32000);
+    expect(view.getUint16(32, true)).toBe(2);
+    expect(view.getUint16(34, true)).toBe(16);
+    expect(ascii(36, 4)).toBe("data");
+    expect(view.getUint32(40, true)).toBe(samples.length * 2);
+
+    let capturedFilename = "";
+    const mockFetch: FetchLike = async (_url, init) => {
+      const body = init?.body;
+      if (body instanceof FormData) {
+        const fileEntry = body.get("file");
+        if (fileEntry instanceof File) capturedFilename = fileEntry.name;
+      }
+      return new Response(JSON.stringify({ text: "موتور 45 کیلووات" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    };
+    await transcribeAudioWithWhisper({
+      audioBlob: wav,
+      language: "fa",
+      settings: { ...DEFAULT_AI_SETTINGS, enableIranFallback: false },
+      apiKey: "test-key",
+      fetchFn: mockFetch,
+    });
+    expect(capturedFilename).toBe("dictation.wav");
+
+    const sttErrFa = formatLocalizedAiError(
+      new AiClientError("bad-request", "ebml error", 400, "HTTP 400"),
+      "fa",
+      "stt",
+    );
+    expect(sttErrFa.message).toContain("صوتی");
+    expect(sttErrFa.message).not.toContain("کوتاه‌تر کردن پرسش");
+  });
+
+  it("parses GFM pipe tables and horizontal rules safely (QA-123)", () => {
+    const blocks = parseAiMessageBlocks(
+      [
+        "### جدول مرجع",
+        "| استاندارد | سطح مقطع | کاربرد |",
+        "| --- | :---: | ---: |",
+        "| IEC 60364-5-54 | 16 mm² | ارتینگ |",
+        "| ASME B31.3 | SCH 40S | پایپینگ |",
+        "---",
+        "خلاصه نهایی",
+      ].join("\n"),
+    );
+
+    const table = blocks.find((b) => b.kind === "table");
+    expect(table).toBeDefined();
+    if (table && table.kind === "table") {
+      expect(table.headers).toEqual(["استاندارد", "سطح مقطع", "کاربرد"]);
+      expect(table.rows).toHaveLength(2);
+      expect(table.rows[0]).toEqual(["IEC 60364-5-54", "16 mm²", "ارتینگ"]);
+      expect(table.rows[1]).toEqual(["ASME B31.3", "SCH 40S", "پایپینگ"]);
+      expect(table.rows.flat().join(" ")).not.toContain("|");
+    }
+    expect(blocks.some((b) => b.kind === "hr")).toBe(true);
+    expect(blocks.some((b) => b.kind === "paragraph" && b.text === "خلاصه نهایی")).toBe(true);
+  });
+
+  it("preserves SCH 40S, inline Unicode equations, and IEC 60364-5-54 as intact LTR spans (QA-124)", () => {
+    const ltr = (s: string) =>
+      splitBidiSegments(s)
+        .filter((seg) => seg.isLtr)
+        .map((seg) => seg.text);
+    expect(ltr("در NPS 12، ضخامت SCH 40S حدود 9.53 mm است.")).toEqual([
+      "NPS 12",
+      "SCH 40S",
+      "9.53 mm",
+    ]);
+    expect(ltr("جریان تقریبی از رابطه I = P / (√3 × V × cosφ) به دست می‌آید.")).toEqual([
+      "I = P / (√3 × V × cosφ)",
+    ]);
+    expect(ltr("راهنمای ارتینگ IEC 60364-5-54")).toEqual(["IEC 60364-5-54"]);
+  });
+
+  it("overrides rough LLM SI guesses with exact NIST SP 811 conversions and maps HPU dual handoffs (QA-125)", () => {
+    const parsed = parseNameplateExtractionJson(
+      JSON.stringify({
+        equipmentType: "Hydraulic Power Unit",
+        pressurePsi: "2400",
+        pressureBar: "165.5",
+        flowGpm: "10",
+        voltageV: "460",
+      }),
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    expect(parsed.data.equipmentType).toBe("general");
+    const { extraction } = applyDeterministicImperialConversions(parsed.data);
+    expect(extraction.pressureBar).toBe("165.47");
+    expect(extraction.flowM3h).toBe("2.27");
+
+    const handoffs = buildNameplateHandoffTargets(parsed.data);
+    expect(handoffs.some((h) => h.route === "/electrical?tab=power&v=460")).toBe(true);
+    expect(handoffs.some((h) => h.route === "/plant-equipment?tab=pumps&q=2.27")).toBe(true);
   });
 });

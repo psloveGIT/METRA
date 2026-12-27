@@ -4,11 +4,66 @@ import { Fragment, type ReactNode } from "react";
 
 export type AiMessageBlock =
   | { readonly kind: "heading"; readonly level: number; readonly text: string }
+  | { readonly kind: "hr" }
+  | {
+      readonly kind: "table";
+      readonly headers: readonly string[];
+      readonly rows: readonly (readonly string[])[];
+    }
   | { readonly kind: "math"; readonly text: string }
   | { readonly kind: "code"; readonly language: string; readonly text: string }
   | { readonly kind: "ul"; readonly items: readonly string[] }
   | { readonly kind: "ol"; readonly items: readonly string[] }
   | { readonly kind: "paragraph"; readonly text: string };
+
+const HR_LINE_RE = /^(?:---+|\*\*\*+|___+)$/;
+const TABLE_SEP_CELL_RE = /^:?-{3,}:?$/;
+
+function splitTableCells(line: string): string[] {
+  let trimmed = line.trim();
+  if (trimmed.startsWith("|")) trimmed = trimmed.slice(1);
+  if (trimmed.endsWith("|") && !trimmed.endsWith("\\|")) trimmed = trimmed.slice(0, -1);
+
+  const cells: string[] = [];
+  let current = "";
+  for (let i = 0; i < trimmed.length; i++) {
+    const ch = trimmed[i];
+    if (ch === "\\" && trimmed[i + 1] === "|") {
+      current += "|";
+      i++;
+      continue;
+    }
+    if (ch === "|") {
+      cells.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function isTableSeparatorRow(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.includes("|") || !trimmed.includes("-")) return false;
+  const cells = splitTableCells(trimmed);
+  return cells.length > 0 && cells.every((c) => TABLE_SEP_CELL_RE.test(c));
+}
+
+function isTableStart(lines: readonly string[], idx: number): boolean {
+  const headerLine = (lines[idx] ?? "").trim();
+  const sepLine = (lines[idx + 1] ?? "").trim();
+  if (!headerLine.includes("|") || !sepLine) return false;
+  if (!isTableSeparatorRow(sepLine)) return false;
+  const headerCells = splitTableCells(headerLine);
+  const sepCells = splitTableCells(sepLine);
+  if (headerCells.length === 0 || sepCells.length === 0) return false;
+  return (
+    headerCells.length >= 2 ||
+    (headerLine.startsWith("|") && headerLine.endsWith("|") && headerCells.length >= 1)
+  );
+}
 
 const SIMPLE_LATEX_MAP: readonly (readonly [RegExp, string])[] = [
   [/\\left\b/g, ""],
@@ -203,6 +258,40 @@ export function parseAiMessageBlocks(raw: string): AiMessageBlock[] {
       continue;
     }
 
+    // Horizontal rule
+    if (HR_LINE_RE.test(trimmed)) {
+      blocks.push({ kind: "hr" });
+      i++;
+      continue;
+    }
+
+    // GFM pipe table
+    if (isTableStart(lines, i)) {
+      const headers = splitTableCells(trimmed);
+      i += 2; // Skip header & separator rows
+      const rows: string[][] = [];
+      while (i < lines.length) {
+        const rowLine = (lines[i] ?? "").trim();
+        if (
+          !rowLine?.includes("|") ||
+          rowLine.startsWith("```") ||
+          HR_LINE_RE.test(rowLine) ||
+          /^(#{1,4})\s+/.test(rowLine)
+        ) {
+          break;
+        }
+        const cells = splitTableCells(rowLine);
+        const normalizedRow: string[] = [];
+        for (let col = 0; col < headers.length; col++) {
+          normalizedRow.push(cells[col] ?? "");
+        }
+        rows.push(normalizedRow);
+        i++;
+      }
+      blocks.push({ kind: "table", headers, rows });
+      continue;
+    }
+
     // Heading
     const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
     if (headingMatch?.[1] && headingMatch[2]) {
@@ -247,6 +336,8 @@ export function parseAiMessageBlocks(raw: string): AiMessageBlock[] {
         next.startsWith("```") ||
         next.startsWith("\\[") ||
         next.startsWith("$$") ||
+        HR_LINE_RE.test(next) ||
+        isTableStart(lines, i) ||
         /^(#{1,4})\s+/.test(next) ||
         /^[-*•]\s+/.test(next) ||
         /^\d+[.)]\s+/.test(next)
@@ -319,11 +410,73 @@ export function AiMessageContent({ content, isRtl }: AiMessageContentProps) {
   return (
     <div className="flex flex-col gap-1.5 text-xs leading-relaxed text-ink">
       {blocks.map((block) => {
-        const sig = `${block.kind}-${block.kind === "ul" || block.kind === "ol" ? block.items[0] : block.text.slice(0, 16)}`;
+        const sig =
+          block.kind === "hr"
+            ? "hr"
+            : block.kind === "table"
+              ? `table-${block.headers[0] ?? ""}-${block.rows.length}`
+              : `${block.kind}-${block.kind === "ul" || block.kind === "ol" ? block.items[0] : block.text.slice(0, 16)}`;
         const occ = (seen.get(sig) ?? 0) + 1;
         seen.set(sig, occ);
         const key = `${sig}-${occ}`;
 
+        if (block.kind === "hr") {
+          return <hr key={key} className="my-2 border-0 border-t border-border" />;
+        }
+        if (block.kind === "table") {
+          const headerCounts = new Map<string, number>();
+          const rowCounts = new Map<string, number>();
+          return (
+            <div
+              key={key}
+              className="my-2 overflow-x-auto metra-scrollbar rounded-[var(--radius-control)] metra-border border-border bg-surface"
+            >
+              <table className="w-full border-collapse text-start text-[11px]">
+                <thead className="bg-surface-recessed">
+                  <tr>
+                    {block.headers.map((header) => {
+                      const hc = (headerCounts.get(header) ?? 0) + 1;
+                      headerCounts.set(header, hc);
+                      const hk = `${key}-th-${header.slice(0, 12)}-${hc}`;
+                      return (
+                        <th
+                          key={hk}
+                          scope="col"
+                          className="border-b border-border px-2.5 py-1.5 text-start font-semibold text-ink whitespace-nowrap"
+                        >
+                          {renderInline(header, isRtl, hk)}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row) => {
+                    const rowSig = row.join("\u001f");
+                    const rc = (rowCounts.get(rowSig) ?? 0) + 1;
+                    rowCounts.set(rowSig, rc);
+                    const rk = `${key}-tr-${rc}`;
+                    const cellCounts = new Map<string, number>();
+                    return (
+                      <tr key={rk} className="border-b border-border/60 last:border-b-0">
+                        {row.map((cell) => {
+                          const cc = (cellCounts.get(cell) ?? 0) + 1;
+                          cellCounts.set(cell, cc);
+                          const ck = `${rk}-td-${cell.slice(0, 10)}-${cc}`;
+                          return (
+                            <td key={ck} className="px-2.5 py-1.5 align-top text-ink leading-snug">
+                              {renderInline(cell, isRtl, ck)}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
         if (block.kind === "heading") {
           return (
             <h4 key={key} className="mt-1 text-xs font-bold text-ink">
