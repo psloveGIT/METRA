@@ -102,7 +102,7 @@ export default function WorkbenchModuleView() {
   };
 
   const handleImportSharedSheet = async () => {
-    if (!sharedPayload || savingShared) return;
+    if (!sharedPayload || savingShared || sharedError) return;
     setSavingShared(true);
     try {
       const saved = saveCalculation(
@@ -210,7 +210,7 @@ export default function WorkbenchModuleView() {
             >
               {isRtl ? "بستن" : "Cancel"}
             </button>
-            {sharedPayload ? (
+            {sharedPayload && !sharedError ? (
               <button
                 type="button"
                 data-testid="wb-shared-import-confirm"
