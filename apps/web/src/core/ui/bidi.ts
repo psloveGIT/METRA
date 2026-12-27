@@ -10,7 +10,7 @@ const ALNUM = `A-Za-z0-9${GREEK}${SUBSUP}`;
 const SIGN = String.raw`(?<![\u0600-\u06FF])[-+−]?`;
 const CMP = String.raw`(?:[<>≤≥≈≠~]\s*)?`;
 
-const LATIN_PAREN = String.raw`√?\((?=[${ALNUM}°%+×÷±−/–—.,:_&↔·=<>≤≥≈≠~${MATH_SYM}\s-]*[${ALNUM}°%])[${ALNUM}°%+×÷±−/–—.,:_&↔·=<>≤≥≈≠~${MATH_SYM}\s-]+\)`;
+const LATIN_PAREN = String.raw`√?\((?=[${ALNUM}°%+×/–—.,:_&↔·=<>≤≥≈≠~${MATH_SYM}\s-]*[${ALNUM}°%])[${ALNUM}°%+×/–—.,:_&↔·=<>≤≥≈≠~${MATH_SYM}\s-]+\)`;
 const LATIN_WORD = `√?[${ALNUM}°%](?:[${ALNUM}°%+×÷±−._&↔·:/–—-]*[${ALNUM}°%+])?`;
 const NUM_EXPR = String.raw`${SIGN}\d+(?:[.,]\d+)?(?:[–/-]\d+(?:[.,]\d+)?|×10[${SUBSUP}\d+-]+)*(?![A-Za-z0-9${GREEK}${SUBSUP}])`;
 const LATIN_OP_JOIN = String.raw`(?:\s*[/&↔·=×÷±≤≥≈≠]\s*|\s+[+–−-]\s+)`;

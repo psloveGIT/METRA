@@ -455,7 +455,7 @@ export function AiMessageContent({ content, isRtl }: AiMessageContentProps) {
                     const rowSig = row.join("\u001f");
                     const rc = (rowCounts.get(rowSig) ?? 0) + 1;
                     rowCounts.set(rowSig, rc);
-                    const rk = `${key}-tr-${rc}`;
+                    const rk = `${key}-tr-${rowSig.slice(0, 24)}-${rc}`;
                     const cellCounts = new Map<string, number>();
                     return (
                       <tr key={rk} className="border-b border-border/60 last:border-b-0">
@@ -519,7 +519,7 @@ export function AiMessageContent({ content, isRtl }: AiMessageContentProps) {
               {block.items.map((item) => {
                 const ic = (itemCounts.get(item) ?? 0) + 1;
                 itemCounts.set(item, ic);
-                const ik = `${key}-u-${ic}`;
+                const ik = `${key}-u-${item.slice(0, 16)}-${ic}`;
                 return <li key={ik}>{renderInline(item, isRtl, ik)}</li>;
               })}
             </ul>
@@ -532,7 +532,7 @@ export function AiMessageContent({ content, isRtl }: AiMessageContentProps) {
               {block.items.map((item) => {
                 const ic = (itemCounts.get(item) ?? 0) + 1;
                 itemCounts.set(item, ic);
-                const ik = `${key}-o-${ic}`;
+                const ik = `${key}-o-${item.slice(0, 16)}-${ic}`;
                 return <li key={ik}>{renderInline(item, isRtl, ik)}</li>;
               })}
             </ol>

@@ -34,11 +34,6 @@ export const METRA_HEALTH_CHECK_TOKEN = "OK_IRAN_READY";
 export const METRA_AI_LOCKED_CONFIG = {
   baseUrl: "https://api.gapgpt.app/v1",
   iranFallbackBaseUrl: "https://api.gapgpt.ir/v1",
-  timeoutsMs: {
-    text: 45_000,
-    vision: 60_000,
-    audio: 60_000,
-  },
   routeTimeoutsMs: {
     health_check_and_json: 20_000,
     copilot_default: 45_000,
