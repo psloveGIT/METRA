@@ -9,12 +9,28 @@ import { defineStandardRef } from "../../standards.js";
 import type { Eia96Entry, ResistorBandColor, ResistorColorId } from "./schema.js";
 
 export const STANDARD_REF = defineStandardRef({
-  standard: "IEC 60062 / EIA-96",
-  edition: "2016 / 1998",
+  standard: "IEC 60062",
+  edition: "2016",
   publisher: "IEC",
-  clause: "4/5-Band Color Codes & SMD 3-Digit / 4-Digit / EIA-96",
+  clause: "4/5-Band Color Codes & 3/4-Digit / R-Notation SMD Markings",
+  clauseFa: "کد رنگی ۴ و ۵ نواره و نشانه‌گذاری ۳ و ۴ رقمی SMD",
   notes:
-    "Exact resistance color-band decoding, reverse value-to-band encoding, and SMD 3-digit, 4-digit, R/K/M-notation, and EIA-96 1% decoding.",
+    "Exact resistance color-band decoding, reverse value-to-band encoding, and SMD 3-digit, 4-digit, and R/K/M-notation decoding.",
+  notesFa:
+    "رمزگشایی دقیق نوارهای رنگی مقاومت، کدگذاری معکوس مقدار به رنگ و رمزگشایی کدهای ۳ رقمی، ۴ رقمی و R/K/M قطعات SMD.",
+  verifiedByTest: true,
+});
+
+export const EIA96_STANDARD_REF = defineStandardRef({
+  standard: "EIA-96",
+  edition: "1998",
+  publisher: "EIA",
+  clause: "1% Precision E96 SMD Resistor 2-Digit + Letter Marking Code",
+  clauseFa: "کدگذاری مقاومت‌های دقیق ۱٪ SMD سری E96 (دو رقم + حرف ضریب)",
+  notes:
+    "Three-character EIA-96 precision SMD resistor code mapping 01–96 base values with Z/Y/R/X/S/A–F decade multipliers.",
+  notesFa:
+    "سامانه سه‌کاراکتری EIA-96 برای مقاومت‌های دقیق ۱٪ SMD شامل مقادیر پایه 01 تا 96 و حروف ضریب Z تا F.",
   verifiedByTest: true,
 });
 

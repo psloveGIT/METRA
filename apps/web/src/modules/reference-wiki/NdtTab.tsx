@@ -10,6 +10,8 @@ import {
 } from "@core/ui";
 import type { NdtMethodEntry } from "@metra/engineering-core/reference-wiki";
 import {
+  ASME_SEC_V_REF,
+  ISO_9712_REF,
   NDT_REF,
   VALIDATED_ISO9712_LEVELS,
   VALIDATED_NDT_METHODS,
@@ -65,39 +67,43 @@ export function NdtTab({ initialQuery }: NdtTabProps) {
       {
         id: "name",
         header: isRtl ? "نام آزمون" : "Test Name",
+        widthClass: "min-w-[11rem]",
         render: (r) => (
-          <span className="text-xs font-semibold text-ink">
+          <div className="text-start text-xs font-semibold leading-relaxed text-ink">
             {renderBidiProse(t(r.name), isRtl)}
-          </span>
+          </div>
         ),
       },
       {
         id: "scope",
         header: isRtl ? "دامنه تشخیص" : "Detection Scope",
+        widthClass: "min-w-[13rem]",
         render: (r) => (
-          <span className="text-[11px] text-ink-muted">
+          <div className="text-start text-[11px] leading-relaxed text-ink-muted">
             {renderBidiProse(t(r.detectionScope), isRtl)}
-          </span>
+          </div>
         ),
       },
       {
         id: "materials",
         header: isRtl ? "مواد سازگار" : "Material Compatibility",
+        widthClass: "min-w-[13rem]",
         render: (r) => (
-          <span className="text-[11px] text-ink-muted">
+          <div className="text-start text-[11px] leading-relaxed text-ink-muted">
             {renderBidiProse(t(r.materialCompatibility), isRtl)}
-          </span>
+          </div>
         ),
       },
       {
         id: "safety",
         header: isRtl ? "ایمنی و استاندارد" : "Safety & Standard",
+        widthClass: "min-w-[13.5rem]",
         render: (r) => (
-          <div className="min-w-[140px] text-[11px]">
+          <div className="text-start text-[11px] leading-relaxed">
             <div className="text-ink-muted">{renderBidiProse(t(r.safetyNote), isRtl)}</div>
-            <TechValue className="mt-0.5 block text-[10px] text-ink-subtle">
-              {r.standards}
-            </TechValue>
+            <div className="mt-0.5">
+              <TechValue className="text-[10px] text-ink-subtle">{r.standards}</TechValue>
+            </div>
           </div>
         ),
       },
@@ -119,7 +125,12 @@ export function NdtTab({ initialQuery }: NdtTabProps) {
             ? "شامل VT، PT، MT، UT (به همراه PAUT/TOFD)، RT و ET — امکان مقایسه جانبی تا ۳ روش"
             : "Covers VT, PT, MT, UT (incl. PAUT/TOFD), RT & ET — side-by-side compare up to 3 methods"
         }
-        headerAction={<StandardBadge refData={NDT_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StandardBadge refData={ISO_9712_REF} />
+            <StandardBadge refData={ASME_SEC_V_REF} />
+          </div>
+        }
       >
         <EngineeringTable
           rows={VALIDATED_NDT_METHODS}
@@ -130,7 +141,6 @@ export function NdtTab({ initialQuery }: NdtTabProps) {
           searchTextForRow={(r) =>
             `${r.code} ${r.name.en} ${r.name.fa} ${r.detectionScope.en} ${r.materialCompatibility.en} ${r.standards}`
           }
-          standardRef={NDT_REF}
         />
       </SurfaceCard>
 
@@ -141,7 +151,7 @@ export function NdtTab({ initialQuery }: NdtTabProps) {
             ? "مسئولیت‌های گواهینامه ISO 9712:2022 (سطوح ۱ تا ۳)"
             : "ISO 9712:2022 Certification Levels (1–3)"
         }
-        headerAction={<StandardBadge refData={NDT_REF} />}
+        headerAction={<StandardBadge refData={ISO_9712_REF} />}
       >
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {VALIDATED_ISO9712_LEVELS.map((lvl) => (

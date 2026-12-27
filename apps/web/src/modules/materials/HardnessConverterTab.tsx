@@ -22,17 +22,31 @@ import { AlertTriangle, Info } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { MATERIALS_COPY } from "./copy";
 
-const PRESETS: readonly {
-  readonly tableId: HardnessTableId;
-  readonly scale: HardnessScale;
-  readonly value: string;
-}[] = [
-  { tableId: "non-austenitic-hrc", scale: "HRC", value: "22" },
-  { tableId: "non-austenitic-hrc", scale: "HRC", value: "30" },
-  { tableId: "non-austenitic-hrc", scale: "HRC", value: "50" },
-  { tableId: "non-austenitic-hrb", scale: "HRB", value: "85" },
-  { tableId: "non-austenitic-hrb", scale: "HBW", value: "200" },
-];
+const PRESETS_BY_TABLE: Record<
+  HardnessTableId,
+  readonly {
+    readonly scale: HardnessScale;
+    readonly value: string;
+  }[]
+> = {
+  "non-austenitic-hrc": [
+    { scale: "HRC", value: "22" },
+    { scale: "HRC", value: "30" },
+    { scale: "HRC", value: "50" },
+    { scale: "HBW", value: "286" },
+  ],
+  "non-austenitic-hrb": [
+    { scale: "HRB", value: "70" },
+    { scale: "HRB", value: "85" },
+    { scale: "HBW", value: "200" },
+  ],
+  "austenitic-stainless": [
+    { scale: "HRB", value: "80" },
+    { scale: "HRB", value: "95" },
+    { scale: "HV", value: "240" },
+    { scale: "HRC", value: "30" },
+  ],
+};
 
 export interface HardnessConverterTabProps {
   readonly initialTable?: HardnessTableId;
@@ -277,20 +291,27 @@ export function HardnessConverterTab({
             <span className="me-1 text-[11px] font-medium text-ink-muted">
               {t(MATERIALS_COPY.hardness.presetsLabel)}:
             </span>
-            {PRESETS.map((preset) => (
-              <button
-                key={`${preset.tableId}-${preset.scale}-${preset.value}`}
-                type="button"
-                onClick={() => {
-                  setTableId(preset.tableId);
-                  setFromScale(preset.scale);
-                  setInputValue(preset.value);
-                }}
-                className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent hover:text-accent text-ink-muted rounded-[var(--radius-control)] px-2 py-0.5 text-[11px] font-medium cursor-pointer"
-              >
-                <TechValue>{`${preset.value} ${preset.scale}`}</TechValue>
-              </button>
-            ))}
+            {PRESETS_BY_TABLE[tableId].map((preset) => {
+              const isActive = fromScale === preset.scale && inputValue.trim() === preset.value;
+              return (
+                <button
+                  key={`${tableId}-${preset.scale}-${preset.value}`}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    setFromScale(preset.scale);
+                    setInputValue(preset.value);
+                  }}
+                  className={`metra-transition metra-control-border rounded-[var(--radius-control)] px-2 py-0.5 text-[11px] font-medium cursor-pointer ${
+                    isActive
+                      ? "border-accent bg-accent text-accent-fg"
+                      : "border-border bg-surface-recessed hover:border-accent hover:text-accent text-ink-muted"
+                  }`.trim()}
+                >
+                  <TechValue>{`${preset.value} ${preset.scale}`}</TechValue>
+                </button>
+              );
+            })}
           </div>
 
           {errorMessage ? (
@@ -364,7 +385,9 @@ export function HardnessConverterTab({
                 status={result?.ok && !result.utsMpa ? "idle" : readoutStatus}
                 caption={
                   result?.ok && !result.utsMpa
-                    ? t(MATERIALS_COPY.hardness.notDefinedAtLevel)
+                    ? tableId === "austenitic-stainless"
+                      ? t(MATERIALS_COPY.hardness.utsNotPublishedAustenitic)
+                      : t(MATERIALS_COPY.hardness.notDefinedAtLevel)
                     : undefined
                 }
                 size="sm"
@@ -378,7 +401,9 @@ export function HardnessConverterTab({
                 status={result?.ok && !result.utsKsi ? "idle" : readoutStatus}
                 caption={
                   result?.ok && !result.utsKsi
-                    ? t(MATERIALS_COPY.hardness.notDefinedAtLevel)
+                    ? tableId === "austenitic-stainless"
+                      ? t(MATERIALS_COPY.hardness.utsNotPublishedAustenitic)
+                      : t(MATERIALS_COPY.hardness.notDefinedAtLevel)
                     : undefined
                 }
                 size="sm"
@@ -391,27 +416,27 @@ export function HardnessConverterTab({
       {/* Compact Reference Anchor Table */}
       <SurfaceCard code={tableCode} title={t(MATERIALS_COPY.hardness.tableTitle)}>
         <div className="max-h-[300px] overflow-auto metra-scrollbar rounded-[var(--radius-control)] metra-border border-border bg-surface">
-          <table className="w-full border-collapse text-xs">
-            <thead className="sticky top-0 z-10 metra-border-b border-border bg-surface-recessed text-ink-muted">
+          <table className="w-full table-fixed border-collapse text-xs">
+            <thead className="sticky top-0 z-10 bg-[var(--metra-table-head-bg)] shadow-[0_1px_0_var(--metra-border)] text-ink-muted">
               <tr>
-                <th scope="col" className="px-3 py-2 text-start font-medium whitespace-nowrap">
+                <th scope="col" className="px-3 py-2 text-center font-medium whitespace-nowrap">
                   <TechValue>HV</TechValue>
                 </th>
-                <th scope="col" className="px-3 py-2 text-start font-medium whitespace-nowrap">
+                <th scope="col" className="px-3 py-2 text-center font-medium whitespace-nowrap">
                   <TechValue>HRC</TechValue>
                 </th>
-                <th scope="col" className="px-3 py-2 text-start font-medium whitespace-nowrap">
+                <th scope="col" className="px-3 py-2 text-center font-medium whitespace-nowrap">
                   <TechValue>HRB</TechValue>
                 </th>
-                <th scope="col" className="px-3 py-2 text-start font-medium whitespace-nowrap">
+                <th scope="col" className="px-3 py-2 text-center font-medium whitespace-nowrap">
                   <TechValue>HBW</TechValue>
                 </th>
                 {showUtsColumns ? (
                   <>
-                    <th scope="col" className="px-3 py-2 text-start font-medium whitespace-nowrap">
+                    <th scope="col" className="px-3 py-2 text-center font-medium whitespace-nowrap">
                       <TechValue>UTS (MPa)</TechValue>
                     </th>
-                    <th scope="col" className="px-3 py-2 text-start font-medium whitespace-nowrap">
+                    <th scope="col" className="px-3 py-2 text-center font-medium whitespace-nowrap">
                       <TechValue>UTS (ksi)</TechValue>
                     </th>
                   </>
@@ -421,24 +446,24 @@ export function HardnessConverterTab({
             <tbody className="divide-y divide-border">
               {anchorRows.map((row) => (
                 <tr key={row.hv} className="hover:bg-surface-elevated">
-                  <td className="px-3 py-1.5 whitespace-nowrap">
+                  <td className="px-3 py-1.5 text-center whitespace-nowrap">
                     <TechValue className="font-semibold text-accent">{row.hv}</TechValue>
                   </td>
-                  <td className="px-3 py-1.5 whitespace-nowrap">
+                  <td className="px-3 py-1.5 text-center whitespace-nowrap">
                     <TechValue>{row.hrc ?? "—"}</TechValue>
                   </td>
-                  <td className="px-3 py-1.5 whitespace-nowrap">
+                  <td className="px-3 py-1.5 text-center whitespace-nowrap">
                     <TechValue>{row.hrb ?? "—"}</TechValue>
                   </td>
-                  <td className="px-3 py-1.5 whitespace-nowrap">
+                  <td className="px-3 py-1.5 text-center whitespace-nowrap">
                     <TechValue>{row.hbw ?? "—"}</TechValue>
                   </td>
                   {showUtsColumns ? (
                     <>
-                      <td className="px-3 py-1.5 whitespace-nowrap">
+                      <td className="px-3 py-1.5 text-center whitespace-nowrap">
                         <TechValue>{row.utsMpa ?? "—"}</TechValue>
                       </td>
-                      <td className="px-3 py-1.5 whitespace-nowrap">
+                      <td className="px-3 py-1.5 text-center whitespace-nowrap">
                         <TechValue>{row.utsKsi ?? "—"}</TechValue>
                       </td>
                     </>

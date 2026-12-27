@@ -309,63 +309,67 @@ export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabP
         }
       >
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-            <UnitInput
-              inputTestId="pump-q1"
-              label="Q_1"
-              value={form.q1}
-              onChange={(v) => onChange({ ...form, q1: v })}
-              unit="m³/h"
-              error={pumpErr(affinityRes, "q1") ?? pumpErr(powerRes, "flowM3h")}
-            />
-            <UnitInput
-              inputTestId="pump-h1"
-              label="H_1"
-              value={form.h1}
-              onChange={(v) => onChange({ ...form, h1: v })}
-              unit="m"
-              error={pumpErr(affinityRes, "h1") ?? pumpErr(powerRes, "headM")}
-            />
-            <UnitInput
-              inputTestId="pump-p1"
-              label="P_1"
-              value={form.p1}
-              onChange={(v) => onChange({ ...form, p1: v })}
-              unit="kW"
-              error={pumpErr(affinityRes, "p1")}
-            />
-            <UnitInput
-              inputTestId="pump-n1"
-              label="N_1"
-              value={form.n1}
-              onChange={(v) => onChange({ ...form, n1: v })}
-              unit="rpm"
-              error={pumpErr(affinityRes, "n1")}
-            />
-            <UnitInput
-              inputTestId="pump-n2"
-              label="N_2"
-              value={form.n2}
-              onChange={(v) => onChange({ ...form, n2: v })}
-              unit="rpm"
-              error={pumpErr(affinityRes, "n2")}
-            />
-            <UnitInput
-              inputTestId="pump-d1"
-              label="D_1"
-              value={form.d1}
-              onChange={(v) => onChange({ ...form, d1: v })}
-              unit="mm"
-              error={pumpErr(affinityRes, "d1")}
-            />
-            <UnitInput
-              inputTestId="pump-d2"
-              label="D_2"
-              value={form.d2}
-              onChange={(v) => onChange({ ...form, d2: v })}
-              unit="mm"
-              error={pumpErr(affinityRes, "d2")}
-            />
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <UnitInput
+                inputTestId="pump-q1"
+                label="Q_1"
+                value={form.q1}
+                onChange={(v) => onChange({ ...form, q1: v })}
+                unit="m³/h"
+                error={pumpErr(affinityRes, "q1") ?? pumpErr(powerRes, "flowM3h")}
+              />
+              <UnitInput
+                inputTestId="pump-h1"
+                label="H_1"
+                value={form.h1}
+                onChange={(v) => onChange({ ...form, h1: v })}
+                unit="m"
+                error={pumpErr(affinityRes, "h1") ?? pumpErr(powerRes, "headM")}
+              />
+              <UnitInput
+                inputTestId="pump-p1"
+                label="P_1"
+                value={form.p1}
+                onChange={(v) => onChange({ ...form, p1: v })}
+                unit="kW"
+                error={pumpErr(affinityRes, "p1")}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <UnitInput
+                inputTestId="pump-n1"
+                label="N_1"
+                value={form.n1}
+                onChange={(v) => onChange({ ...form, n1: v })}
+                unit="rpm"
+                error={pumpErr(affinityRes, "n1")}
+              />
+              <UnitInput
+                inputTestId="pump-n2"
+                label="N_2"
+                value={form.n2}
+                onChange={(v) => onChange({ ...form, n2: v })}
+                unit="rpm"
+                error={pumpErr(affinityRes, "n2")}
+              />
+              <UnitInput
+                inputTestId="pump-d1"
+                label="D_1"
+                value={form.d1}
+                onChange={(v) => onChange({ ...form, d1: v })}
+                unit="mm"
+                error={pumpErr(affinityRes, "d1")}
+              />
+              <UnitInput
+                inputTestId="pump-d2"
+                label="D_2"
+                value={form.d2}
+                onChange={(v) => onChange({ ...form, d2: v })}
+                unit="mm"
+                error={pumpErr(affinityRes, "d2")}
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
@@ -446,7 +450,7 @@ export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabP
                 value={
                   powerRes?.ok && powerRes.electricalPowerKw ? powerRes.electricalPowerKw : "—"
                 }
-                unit="kW"
+                unit={powerRes?.ok && powerRes.electricalPowerKw ? "kW" : undefined}
                 status={powerRes?.ok && powerRes.electricalPowerKw ? "nominal" : "idle"}
                 size="sm"
               />
@@ -516,7 +520,7 @@ export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabP
               <ReadoutDisplay
                 label={isRtl ? "حاشیه (NPSHa − NPSHr)" : "Margin (NPSHa − NPSHr)"}
                 value={npshaRes?.ok && npshaRes.marginM !== null ? npshaRes.marginM : "—"}
-                unit="m"
+                unit={npshaRes?.ok && npshaRes.marginM !== null ? "m" : undefined}
                 status={
                   npshaRes?.ok
                     ? npshaRes.status === "cavitation"

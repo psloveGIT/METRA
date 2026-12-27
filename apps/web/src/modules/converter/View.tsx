@@ -1,8 +1,7 @@
 import type { ConversionHistoryRecord } from "@core/db/metraDb";
 import { useI18n } from "@core/i18n/useI18n";
-import { navigateToRoute, useHashRoute } from "@core/router/useHashRoute";
+import { useHashRoute } from "@core/router/useHashRoute";
 import {
-  MicroLedStatus,
   ReadoutDisplay,
   renderBidiProse,
   renderScientificSymbol,
@@ -28,15 +27,7 @@ import {
   type SigFigsSetting,
 } from "@metra/engineering-core/converters";
 import { getQuantityById, UNIT_QUANTITIES } from "@metra/standards-data/unit-converter";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowLeftRight,
-  ArrowRight,
-  BookmarkPlus,
-  Check,
-  Copy,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, BookmarkPlus, Check, Copy } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CONVERTER_COPY, copyTextToClipboard } from "./copy";
 import { HistoryPanel } from "./HistoryPanel";
@@ -87,9 +78,8 @@ function parseRouteParams(search: string) {
 }
 
 export default function ConverterModuleView() {
-  const { t, dict, locale, isRtl } = useI18n();
+  const { t, locale, isRtl } = useI18n();
   const { search, refreshTick } = useHashRoute();
-  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
   const targetSelectId = useId();
   const mobileQtySelectId = useId();
 
@@ -308,9 +298,10 @@ export default function ConverterModuleView() {
         ? activeQuantity.units.map((u) => ({
             id: u.id,
             symbol: u.symbol,
+            label: t(u.name),
           }))
         : [],
-    [activeQuantity],
+    [activeQuantity, t],
   );
 
   const sigFigOptions = useMemo(
@@ -457,18 +448,6 @@ export default function ConverterModuleView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => navigateToRoute("/")}
-          className="metra-transition metra-control-border border-border bg-surface hover:border-border-strong text-ink inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer"
-        >
-          <BackIcon className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{t(dict.nav.backToDashboard)}</span>
-        </button>
-        <MicroLedStatus status="nominal" pulse label={t(CONVERTER_COPY.liveStatus)} />
-      </div>
-
       {/* Module Header */}
       <SurfaceCard
         code="MOD-01"
@@ -491,7 +470,7 @@ export default function ConverterModuleView() {
       {/* Main Responsive Converter Layout */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* Sidebar: Quantity Selector & Offline History */}
-        <div className="order-2 flex flex-col gap-4 lg:order-1 lg:col-span-4">
+        <div className="order-2 flex flex-col gap-4 lg:order-1 lg:col-span-4 lg:sticky lg:top-20 lg:self-start">
           <QuantitySelector
             quantities={UNIT_QUANTITIES}
             selectedQuantityId={activeQuantity.id}
@@ -704,8 +683,13 @@ export default function ConverterModuleView() {
                             },
                             {
                               label: { fa: "حالت", en: "Mode" },
-                              value: activeMode,
-                              isCode: true,
+                              value:
+                                activeMode === "linear"
+                                  ? { fa: "خطی", en: "Linear" }
+                                  : activeMode === "absolute"
+                                    ? { fa: "آفین (مطلق)", en: "Affine (Absolute)" }
+                                    : { fa: "تفاوت دما (ΔT)", en: "Delta (ΔT)" },
+                              isCode: false,
                             },
                           ],
                           outputs: [

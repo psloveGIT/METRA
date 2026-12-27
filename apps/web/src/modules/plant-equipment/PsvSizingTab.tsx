@@ -270,8 +270,8 @@ export function PsvSizingTab({ form, onChange, initialOrifice }: PsvSizingTabPro
             ]}
           />
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {form.service === "gas" ? (
+          {form.service === "gas" ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               <UnitInput
                 inputTestId="psv-mass-flow"
                 label={isRtl ? "دبی جرمی (W)" : "Mass Flow (W)"}
@@ -280,92 +280,113 @@ export function PsvSizingTab({ form, onChange, initialOrifice }: PsvSizingTabPro
                 unit="kg/h"
                 error={getFieldErr("massFlowKgH")}
               />
-            ) : (
               <UnitInput
-                inputTestId="psv-vol-flow"
-                label={isRtl ? "دبی حجمی (Q)" : "Flow Rate (Q)"}
-                value={form.flowLpm}
-                onChange={(v) => onChange({ ...form, flowLpm: v })}
-                unit="L/min"
-                error={getFieldErr("flowLpm")}
+                inputTestId="psv-set-pressure"
+                label={isRtl ? "فشار ست (P_set)" : "Set Pressure (P_set)"}
+                value={form.setPressureBarg}
+                onChange={(v) => onChange({ ...form, setPressureBarg: v })}
+                unit="bar(g)"
+                error={getFieldErr("setPressureBarg")}
               />
-            )}
-
-            <UnitInput
-              inputTestId="psv-set-pressure"
-              label={isRtl ? "فشار ست (P_set)" : "Set Pressure (P_set)"}
-              value={form.setPressureBarg}
-              onChange={(v) => onChange({ ...form, setPressureBarg: v })}
-              unit="bar(g)"
-              error={getFieldErr("setPressureBarg")}
-            />
-            <UnitInput
-              inputTestId="psv-overpressure"
-              label={isRtl ? "اضافه‌فشار" : "Overpressure"}
-              value={form.overpressurePct}
-              onChange={(v) => onChange({ ...form, overpressurePct: v })}
-              unit="%"
-              error={getFieldErr("overpressurePct")}
-            />
-            <UnitInput
-              inputTestId="psv-backpressure"
-              label={isRtl ? "فشار پشت شیر" : "Back Pressure"}
-              value={form.backPressureBarg}
-              onChange={(v) => onChange({ ...form, backPressureBarg: v })}
-              unit="bar(g)"
-              error={getFieldErr("backPressureBarg")}
-            />
-
-            {form.service === "gas" ? (
-              <>
+              <UnitInput
+                inputTestId="psv-overpressure"
+                label={isRtl ? "اضافه‌فشار" : "Overpressure"}
+                value={form.overpressurePct}
+                onChange={(v) => onChange({ ...form, overpressurePct: v })}
+                unit="%"
+                error={getFieldErr("overpressurePct")}
+              />
+              <UnitInput
+                inputTestId="psv-backpressure"
+                label={isRtl ? "فشار پشت شیر" : "Back Pressure"}
+                value={form.backPressureBarg}
+                onChange={(v) => onChange({ ...form, backPressureBarg: v })}
+                unit="bar(g)"
+                error={getFieldErr("backPressureBarg")}
+              />
+              <UnitInput
+                inputTestId="psv-temp"
+                label={isRtl ? "دمای تخلیه" : "Relieving Temp"}
+                value={form.temperatureC}
+                onChange={(v) => onChange({ ...form, temperatureC: v })}
+                unit="°C"
+                error={getFieldErr("temperatureC")}
+              />
+              <UnitInput
+                inputTestId="psv-molar"
+                label={isRtl ? "جرم مولی (M)" : "Molar Mass (M)"}
+                value={form.molarMass}
+                onChange={(v) => onChange({ ...form, molarMass: v })}
+                unit="kg/kmol"
+                error={getFieldErr("molarMass")}
+              />
+              <UnitInput
+                inputTestId="psv-k"
+                label={isRtl ? "نسبت k (Cp/Cv)" : "Ratio k (Cp/Cv)"}
+                value={form.kRatio}
+                onChange={(v) => onChange({ ...form, kRatio: v })}
+                error={getFieldErr("kRatio")}
+              />
+              <UnitInput
+                inputTestId="psv-z"
+                label={isRtl ? "ضریب تراکم‌پذیری (Z)" : "Compressibility (Z)"}
+                value={form.compressibilityZ}
+                onChange={(v) => onChange({ ...form, compressibilityZ: v })}
+                error={getFieldErr("compressibilityZ")}
+              />
+              <UnitInput
+                inputTestId="psv-kd-gas"
+                label={isRtl ? "ضریب تخلیه K_d" : "Discharge Coeff K_d"}
+                value={form.kdGas}
+                onChange={(v) => onChange({ ...form, kdGas: v })}
+                error={getFieldErr("kd")}
+              />
+              <UnitInput
+                inputTestId="psv-kb"
+                label={isRtl ? "ضریب فشار پشت K_b" : "Backpressure K_b"}
+                value={form.kbGas}
+                onChange={(v) => onChange({ ...form, kbGas: v })}
+                placeholder="1.0"
+                error={getFieldErr("kb")}
+              />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <UnitInput
-                  inputTestId="psv-temp"
-                  label={isRtl ? "دمای تخلیه" : "Relieving Temp"}
-                  value={form.temperatureC}
-                  onChange={(v) => onChange({ ...form, temperatureC: v })}
-                  unit="°C"
-                  error={getFieldErr("temperatureC")}
+                  inputTestId="psv-vol-flow"
+                  label={isRtl ? "دبی حجمی (Q)" : "Flow Rate (Q)"}
+                  value={form.flowLpm}
+                  onChange={(v) => onChange({ ...form, flowLpm: v })}
+                  unit="L/min"
+                  error={getFieldErr("flowLpm")}
                 />
                 <UnitInput
-                  inputTestId="psv-molar"
-                  label={isRtl ? "جرم مولی (M)" : "Molar Mass (M)"}
-                  value={form.molarMass}
-                  onChange={(v) => onChange({ ...form, molarMass: v })}
-                  unit="kg/kmol"
-                  error={getFieldErr("molarMass")}
+                  inputTestId="psv-set-pressure"
+                  label={isRtl ? "فشار ست (P_set)" : "Set Pressure (P_set)"}
+                  value={form.setPressureBarg}
+                  onChange={(v) => onChange({ ...form, setPressureBarg: v })}
+                  unit="bar(g)"
+                  error={getFieldErr("setPressureBarg")}
                 />
                 <UnitInput
-                  inputTestId="psv-k"
-                  label={isRtl ? "نسبت k (Cp/Cv)" : "Ratio k (Cp/Cv)"}
-                  value={form.kRatio}
-                  onChange={(v) => onChange({ ...form, kRatio: v })}
-                  error={getFieldErr("kRatio")}
+                  inputTestId="psv-overpressure"
+                  label={isRtl ? "اضافه‌فشار" : "Overpressure"}
+                  value={form.overpressurePct}
+                  onChange={(v) => onChange({ ...form, overpressurePct: v })}
+                  unit="%"
+                  error={getFieldErr("overpressurePct")}
                 />
                 <UnitInput
-                  inputTestId="psv-z"
-                  label={isRtl ? "ضریب تراکم‌پذیری (Z)" : "Compressibility (Z)"}
-                  value={form.compressibilityZ}
-                  onChange={(v) => onChange({ ...form, compressibilityZ: v })}
-                  error={getFieldErr("compressibilityZ")}
+                  inputTestId="psv-backpressure"
+                  label={isRtl ? "فشار پشت شیر" : "Back Pressure"}
+                  value={form.backPressureBarg}
+                  onChange={(v) => onChange({ ...form, backPressureBarg: v })}
+                  unit="bar(g)"
+                  error={getFieldErr("backPressureBarg")}
                 />
-                <UnitInput
-                  inputTestId="psv-kd-gas"
-                  label={isRtl ? "ضریب تخلیه K_d" : "Discharge Coeff K_d"}
-                  value={form.kdGas}
-                  onChange={(v) => onChange({ ...form, kdGas: v })}
-                  error={getFieldErr("kd")}
-                />
-                <UnitInput
-                  inputTestId="psv-kb"
-                  label={isRtl ? "ضریب فشار پشت K_b" : "Backpressure K_b"}
-                  value={form.kbGas}
-                  onChange={(v) => onChange({ ...form, kbGas: v })}
-                  placeholder="1.0"
-                  error={getFieldErr("kb")}
-                />
-              </>
-            ) : (
-              <>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <UnitInput
                   inputTestId="psv-sg"
                   label={isRtl ? "وزن مخصوص (G)" : "Specific Gravity (G)"}
@@ -388,9 +409,9 @@ export function PsvSizingTab({ form, onChange, initialOrifice }: PsvSizingTabPro
                   placeholder="1.0"
                   error={getFieldErr("kw")}
                 />
-              </>
-            )}
-          </div>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <ReadoutDisplay

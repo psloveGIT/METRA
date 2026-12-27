@@ -2,7 +2,7 @@ import type { ComparisonProperty } from "@core/db/metraDb";
 import { useI18n } from "@core/i18n/useI18n";
 import { useComparison } from "@core/state/ComparisonProvider";
 import { buildComparisonSnapshotDraft, SaveToProjectButton } from "@core/workbench";
-import type { BilingualText } from "@metra/engineering-core";
+import { type BilingualText, toPersianDigits } from "@metra/engineering-core";
 import { GitCompareArrows, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { renderBidiProse } from "./BidiText";
@@ -29,7 +29,13 @@ function PropertyCell({
     prop.key === "symbol" || prop.key === "definingConstant" ? renderScientificSymbol(text) : text;
 
   if (prop.isCode) {
-    return <TechValue className={`text-xs ${className}`}>{formatted}</TechValue>;
+    return (
+      <TechValue
+        className={`text-xs ${text.length <= 24 ? "whitespace-nowrap" : ""} ${className}`.trim()}
+      >
+        {formatted}
+      </TechValue>
+    );
   }
   return (
     <span className={`tabular-nums text-xs ${className}`}>
@@ -80,12 +86,19 @@ export function ComparisonDrawer() {
       title={t(dict.comparison.title)}
       subtitle={t(dict.comparison.subtitle)}
       side="end"
-      widthClass="w-full max-w-2xl"
+      widthClass="w-full md:max-w-2xl lg:max-w-3xl"
       footer={
         items.length > 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-ink-muted">
-              <TechValue>{`${items.length} / 3`}</TechValue> {t(dict.comparison.itemsSelected)}
+              {isRtl ? (
+                <bdi dir="ltr" className="tabular-nums">
+                  {`${toPersianDigits(String(items.length))} / ${toPersianDigits("3")}`}
+                </bdi>
+              ) : (
+                <TechValue>{`${items.length} / 3`}</TechValue>
+              )}{" "}
+              {t(dict.comparison.itemsSelected)}
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <SaveToProjectButton
@@ -136,11 +149,15 @@ export function ComparisonDrawer() {
                     {t(dict.comparison.propertyColumn)}
                   </th>
                   {items.map((item) => (
-                    <th key={item.id} scope="col" className="min-w-[140px] px-3 py-2.5 text-start">
+                    <th
+                      key={item.id}
+                      scope="col"
+                      className="min-w-[165px] px-3.5 py-2.5 text-start align-top"
+                    >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           {item.code ? (
-                            <TechValue className="text-xs font-semibold text-accent">
+                            <TechValue className="whitespace-nowrap text-xs font-semibold text-accent">
                               {renderScientificSymbol(item.code)}
                             </TechValue>
                           ) : null}
@@ -181,13 +198,13 @@ export function ComparisonDrawer() {
                       const cell = row.entries[idx];
                       if (!cell?.prop) {
                         return (
-                          <td key={`${row.key}-${item.id}`} className="px-3 py-2 align-middle">
+                          <td key={`${row.key}-${item.id}`} className="px-3.5 py-2 align-middle">
                             <span className="text-ink-subtle">—</span>
                           </td>
                         );
                       }
                       return (
-                        <td key={`${row.key}-${item.id}`} className="px-3 py-2 align-middle">
+                        <td key={`${row.key}-${item.id}`} className="px-3.5 py-2 align-middle">
                           <PropertyCell
                             prop={cell.prop}
                             text={cell.text}

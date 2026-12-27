@@ -20,12 +20,8 @@ export const WORKBENCH_COPY = {
       en: "Project Workbench, Bookmarks & Bilingual PDF Export",
     },
     subtitle: {
-      fa: "فاز ۶ · نسخه ۱.۰ — ذخیره آفلاین محاسبات تمام ۸ ماژول فنی در Dexie، پشتیبان JSON و گزارش رسمی ISO 7200",
-      en: "PHASE 6 · v1.0 — Offline Dexie snapshots across all 8 engineering modules, JSON backup & ISO 7200 PDF reports",
-    },
-    badge: {
-      fa: "فاز ۶ · نسخه ۱.۰",
-      en: "PHASE 6 · v1.0",
+      fa: "ذخیره آفلاین محاسبات تمام ۸ ماژول فنی در Dexie، پشتیبان JSON و گزارش رسمی ISO 7200",
+      en: "Offline Dexie snapshots across all 8 engineering modules, JSON backup & ISO 7200 PDF reports",
     },
   },
   tabs: {
@@ -48,6 +44,14 @@ export const WORKBENCH_COPY = {
     emptyProjectsHint: {
       fa: "یک پروژه جدید بسازید، از دکمه «ذخیره در پروژه» داخل ماشین‌حساب‌ها استفاده کنید یا بسته نمونه نیروگاهی را بارگذاری نمایید.",
       en: "Create a new project, use Save to Project in any calculator, or load the sample plant package.",
+    },
+    quickStartTitle: {
+      fa: "راهنمای شروع سریع میزکار",
+      en: "Quick Start Guide",
+    },
+    quickStartHint: {
+      fa: "پس از ایجاد اولین پروژه، از هر یک از ماژول‌های زیر محاسبه انجام داده و در دفترچه پروژه ذخیره کنید.",
+      en: "Create your first project on the side, then jump into any module below to save calculations and export ISO 7200 PDFs.",
     },
     emptySheetsTitle: {
       fa: "هنوز محاسبه‌ای در این پروژه ذخیره نشده",

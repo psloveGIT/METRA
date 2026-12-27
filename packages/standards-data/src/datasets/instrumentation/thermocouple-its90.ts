@@ -2,12 +2,28 @@ import { defineStandardRef } from "@metra/engineering-core";
 import type { ThermocoupleSpec } from "@metra/engineering-core/instrumentation";
 
 export const STANDARD_REF = defineStandardRef({
-  standard: "NIST ITS-90 / IEC 60584-1 / IEC 60584-3 / ASTM E230",
-  edition: "Monograph 175 (1993) / 2013 / 2021 / 2023",
-  publisher: "NIST",
-  clause: "Thermocouple Polynomials, Tolerances & Color Codes (K, J, T, E, N, S, R, B)",
+  standard: "IEC 60584-1 / IEC 60584-3",
+  edition: "2013 / 2021",
+  publisher: "IEC",
+  clause: "Thermocouple Tolerances & Extension Cable Color Codes (K, J, T, E, N, S, R, B)",
+  clauseFa: "تلرانس‌های ترموکوپل و کد رنگی سیم‌های جبران‌ساز (K, J, T, E, N, S, R, B)",
   notes:
-    "Exact NIST Monograph 175 forward polynomial coefficients (in mV) for all 8 standard industrial thermocouples, with IEC 60584-3 and ANSI/ASTM E230 jacket/lead color codes.",
+    "IEC 60584-1 tolerance classes (1 & 2) and IEC 60584-3 jacket/lead color codes paired with exact NIST ITS-90 Monograph 175 polynomials.",
+  notesFa:
+    "کلاس‌های تلرانس ۱ و ۲ مطابق IEC 60584-1 و کد رنگی روکش و سیم مطابق IEC 60584-3 همراه با چندجمله‌ای‌های دقیق NIST ITS-90.",
+  verifiedByTest: true,
+});
+
+export const ASTM_E230_REF = defineStandardRef({
+  standard: "ASTM E230 / E230M",
+  edition: "2023",
+  publisher: "ASTM",
+  clause: "Table 1 — Standardized Thermocouple ANSI Color Codes & EMF Reference",
+  clauseFa: "جدول ۱ — کد رنگی استاندارد ANSI و مرجع EMF ترموکوپل‌ها",
+  notes:
+    "North American ANSI/ASTM E230 jacket and conductor color coding (note: negative lead is always Red).",
+  notesFa:
+    "کدگذاری رنگی سیم و روکش ترموکوپل مطابق ANSI / ASTM E230 (در این استاندارد پایه منفی همیشه قرمز است).",
   verifiedByTest: true,
 });
 
@@ -373,7 +389,7 @@ export const THERMOCOUPLE_SPECS: readonly ThermocoupleSpec[] = [
   {
     type: "S",
     name: { en: "Type S (Pt-10%Rh / Pt)", fa: "تیپ S (پلاتین-10% رودیوم / پلاتین)" },
-    positiveLeg: { en: "Pt-10%Rh", fa: "Pt-10%Rh" },
+    positiveLeg: { en: "Pt-10%Rh", fa: "پلاتین-10%Rh" },
     negativeLeg: { en: "Platinum (Pt)", fa: "پلاتین خالص (Pt)" },
     minC: "-50",
     maxC: "1768.1",
@@ -447,7 +463,7 @@ export const THERMOCOUPLE_SPECS: readonly ThermocoupleSpec[] = [
   {
     type: "R",
     name: { en: "Type R (Pt-13%Rh / Pt)", fa: "تیپ R (پلاتین-13% رودیوم / پلاتین)" },
-    positiveLeg: { en: "Pt-13%Rh", fa: "Pt-13%Rh" },
+    positiveLeg: { en: "Pt-13%Rh", fa: "پلاتین-13%Rh" },
     negativeLeg: { en: "Platinum (Pt)", fa: "پلاتین خالص (Pt)" },
     minC: "-50",
     maxC: "1768.1",
@@ -526,8 +542,8 @@ export const THERMOCOUPLE_SPECS: readonly ThermocoupleSpec[] = [
   {
     type: "B",
     name: { en: "Type B (Pt-30%Rh / Pt-6%Rh)", fa: "تیپ B (پلاتین-30% / 6% رودیوم)" },
-    positiveLeg: { en: "Pt-30%Rh", fa: "Pt-30%Rh" },
-    negativeLeg: { en: "Pt-6%Rh", fa: "Pt-6%Rh" },
+    positiveLeg: { en: "Pt-30%Rh", fa: "پلاتین-30%Rh" },
+    negativeLeg: { en: "Pt-6%Rh", fa: "پلاتین-6%Rh" },
     minC: "0",
     maxC: "1820",
     minMv: "0.000",

@@ -20,14 +20,15 @@ import {
   type VesselComponentType,
 } from "@metra/engineering-core/plant-equipment";
 import {
-  API_650_ASME_REF,
+  API_650_REF,
+  ASME_VIII_REF,
   VALIDATED_API_650_MATERIALS,
   VALIDATED_API_650_MIN_PLATES,
   VALIDATED_ASME_JOINT_EFF,
   VALIDATED_ASME_VESSEL_MATERIALS,
 } from "@metra/standards-data/plant-equipment";
 import { ArrowUpRight } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { PLANT_COPY } from "./copy";
 
 export interface VesselsFormState {
@@ -54,6 +55,12 @@ export interface VesselsTanksTabProps {
 
 export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
   const { t, isRtl } = useI18n();
+  const [selectedVesselMatId, setSelectedVesselMatId] = useState<string | null>(
+    () =>
+      VALIDATED_ASME_VESSEL_MATERIALS.find(
+        (m) => m.allowableStressMpa === form.allowableStressMpa.trim(),
+      )?.id ?? null,
+  );
 
   const asmeRes = useMemo(() => {
     if (
@@ -155,7 +162,7 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
       },
       {
         id: "min",
-        header: isRtl ? "حداقل ضخامت (mm)" : "Min Plate (mm)",
+        header: isRtl ? "حداقل ضخامت ورق (mm)" : "Min Plate Thickness (mm)",
         render: (r) => (
           <TechValue className="font-semibold text-accent">{r.minThicknessMm}</TechValue>
         ),
@@ -181,7 +188,7 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
         subtitle={t(PLANT_COPY.vessels.subtitle)}
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            <StandardBadge refData={API_650_ASME_REF} />
+            <StandardBadge refData={ASME_VIII_REF} />
             <SaveToProjectButton
               dataTestId="save-calc-vessel"
               disabled={!asmeRes?.ok}
@@ -194,7 +201,7 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
                     en: `ASME VIII Pressure Vessel (${asmeRes.codeClause})`,
                   },
                   route: "/plant-equipment?tab=vessels",
-                  standardRefs: [API_650_ASME_REF],
+                  standardRefs: [ASME_VIII_REF],
                   inputs: [
                     {
                       label: { fa: "فشار طراحی (P)", en: "Design P" },
@@ -284,36 +291,53 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
             <span className="text-xs text-ink-muted">
               {isRtl ? "متریال مرجع:" : "Material Preset:"}
             </span>
-            {VALIDATED_ASME_VESSEL_MATERIALS.map((mat) => (
-              <button
-                key={mat.id}
-                type="button"
-                onClick={() => onChange({ ...form, allowableStressMpa: mat.allowableStressMpa })}
-                className="metra-border rounded-md border-border bg-surface-elevated px-2.5 py-1 text-xs text-ink hover:border-accent"
-              >
-                <TechValue>{`${mat.grade} (${mat.allowableStressMpa} MPa)`}</TechValue>
-              </button>
-            ))}
+            {VALIDATED_ASME_VESSEL_MATERIALS.map((mat) => {
+              const isActive =
+                selectedVesselMatId === mat.id &&
+                form.allowableStressMpa.trim() === mat.allowableStressMpa;
+              return (
+                <button
+                  key={mat.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    setSelectedVesselMatId(mat.id);
+                    onChange({ ...form, allowableStressMpa: mat.allowableStressMpa });
+                  }}
+                  className={`metra-border rounded-md px-2.5 py-1 text-xs cursor-pointer ${
+                    isActive
+                      ? "border-accent bg-accent text-accent-fg"
+                      : "border-border bg-surface-elevated text-ink hover:border-accent"
+                  }`}
+                >
+                  <TechValue>{`${mat.grade} (${mat.allowableStressMpa} MPa)`}</TechValue>
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-ink-muted">
               {isRtl ? "راندمان جوش UW-12:" : "Weld Joint E:"}
             </span>
-            {VALIDATED_ASME_JOINT_EFF.map((je) => (
-              <button
-                key={je.id}
-                type="button"
-                onClick={() => onChange({ ...form, jointEfficiency: je.efficiency })}
-                className={`metra-border rounded-md px-2.5 py-1 text-xs ${
-                  form.jointEfficiency === je.efficiency
-                    ? "border-accent bg-accent text-accent-fg"
-                    : "border-border bg-surface-elevated text-ink"
-                }`}
-              >
-                <TechValue>{`${je.code}: ${je.efficiency}`}</TechValue>
-              </button>
-            ))}
+            {VALIDATED_ASME_JOINT_EFF.map((je) => {
+              const isActive = form.jointEfficiency === je.efficiency;
+              return (
+                <button
+                  key={je.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => onChange({ ...form, jointEfficiency: je.efficiency })}
+                  className={`metra-border rounded-md px-2.5 py-1 text-xs cursor-pointer ${
+                    isActive
+                      ? "border-accent bg-accent text-accent-fg"
+                      : "border-border bg-surface-elevated text-ink hover:border-accent"
+                  }`}
+                >
+                  <TechValue>{`${je.code}: ${je.efficiency}`}</TechValue>
+                </button>
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -337,7 +361,15 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
               inputTestId="v-s"
               label={isRtl ? "تنش مجاز (S)" : "Allowable S"}
               value={form.allowableStressMpa}
-              onChange={(v) => onChange({ ...form, allowableStressMpa: v })}
+              onChange={(v) => {
+                const selectedMat = VALIDATED_ASME_VESSEL_MATERIALS.find(
+                  (m) => m.id === selectedVesselMatId,
+                );
+                if (selectedMat && v.trim() !== selectedMat.allowableStressMpa) {
+                  setSelectedVesselMatId(null);
+                }
+                onChange({ ...form, allowableStressMpa: v });
+              }}
               unit="MPa"
               error={asmeErr("allowableStressMpa")}
             />
@@ -444,7 +476,7 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
         }
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            <StandardBadge refData={API_650_ASME_REF} />
+            <StandardBadge refData={API_650_REF} />
             <SaveToProjectButton
               dataTestId="save-calc-tank"
               disabled={!tankRes?.ok}
@@ -457,7 +489,7 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
                     en: "API 650 Storage Tank (1-Foot Method)",
                   },
                   route: "/plant-equipment?tab=vessels",
-                  standardRefs: [API_650_ASME_REF],
+                  standardRefs: [API_650_REF],
                   inputs: [
                     {
                       label: { fa: "قطر (D)", en: "Diameter (D)" },
@@ -498,16 +530,25 @@ export function VesselsTanksTab({ form, onChange }: VesselsTanksTabProps) {
             <span className="text-xs text-ink-muted">
               {isRtl ? "ورق جدول 5.2a:" : "Table 5.2a Plate:"}
             </span>
-            {VALIDATED_API_650_MATERIALS.map((mat) => (
-              <button
-                key={mat.id}
-                type="button"
-                onClick={() => onChange({ ...form, tankSdMpa: mat.sdMpa, tankStMpa: mat.stMpa })}
-                className="metra-border rounded-md border-border bg-surface-elevated px-2.5 py-1 text-xs text-ink hover:border-accent"
-              >
-                <TechValue>{`${mat.grade} (${mat.sdMpa}/${mat.stMpa})`}</TechValue>
-              </button>
-            ))}
+            {VALIDATED_API_650_MATERIALS.map((mat) => {
+              const isActive =
+                form.tankSdMpa.trim() === mat.sdMpa && form.tankStMpa.trim() === mat.stMpa;
+              return (
+                <button
+                  key={mat.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => onChange({ ...form, tankSdMpa: mat.sdMpa, tankStMpa: mat.stMpa })}
+                  className={`metra-border rounded-md px-2.5 py-1 text-xs cursor-pointer ${
+                    isActive
+                      ? "border-accent bg-accent text-accent-fg"
+                      : "border-border bg-surface-elevated text-ink hover:border-accent"
+                  }`}
+                >
+                  <TechValue>{`${mat.grade} (${mat.sdMpa}/${mat.stMpa})`}</TechValue>
+                </button>
+              );
+            })}
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

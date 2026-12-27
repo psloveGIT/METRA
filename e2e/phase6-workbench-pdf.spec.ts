@@ -95,7 +95,7 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
     });
 
     await page.goto("./");
-    await expect(page.getByText("9/9")).toBeVisible();
+    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
     await expect(page.getByText("METRA-v1.0").first()).toBeVisible();
 
     // Save calculation snapshot from MOD-01 Converter into a new project
@@ -117,6 +117,9 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
     await expect(page.getByTestId("wb-project-item-MTR-E2E-01")).toBeVisible();
     await expect(page.getByTestId("wb-project-item-MTR-PRJ-001")).toHaveCount(0);
     await expect(page.getByTestId("wb-saved-sheet-card")).toHaveCount(1);
+    // QA-112: Localized MOD-01 mode ("خطی", never raw "linear")
+    await expect(page.getByTestId("wb-saved-sheet-card").first()).toContainText("خطی");
+    await expect(page.getByTestId("wb-saved-sheet-card").first()).not.toContainText("linear");
 
     // Save a second snapshot from MOD-04 RTD tab into existing project
     await page.goto("./#/instrumentation?tab=rtd");
@@ -149,6 +152,13 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
       .getByRole("button", { name: /نشانک‌ها|Bookmarks/ })
       .click();
     await expect(page.getByTestId("wb-bookmark-card")).toHaveCount(1);
+    await assertNoMonoPersian(page);
+
+    // Backup tab KPI readouts localized in FA without font-mono Persian
+    await page
+      .getByTestId("workbench-tabs")
+      .getByRole("button", { name: /پشتیبان|Backup/ })
+      .click();
     await assertNoMonoPersian(page);
 
     // Switch to EN LTR and verify zero leaked Persian
@@ -184,6 +194,8 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
     await page.goto("./#/workbench");
     await page.getByTestId("wb-load-sample-btn").click();
     await expect(page.getByTestId("wb-project-item-MTR-DEMO-01")).toHaveCount(1);
+    // QA-31: Sample project loads Persian title in FA mode
+    await expect(page.getByTestId("wb-project-item-MTR-DEMO-01")).toContainText("پکیج آب تغذیه");
     await expect(page.getByTestId("wb-saved-sheet-card")).toHaveCount(4);
 
     // Clicking Load Sample again selects existing project instead of duplicating MTR-DEMO-01
@@ -196,6 +208,17 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
     await expect(preview).toBeVisible();
     await expect(preview).toHaveAttribute("dir", "rtl");
     await expect(preview).toContainText("چندرشته‌ای");
+    // QA-30 & QA-32: Distinct bordered sub-cards & aligned METRA v1.0 header
+    await expect(preview.getByText("METRA v1.0").first()).toBeVisible();
+    await expect(preview.locator("div.border-slate-200").first()).toBeVisible();
+    await expect(preview.locator("div.border-blue-200\\/80").first()).toBeVisible();
+    // QA-33: Report option checkboxes stay on a single row on desktop
+    const optionYs = await page
+      .locator('label:has(input[type="checkbox"])')
+      .evaluateAll((els) => els.slice(0, 3).map((el) => el.getBoundingClientRect().y));
+    if (optionYs.length === 3) {
+      expect(Math.max(...optionYs) - Math.min(...optionYs)).toBeLessThanOrEqual(4);
+    }
 
     // Toggle EN LTR and Bilingual preview
     await page
@@ -292,7 +315,7 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
     });
 
     await page.goto("./");
-    await expect(page.getByText("9/9")).toBeVisible();
+    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
     const dialog = page.getByRole("dialog");
 
     for (const [query, expected] of [

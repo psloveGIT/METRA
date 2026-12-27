@@ -50,6 +50,7 @@
   --metra-overlay-bg: var(--metra-surface-elevated);
   --metra-header-backdrop: var(--metra-surface-backdrop);
   --metra-overlay-backdrop: var(--metra-surface-backdrop);
+  --metra-table-head-bg: var(--metra-surface-recessed);
 }
 
 /* ============================================================
@@ -282,6 +283,7 @@ html[data-style="prism-glass"][data-mode="dark"] {
   --metra-overlay-bg: rgba(13, 20, 35, 0.95);
   --metra-header-backdrop: blur(20px);
   --metra-overlay-backdrop: blur(22px);
+  --metra-table-head-bg: #0c1324;
   --metra-canvas-pattern:
     radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 42%),
     radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.16), transparent 40%),
@@ -326,6 +328,7 @@ html[data-style="prism-glass"][data-mode="light"] {
   --metra-overlay-bg: rgba(255, 255, 255, 0.96);
   --metra-header-backdrop: blur(20px);
   --metra-overlay-backdrop: blur(22px);
+  --metra-table-head-bg: #e2eaf6;
   --metra-canvas-pattern:
     radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.14), transparent 42%),
     radial-gradient(circle at 85% 25%, rgba(14, 165, 233, 0.12), transparent 40%);
@@ -399,6 +402,7 @@ html[data-contrast="outdoor"][data-mode="light"] {
   --metra-overlay-bg: #ffffff;
   --metra-header-backdrop: none;
   --metra-overlay-backdrop: none;
+  --metra-table-head-bg: #f3f4f6;
 }
 
 html[data-contrast="outdoor"][data-mode="dark"] {
@@ -436,6 +440,7 @@ html[data-contrast="outdoor"][data-mode="dark"] {
   --metra-overlay-bg: #0a0a0a;
   --metra-header-backdrop: none;
   --metra-overlay-backdrop: none;
+  --metra-table-head-bg: #000000;
 }
 
 html[data-contrast="outdoor"] .metra-scroll-fade {
@@ -667,8 +672,8 @@ html[data-mode="light"] #metra-eyecare-overlay {
 }
 
 html[data-mode="dark"] #metra-eyecare-overlay {
-  background-color: rgba(255, 145, 30, calc(var(--eyecare-alpha) * 0.45));
-  mix-blend-mode: normal;
+  background-color: rgba(255, 176, 82, calc(var(--eyecare-alpha) * 0.85));
+  mix-blend-mode: multiply;
 }
 
 html[data-contrast="outdoor"] #metra-eyecare-overlay {

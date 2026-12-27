@@ -8,6 +8,7 @@ import {
   SurfaceCard,
   TechValue,
 } from "@core/ui";
+import { toPersianDigits } from "@metra/engineering-core";
 import type { RalColorEntry, RalSeries } from "@metra/engineering-core/coatings";
 import { RAL_REF, VALIDATED_RAL_COLORS } from "@metra/standards-data/coatings";
 import { Check, Copy } from "lucide-react";
@@ -27,8 +28,13 @@ const SERIES_OPTIONS: readonly ("all" | RalSeries)[] = [
   "9xxx",
 ];
 
+const RAL_COUNT = VALIDATED_RAL_COLORS.length;
+
 const SERIES_LABELS: Readonly<Record<"all" | RalSeries, { fa: string; en: string }>> = {
-  all: { fa: "همه (۷۲)", en: "All (72)" },
+  all: {
+    fa: `همه (${toPersianDigits(String(RAL_COUNT))})`,
+    en: `All (${RAL_COUNT})`,
+  },
   "1xxx": { fa: "1xxx زرد", en: "1xxx Yellow" },
   "2xxx": { fa: "2xxx نارنجی", en: "2xxx Orange" },
   "3xxx": { fa: "3xxx قرمز", en: "3xxx Red" },
@@ -147,9 +153,10 @@ export function RalPaletteTab({ initialQuery }: RalPaletteTabProps) {
         id: "hex",
         header: "Hex / RGB",
         nowrap: true,
+        widthClass: "min-w-[11.5rem]",
         sortValue: (r) => r.hex,
         render: (r) => (
-          <div className="flex items-center gap-2">
+          <div className="flex w-[11rem] items-center justify-between gap-2">
             <div>
               <TechValue className="block text-xs font-medium text-ink">{r.hex}</TechValue>
               <TechValue className="block text-[10px] text-ink-subtle">{r.rgb}</TechValue>
@@ -173,8 +180,9 @@ export function RalPaletteTab({ initialQuery }: RalPaletteTabProps) {
       {
         id: "lrv",
         header: "LRV (%)",
-        align: "end",
+        align: "center",
         nowrap: true,
+        widthClass: "min-w-[5.5rem]",
         sortValue: (r) => r.lrvPct,
         render: (r) => <TechValue>{`${r.lrvPct}%`}</TechValue>,
       },
@@ -229,7 +237,6 @@ export function RalPaletteTab({ initialQuery }: RalPaletteTabProps) {
         searchTextForRow={(r) =>
           `${r.code} ${r.name.en} ${r.name.fa} ${r.hex} ${r.usage.en} ${r.usage.fa}`
         }
-        standardRef={RAL_REF}
       />
     </SurfaceCard>
   );

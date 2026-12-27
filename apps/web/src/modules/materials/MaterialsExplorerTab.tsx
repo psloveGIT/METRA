@@ -159,7 +159,7 @@ export function MaterialsExplorerTab({ onInspectGrade }: MaterialsExplorerTabPro
       {
         id: "equivalents",
         header: t(MATERIALS_COPY.explorer.columns.equivalents),
-        widthClass: "min-w-[11rem]",
+        widthClass: "min-w-[13.5rem]",
         render: (r) => {
           const chips: string[] = [];
           if (r.equivalents.uns) chips.push(r.equivalents.uns);
@@ -172,7 +172,7 @@ export function MaterialsExplorerTab({ onInspectGrade }: MaterialsExplorerTabPro
               {chips.slice(0, 3).map((chip) => (
                 <TechValue
                   key={chip}
-                  className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-1.5 py-0.5 text-[10px] text-ink-muted whitespace-nowrap"
+                  className="shrink-0 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-1.5 py-0.5 text-[10px] text-ink-muted whitespace-nowrap"
                 >
                   {chip}
                 </TechValue>

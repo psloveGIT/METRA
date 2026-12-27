@@ -44,8 +44,8 @@ const SEARCH_ENTRIES: readonly SearchEntry[] = [
     order: 20,
     title: { fa: "مواد، متالورژی و پلیمرها", en: "Materials, Metallurgy & Polymers" },
     subtitle: {
-      fa: "فاز ۲ • ASTM / UNS / EN / DIN / JIS / ISIRI",
-      en: "Phase 2 • ASTM / UNS / EN / DIN / JIS / ISIRI",
+      fa: "ASTM / UNS / EN / DIN / JIS / ISIRI",
+      en: "ASTM / UNS / EN / DIN / JIS / ISIRI",
     },
     keywords: [
       "materials",

@@ -35,6 +35,7 @@ export interface EngineeringTableProps<T extends { readonly id: string }> {
   readonly enableCompare?: boolean;
   readonly getCompareItem?: (row: T) => ComparisonCandidate;
   readonly initialSortColumnId?: string;
+  readonly maxHeightClass?: string;
   readonly className?: string;
 }
 
@@ -50,6 +51,7 @@ export function EngineeringTable<T extends { readonly id: string }>({
   enableCompare = false,
   getCompareItem,
   initialSortColumnId,
+  maxHeightClass,
   className = "",
 }: EngineeringTableProps<T>) {
   const { t, dict, locale, isRtl } = useI18n();
@@ -234,9 +236,15 @@ export function EngineeringTable<T extends { readonly id: string }>({
               : "bg-linear-to-l from-surface via-surface/75 to-transparent"
           } ${scrollState.canScrollEnd ? "opacity-100" : "opacity-0"}`.trim()}
         />
-        <div ref={scrollRef} className="overflow-x-auto metra-scrollbar">
+        <div
+          ref={scrollRef}
+          className={`overflow-x-auto metra-scrollbar ${
+            maxHeightClass ??
+            (filteredAndSortedRows.length > 10 ? "max-h-[65vh] overflow-y-auto" : "")
+          }`.trim()}
+        >
           <table ref={tableRef} className="w-full border-collapse text-start text-xs sm:text-sm">
-            <thead className="sticky top-0 z-10 metra-border-b border-border bg-surface-recessed text-xs text-ink-muted">
+            <thead className="sticky top-0 z-10 bg-[var(--metra-table-head-bg)] shadow-[0_1px_0_var(--metra-border)] text-xs text-ink-muted">
               <tr>
                 {enableCompare && getCompareItem ? (
                   <th
@@ -255,6 +263,21 @@ export function EngineeringTable<T extends { readonly id: string }>({
                       : col.align === "center"
                         ? "text-center"
                         : "text-start";
+                  const sortJustifyClass =
+                    col.align === "end"
+                      ? "justify-end"
+                      : col.align === "center"
+                        ? "justify-center"
+                        : "justify-start";
+                  const sortIcon = isSorted ? (
+                    sortDir === "asc" ? (
+                      <ArrowUp className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+                    ) : (
+                      <ArrowDown className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+                    )
+                  ) : (
+                    <ArrowUpDown className="h-3 w-3 shrink-0 opacity-45" aria-hidden="true" />
+                  );
 
                   return (
                     <th
@@ -269,23 +292,24 @@ export function EngineeringTable<T extends { readonly id: string }>({
                               : "descending"
                             : "none"
                       }
-                      className={`px-2.5 py-2 sm:px-3.5 sm:py-2.5 font-medium whitespace-nowrap ${alignClass} ${col.widthClass ?? ""}`.trim()}
+                      className={`px-3 py-2 sm:px-3.5 sm:py-2.5 font-medium whitespace-nowrap ${alignClass} ${col.widthClass ?? ""}`.trim()}
                     >
                       {sortable ? (
                         <button
                           type="button"
                           onClick={() => handleSort(col.id)}
-                          className="metra-transition inline-flex items-center gap-1 hover:text-ink cursor-pointer"
+                          className={`metra-transition flex w-full items-center gap-1 hover:text-ink cursor-pointer ${sortJustifyClass}`.trim()}
                         >
-                          <span>{renderBidiProse(col.header, isRtl)}</span>
-                          {isSorted ? (
-                            sortDir === "asc" ? (
-                              <ArrowUp className="h-3 w-3 text-accent" aria-hidden="true" />
-                            ) : (
-                              <ArrowDown className="h-3 w-3 text-accent" aria-hidden="true" />
-                            )
+                          {col.align === "end" ? (
+                            <>
+                              {sortIcon}
+                              <span>{renderBidiProse(col.header, isRtl)}</span>
+                            </>
                           ) : (
-                            <ArrowUpDown className="h-3 w-3 opacity-45" aria-hidden="true" />
+                            <>
+                              <span>{renderBidiProse(col.header, isRtl)}</span>
+                              {sortIcon}
+                            </>
                           )}
                         </button>
                       ) : (
@@ -362,7 +386,7 @@ export function EngineeringTable<T extends { readonly id: string }>({
                         return (
                           <td
                             key={col.id}
-                            className={`px-2.5 py-2 sm:px-3.5 sm:py-2.5 align-middle text-ink ${alignClass} ${col.nowrap ? "whitespace-nowrap" : ""} ${col.widthClass ?? ""}`.trim()}
+                            className={`px-3 py-2 sm:px-3.5 sm:py-2.5 align-middle text-ink ${alignClass} ${col.nowrap ? "whitespace-nowrap" : ""} ${col.widthClass ?? ""}`.trim()}
                           >
                             {col.render(row)}
                           </td>

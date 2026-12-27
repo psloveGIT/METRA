@@ -10,6 +10,7 @@ import {
 } from "@core/ui";
 import { SaveToProjectButton } from "@core/workbench";
 import {
+  ASTM_D4414_REF,
   COATINGS_CALC_REF,
   calculateDewPoint,
   calculateFilmThickness,
@@ -109,6 +110,7 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
             <StandardBadge refData={COATINGS_CALC_REF} />
+            <StandardBadge refData={ASTM_D4414_REF} />
             <SaveToProjectButton
               dataTestId="save-calc-dft"
               disabled={filmCalc.idle || !filmCalc.res.ok}
@@ -121,7 +123,7 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
                     en: "DFT/WFT & Paint Consumption (ISO 2808)",
                   },
                   route: "/coatings?tab=dft",
-                  standardRefs: [COATINGS_CALC_REF],
+                  standardRefs: [COATINGS_CALC_REF, ASTM_D4414_REF],
                   inputs: [
                     {
                       label: { fa: "ورودی", en: "Thickness" },
@@ -193,7 +195,15 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <UnitInput
             inputTestId="dft-thickness-input"
-            label={form.mode === "dft-to-wft" ? "DFT (µm)" : "WFT (µm)"}
+            label={
+              form.mode === "dft-to-wft"
+                ? isRtl
+                  ? "ضخامت خشک (DFT)"
+                  : "Dry Film Thickness (DFT)"
+                : isRtl
+                  ? "ضخامت تر (WFT)"
+                  : "Wet Film Thickness (WFT)"
+            }
             unit="µm"
             value={form.thicknessUm}
             onChange={(v) => onChange({ thicknessUm: v })}
@@ -220,7 +230,7 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
           />
           <UnitInput
             inputTestId="dft-loss-input"
-            label={isRtl ? "ضریب اتلاف (Loss)" : "Loss Factor"}
+            label={isRtl ? "ضریب اتلاف (%)" : "Loss Factor (%)"}
             unit="%"
             value={form.lossPct}
             onChange={(v) => onChange({ lossPct: v })}
@@ -238,9 +248,18 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
           />
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 items-stretch">
           <ReadoutDisplay
-            label={form.mode === "dft-to-wft" ? "WFT" : "DFT"}
+            className="h-full"
+            label={
+              form.mode === "dft-to-wft"
+                ? isRtl
+                  ? "ضخامت تر (WFT)"
+                  : "Wet Film Thickness (WFT)"
+                : isRtl
+                  ? "ضخامت خشک (DFT)"
+                  : "Dry Film Thickness (DFT)"
+            }
             value={
               !filmCalc.idle && filmCalc.res.ok
                 ? form.mode === "dft-to-wft"
@@ -254,6 +273,7 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             dataTestId="dft-readout-wft"
           />
           <ReadoutDisplay
+            className="h-full"
             label={isRtl ? "پوشش‌دهی تئوری (TSR)" : "Theoretical (TSR)"}
             value={!filmCalc.idle && filmCalc.res.ok ? filmCalc.res.tsrFormatted : "—"}
             unit="m²/L"
@@ -262,6 +282,7 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             dataTestId="dft-readout-tsr"
           />
           <ReadoutDisplay
+            className="h-full"
             label={isRtl ? "پوشش‌دهی عملی (PSR)" : "Practical (PSR)"}
             value={!filmCalc.idle && filmCalc.res.ok ? filmCalc.res.psrFormatted : "—"}
             unit="m²/L"
@@ -270,6 +291,7 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             dataTestId="dft-readout-psr"
           />
           <ReadoutDisplay
+            className="h-full"
             label={isRtl ? "حجم رنگ خالص (V_paint)" : "Base Paint (V_paint)"}
             value={
               !filmCalc.idle && filmCalc.res.ok && filmCalc.res.paintVolumeFormatted
@@ -286,6 +308,7 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             dataTestId="dft-readout-paint"
           />
           <ReadoutDisplay
+            className="h-full"
             label={isRtl ? "حجم تینر (V_thinner)" : "Thinner (V_thinner)"}
             value={
               !filmCalc.idle && filmCalc.res.ok && filmCalc.res.thinnerVolumeFormatted
@@ -301,6 +324,7 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             size="sm"
           />
           <ReadoutDisplay
+            className="h-full"
             label={isRtl ? "حجم کل مخلوط (V_mixed)" : "Mixed Total (V_mixed)"}
             value={
               !filmCalc.idle && filmCalc.res.ok && filmCalc.res.mixedVolumeFormatted
@@ -423,8 +447,9 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
           />
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 items-center">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 items-stretch">
           <ReadoutDisplay
+            className="h-full"
             label={isRtl ? "نقطه شبنم (T_dew)" : "Dew Point (T_dew)"}
             value={!dewCalc.idle && dewCalc.res.ok ? dewCalc.res.dewPointFormatted : "—"}
             unit="°C"
@@ -433,6 +458,7 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             dataTestId="dew-readout-dp"
           />
           <ReadoutDisplay
+            className="h-full"
             label={isRtl ? "حاشیه ایمنی (ΔT)" : "Margin (ΔT)"}
             value={!dewCalc.idle && dewCalc.res.ok ? dewCalc.res.marginFormatted : "—"}
             unit="°C"
@@ -441,20 +467,31 @@ export function DftDewPointTab({ form, onChange }: DftDewPointTabProps) {
             dataTestId="dew-readout-margin"
           />
           <div
-            className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3"
+            className="h-full flex flex-col justify-between gap-1.5 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3.5 py-2.5"
             data-testid="dew-verdict-badge"
           >
+            <span className="text-[11px] font-medium text-ink-muted">
+              {isRtl ? "وضعیت رنگ‌آمیزی" : "Coating Verdict"}
+            </span>
             {!dewCalc.idle && dewCalc.res.ok ? (
               <MicroLedStatus
                 status={dewCalc.res.tone}
+                textClassName="text-xs font-semibold text-ink"
                 label={t(COATINGS_COPY.dewVerdicts[dewCalc.res.reason])}
               />
             ) : (
               <MicroLedStatus
                 status="idle"
+                textClassName="text-xs font-medium text-ink-muted"
                 label={isRtl ? "ورودی‌ها را وارد کنید" : "Enter T_air, RH, and T_steel"}
               />
             )}
+            <span className="text-[10px] text-ink-subtle">
+              {renderBidiProse(
+                isRtl ? "معیار: ΔT ≥ 3.0 °C و RH ≤ 85%" : "Criterion: ΔT ≥ 3.0 °C & RH ≤ 85%",
+                isRtl,
+              )}
+            </span>
           </div>
         </div>
 

@@ -8,9 +8,13 @@ import {
   SurfaceCard,
   TechValue,
 } from "@core/ui";
+import { toPersianDigits } from "@metra/engineering-core";
 import type { GlossaryEntry } from "@metra/engineering-core/reference-wiki";
 import { GLOSSARY_REF, VALIDATED_GLOSSARY } from "@metra/standards-data/reference-wiki";
-import { STANDARDS_GUIDE_ENTRIES } from "@metra/standards-data/standards-guide";
+import {
+  STANDARDS_GUIDE_ENTRIES,
+  STANDARD_REF as STANDARDS_GUIDE_REF,
+} from "@metra/standards-data/standards-guide";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -23,6 +27,18 @@ export interface EncyclopediaGlossaryTabProps {
 }
 
 type RegionFilter = "all" | "international" | "us" | "europe" | "iran";
+
+function getRegionBadge(regionEn: string, isRtl: boolean): string {
+  const r = regionEn.toLowerCase();
+  if (r.includes("iran")) return isRtl ? "ایران" : "Iran";
+  if (r.includes("japan")) return isRtl ? "ژاپن" : "Japan";
+  if (r.includes("germany")) return isRtl ? "آلمان" : "Germany";
+  if (r.includes("united kingdom") || r.includes("uk")) return isRtl ? "بریتانیا" : "UK";
+  if (r.includes("russia")) return isRtl ? "روسیه" : "Russia";
+  if (r.includes("united states") || r.includes("usa")) return isRtl ? "آمریکا" : "US";
+  if (r.includes("europe") || r.includes("eu")) return isRtl ? "اروپا" : "Europe";
+  return isRtl ? "بین‌المللی" : "International";
+}
 
 function matchesRegion(regionEn: string, filter: RegionFilter): boolean {
   if (filter === "all") return true;
@@ -85,7 +101,11 @@ export function EncyclopediaGlossaryTab({
             <div className="text-xs font-semibold text-ink">
               {renderBidiProse(t(r.fullForm), isRtl)}
             </div>
-            {isRtl ? <div className="text-[10px] text-ink-subtle">{r.fullForm.en}</div> : null}
+            {isRtl ? (
+              <div className="text-start text-[10px] text-ink-subtle">
+                <bdi dir="ltr">{r.fullForm.en}</bdi>
+              </div>
+            ) : null}
           </div>
         ),
       },
@@ -108,42 +128,50 @@ export function EncyclopediaGlossaryTab({
     [isRtl, t],
   );
 
+  const stdCount = STANDARDS_GUIDE_ENTRIES.length;
+  const stdCountFa = toPersianDigits(String(stdCount));
+  const glossaryCount = VALIDATED_GLOSSARY.length;
+  const glossaryCountFa = toPersianDigits(String(glossaryCount));
+
   return (
     <div className="flex flex-col gap-5">
-      <div className="max-w-md">
-        <SegmentedControl
-          ariaLabel={isRtl ? "بخش دانشنامه" : "Encyclopedia Section"}
-          size="sm"
-          fullWidth
-          value={subTab}
-          onChange={onChangeSubTab}
-          options={[
-            {
-              value: "standards",
-              label: isRtl ? "دانشنامه استانداردها (۳۵)" : "Standards Encyclopedia (35)",
-            },
-            {
-              value: "glossary",
-              label: isRtl ? "واژه‌نامه مهندسی (۳۶)" : "Engineering Glossary (36)",
-            },
-          ]}
-          dataTestId="wiki-encyclopedia-subtabs"
-        />
-      </div>
+      <SegmentedControl
+        ariaLabel={isRtl ? "بخش دانشنامه" : "Encyclopedia Section"}
+        size="sm"
+        fullWidth
+        value={subTab}
+        onChange={onChangeSubTab}
+        options={[
+          {
+            value: "standards",
+            label: isRtl
+              ? `دانشنامه استانداردها (${stdCountFa})`
+              : `Standards Encyclopedia (${stdCount})`,
+          },
+          {
+            value: "glossary",
+            label: isRtl
+              ? `واژه‌نامه مهندسی (${glossaryCountFa})`
+              : `Engineering Glossary (${glossaryCount})`,
+          },
+        ]}
+        dataTestId="wiki-encyclopedia-subtabs"
+      />
 
       {subTab === "standards" ? (
         <SurfaceCard
-          code="STD-35"
+          code={`STD-${stdCount}`}
           title={
             isRtl
-              ? "دانشنامه تعاملی ۳۵ نهاد استاندارد صنعتی و نیروگاهی"
-              : "Interactive 35-Body Engineering Standards Encyclopedia"
+              ? `دانشنامه تعاملی ${stdCountFa} نهاد استاندارد صنعتی و نیروگاهی`
+              : `Interactive ${stdCount}-Body Engineering Standards Encyclopedia`
           }
           subtitle={
             isRtl
               ? "توضیح ساده به زبان فارسی و انگلیسی همراه با نحوه خواندن کدها و مثال‌های واقعی"
               : "Plain-language bilingual guide with code-reading rules and real plant examples"
           }
+          headerAction={<StandardBadge refData={STANDARDS_GUIDE_REF} />}
         >
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 min-w-[200px]">
@@ -209,7 +237,9 @@ export function EncyclopediaGlossaryTab({
                       <h3 className="mt-0.5 text-xs font-semibold text-ink">{t(entry.fullName)}</h3>
                       <p className="text-[10px] text-ink-subtle">{t(entry.region)}</p>
                     </div>
-                    <StandardBadge refData={entry.standardRef} compact />
+                    <span className="shrink-0 whitespace-nowrap rounded-[var(--radius-control)] metra-border border-border bg-surface px-2 py-0.5 text-[10px] font-medium text-ink-muted">
+                      {getRegionBadge(entry.region.en, isRtl)}
+                    </span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-ink-muted">
                     {renderBidiProse(t(entry.summary), isRtl)}
@@ -277,7 +307,6 @@ export function EncyclopediaGlossaryTab({
             searchTextForRow={(r) =>
               `${r.term} ${r.fullForm.en} ${r.fullForm.fa} ${r.definition.en} ${r.definition.fa} ${r.discipline}`
             }
-            standardRef={GLOSSARY_REF}
           />
         </SurfaceCard>
       )}

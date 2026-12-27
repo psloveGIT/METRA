@@ -67,6 +67,10 @@ export function resolveQuickCoatingsCommand(
       );
     });
     if (grade) {
+      const isoFa = grade.iso8501Label?.fa ?? grade.iso8501;
+      const isoEn = grade.iso8501Label?.en ?? grade.iso8501;
+      const rzFa = grade.profileRzLabel?.fa ?? grade.profileRzUm;
+      const rzEn = grade.profileRzLabel?.en ?? grade.profileRzUm;
       results.push({
         id: `quick-prep-${grade.id}`,
         kind: "standard",
@@ -75,12 +79,12 @@ export function resolveQuickCoatingsCommand(
         code: grade.iso8501,
         order: 6,
         title: {
-          fa: `${grade.iso8501} ↔ ${grade.sspc}${grade.nace !== "—" ? ` / ${grade.nace}` : ""} — ${grade.title.fa}`,
-          en: `${grade.iso8501} ↔ ${grade.sspc}${grade.nace !== "—" ? ` / ${grade.nace}` : ""} — ${grade.title.en}`,
+          fa: `${isoFa} ↔ ${grade.sspc}${grade.nace !== "—" ? ` / ${grade.nace}` : ""} — ${grade.title.fa}`,
+          en: `${isoEn} ↔ ${grade.sspc}${grade.nace !== "—" ? ` / ${grade.nace}` : ""} — ${grade.title.en}`,
         },
         subtitle: {
-          fa: `پروفیل زبری R_z: ${grade.profileRzUm}`,
-          en: `Surface profile R_z: ${grade.profileRzUm}`,
+          fa: `پروفیل زبری R_z: ${rzFa}`,
+          en: `Surface profile R_z: ${rzEn}`,
         },
         keywords: [grade.iso8501, grade.sspc, grade.nace],
         standardRef: SURFACE_PREP_REF,

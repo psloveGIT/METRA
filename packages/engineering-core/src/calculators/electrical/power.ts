@@ -8,12 +8,41 @@ import {
 import { defineStandardRef } from "../../standards.js";
 
 export const STANDARD_REF = defineStandardRef({
-  standard: "IEC 60034-1 / IEEE Std 141",
-  edition: "2022 / 1993",
+  standard: "IEC 60034-1",
+  edition: "2022",
   publisher: "IEC",
-  clause: "AC/DC Power Triangle, Motor FLC & PF Correction",
+  clause: "Rotating Electrical Machines — Rating & Performance",
+  clauseFa: "ماشین‌های الکتریکی دوار — مقادیر نامی، توان و راندمان",
   notes:
-    "Exact 3-phase, 1-phase, and DC power/current calculations with motor efficiency and power-factor correction capacitor bank sizing.",
+    "Exact 3-phase, 1-phase, and DC power/current calculations with motor efficiency (P_shaft = P_in × η) and power triangle.",
+  notesFa:
+    "محاسبات دقیق توان و جریان سه‌فاز، تک‌فاز و DC همراه با مثلث توان و توان شفت خروجی (P_shaft = P_in × η).",
+  verifiedByTest: true,
+});
+
+export const PF_CORRECTION_STANDARD_REF = defineStandardRef({
+  standard: "IEEE Std 141",
+  edition: "1993",
+  publisher: "IEEE",
+  clause: "Power Factor Correction & Shunt Capacitor Bank Sizing",
+  clauseFa: "اصلاح ضریب قدرت و سایزینگ بانک خازنی موازی",
+  notes:
+    "Shunt capacitor reactive power sizing Q_c = P × (tanφ_1 − tanφ_2) per IEEE Std 141 (Red Book).",
+  notesFa:
+    "محاسبه ظرفیت راکتیو بانک خازنی Q_c = P × (tanφ_1 − tanφ_2) مطابق IEEE Std 141 (کتاب قرمز).",
+  verifiedByTest: true,
+});
+
+export const CAPACITOR_IEC_REF = defineStandardRef({
+  standard: "IEC 60831-1",
+  edition: "2014",
+  publisher: "IEC",
+  clause: "Shunt Power Capacitors for AC Systems ≤ 1000 V",
+  clauseFa: "خازن‌های قدرت موازی برای سیستم‌های AC تا 1000 V",
+  notes:
+    "Safety, testing, and performance requirements for self-healing shunt power capacitor banks used in LV PF correction.",
+  notesFa:
+    "الزامات ایمنی، آزمون و عملکرد خازن‌های قدرت موازی خودترمیم در بانک‌های اصلاح ضریب قدرت فشار ضعیف.",
   verifiedByTest: true,
 });
 

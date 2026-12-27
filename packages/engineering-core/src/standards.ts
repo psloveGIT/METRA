@@ -34,6 +34,8 @@ export const APPROVED_PUBLISHERS = [
   "IAPWS",
   "ASHRAE",
   "HI",
+  "NAMUR",
+  "EIA",
 ] as const;
 
 export const ApprovedPublisherSchema = z.enum(APPROVED_PUBLISHERS);
@@ -44,7 +46,9 @@ export const StandardReferenceSchema = z.object({
   edition: z.string().trim().min(2),
   publisher: ApprovedPublisherSchema,
   clause: z.string().trim().min(1).optional(),
+  clauseFa: z.string().trim().min(1).optional(),
   notes: z.string().trim().min(1).optional(),
+  notesFa: z.string().trim().min(1).optional(),
   verifiedByTest: z.literal(true),
 });
 
@@ -55,7 +59,9 @@ export const PlannedStandardReferenceSchema = z.object({
   edition: z.string().trim().min(2),
   publisher: ApprovedPublisherSchema,
   clause: z.string().trim().min(1).optional(),
+  clauseFa: z.string().trim().min(1).optional(),
   notes: z.string().trim().min(1).optional(),
+  notesFa: z.string().trim().min(1).optional(),
   status: z.literal("planned"),
   verifiedByTest: z.literal(false),
 });

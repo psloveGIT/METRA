@@ -2,6 +2,16 @@ export type MechanicalTabId =
   "pipes" | "iso286" | "hydraulics" | "steam" | "fasteners" | "profiles";
 
 export const MECHANICAL_COPY = {
+  header: {
+    title: {
+      fa: "مکانیک، پایپینگ، سیالات و انطباقات",
+      en: "Mechanical, Piping, Fluids & Fits",
+    },
+    subtitle: {
+      fa: "رده‌های لوله ASME، فلنج و گسکت، انطباقات ISO 286، هیدرولیک Darcy–Weisbach، بخار اشباع IAPWS-IF97، پیچ و پروفیل‌های سازه‌ای",
+      en: "ASME pipe schedules, flanges & gaskets, ISO 286 fits, Darcy–Weisbach hydraulics, IAPWS-IF97 steam, fasteners & structural profiles",
+    },
+  },
   tabs: {
     pipes: { fa: "لوله، فلنج و اتصالات", en: "Pipes, Flanges & Fittings" },
     iso286: { fa: "انطباقات ISO 286", en: "ISO 286 Fits" },

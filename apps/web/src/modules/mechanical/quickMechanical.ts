@@ -20,6 +20,7 @@ import {
   PIPES_REF,
   PROFILES_REF,
   STEAM_REF,
+  TUBE_GAUGES_REF,
   VALIDATED_BRANCH_OUTLETS,
   VALIDATED_METRIC_FASTENERS,
   VALIDATED_PROPERTY_CLASSES,
@@ -363,7 +364,7 @@ export function resolveQuickMechanicalCommand(
           en: "Standard heat-exchanger tube wall thickness (TEMA / ASME)",
         },
         keywords: [],
-        standardRef: PIPES_REF,
+        standardRef: TUBE_GAUGES_REF,
       });
     }
     return results;

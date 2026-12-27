@@ -66,8 +66,8 @@ const SEARCH_ENTRIES: readonly SearchEntry[] = [
       en: "Plant & Power Equipment",
     },
     subtitle: {
-      fa: "فاز ۵.۵ • TEMA / API 610 / API 520 / API 650 / ISO 20816",
-      en: "Phase 5.5 • TEMA / API 610 / API 520 / API 650 / ISO 20816",
+      fa: "TEMA / API 610 / API 520 / API 650 / ISO 20816",
+      en: "TEMA / API 610 / API 520 / API 650 / ISO 20816",
     },
     keywords: [
       "tema",

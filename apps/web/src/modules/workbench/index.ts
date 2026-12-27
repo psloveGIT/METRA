@@ -15,8 +15,8 @@ const SEARCH_ENTRIES: readonly SearchEntry[] = [
     order: 80,
     title: { fa: "میزکار پروژه و خروجی PDF", en: "Project Workbench & PDF Export" },
     subtitle: {
-      fa: "فاز ۶ · نسخه ۱.۰ • حافظه محلی Dexie و خروجی PDF دوزبانه ISO 7200",
-      en: "Phase 6 · v1.0 • Dexie Projects & Bilingual ISO 7200 PDF Sheet",
+      fa: "حافظه محلی Dexie و خروجی PDF دوزبانه ISO 7200",
+      en: "Dexie Projects & Bilingual ISO 7200 PDF Sheet",
     },
     keywords: [
       "workbench",

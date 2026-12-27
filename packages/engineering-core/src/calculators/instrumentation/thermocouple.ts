@@ -9,12 +9,15 @@ import { defineStandardRef } from "../../standards.js";
 import type { ThermocoupleRangePoly, ThermocoupleSpec, ThermocoupleType } from "./schema.js";
 
 export const STANDARD_REF = defineStandardRef({
-  standard: "NIST ITS-90 / IEC 60584-1",
-  edition: "Monograph 175 (1993) / 2013 (Ed. 3.0)",
+  standard: "NIST ITS-90",
+  edition: "Monograph 175 (1993)",
   publisher: "NIST",
   clause: "Thermocouple Reference Functions (Types K, J, T, E, N, S, R, B)",
+  clauseFa: "توابع مرجع ترموکوپل (تیپ‌های K, J, T, E, N, S, R, B)",
   notes:
     "Official ITS-90 forward polynomials in EngineeringDecimal (40-digit) with Type K exponential term and safeguarded Newton–Raphson / bisection inversion.",
+  notesFa:
+    "چندجمله‌ای‌های رسمی ITS-90 با دقت ۴۰ رقم (Decimal.js)، جمله نمایی تیپ K و معکوس‌سازی عددی با جبران‌سازی اتصال سرد (CJC).",
   verifiedByTest: true,
 });
 

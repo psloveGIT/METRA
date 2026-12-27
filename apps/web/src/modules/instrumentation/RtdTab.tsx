@@ -11,6 +11,7 @@ import {
   UnitInput,
 } from "@core/ui";
 import { SaveToProjectButton } from "@core/workbench";
+import { dec, formatEngineering, tryDec } from "@metra/engineering-core";
 import type { RtdReferenceRow, RtdType } from "@metra/engineering-core/instrumentation";
 import {
   RTD_STANDARD_REF,
@@ -40,6 +41,12 @@ interface IndexedRtdRow extends RtdReferenceRow {
   readonly id: string;
 }
 
+const RTD_R0_VALUE: Readonly<Record<RtdType, string>> = {
+  PT100: "100",
+  PT500: "500",
+  PT1000: "1000",
+};
+
 export function RtdTab({ form, onChange }: RtdTabProps) {
   const { t, isRtl } = useI18n();
   const copy = INSTRUMENTATION_COPY.rtd;
@@ -57,9 +64,38 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
   const errorMsg =
     !calc.idle && !calc.res.ok
       ? calc.res.error === "out-of-range"
-        ? `${t(errs.outOfRange)} ${calc.res.validRangeLabel}`
+        ? `${t(errs.outOfRange)} ${isRtl ? calc.res.validRangeLabel.replace(/\bto\b/g, "تا") : calc.res.validRangeLabel}`
         : t(errs.invalidNumber)
       : undefined;
+
+  const handleTypeChange = (nextType: RtdType) => {
+    if (nextType === form.type) return;
+    if (form.mode === "r2t" && form.inputValue.trim() !== "") {
+      const parsed = tryDec(form.inputValue);
+      if (parsed) {
+        const scaled = parsed.times(RTD_R0_VALUE[nextType]).div(dec(RTD_R0_VALUE[form.type]));
+        onChange({
+          type: nextType,
+          inputValue: formatEngineering(scaled, { decimalPlaces: 3, trimTrailingZeros: true }),
+        });
+        return;
+      }
+    }
+    onChange({ type: nextType });
+  };
+
+  const handleModeChange = (nextMode: "t2r" | "r2t") => {
+    if (nextMode === form.mode) return;
+    if (!calc.idle && calc.res.ok) {
+      const transferred =
+        nextMode === "r2t"
+          ? calc.res.resistanceFormatted
+          : formatEngineering(calc.res.tempC, { decimalPlaces: 3, trimTrailingZeros: true });
+      onChange({ mode: nextMode, inputValue: transferred });
+      return;
+    }
+    onChange({ mode: nextMode });
+  };
 
   const tableRows: readonly IndexedRtdRow[] = useMemo(
     () => VALIDATED_RTD_ROWS.map((row) => ({ ...row, id: `rtd-${row.tempC}` })),
@@ -71,7 +107,8 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
       {
         id: "tempC",
         header: isRtl ? "دما (°C)" : "Temp (°C)",
-        align: "end",
+        align: "center",
+        widthClass: "w-1/4",
         nowrap: true,
         sortValue: (r) => r.tempC,
         render: (r) => <TechValue className="font-semibold">{r.tempC}</TechValue>,
@@ -79,7 +116,8 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
       {
         id: "pt100",
         header: "PT100 (Ω)",
-        align: "end",
+        align: "center",
+        widthClass: "w-1/4",
         nowrap: true,
         sortValue: (r) => r.pt100Ohm,
         render: (r) => <TechValue className="text-accent">{r.pt100Ohm}</TechValue>,
@@ -87,7 +125,8 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
       {
         id: "pt500",
         header: "PT500 (Ω)",
-        align: "end",
+        align: "center",
+        widthClass: "w-1/4",
         nowrap: true,
         sortValue: (r) => r.pt500Ohm,
         render: (r) => <TechValue>{r.pt500Ohm}</TechValue>,
@@ -95,7 +134,8 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
       {
         id: "pt1000",
         header: "PT1000 (Ω)",
-        align: "end",
+        align: "center",
+        widthClass: "w-1/4",
         nowrap: true,
         sortValue: (r) => r.pt1000Ohm,
         render: (r) => <TechValue>{r.pt1000Ohm}</TechValue>,
@@ -175,7 +215,7 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
               size="sm"
               fullWidth
               value={form.type}
-              onChange={(v) => onChange({ type: v })}
+              onChange={handleTypeChange}
               options={[
                 { value: "PT100", label: "PT100" },
                 { value: "PT500", label: "PT500" },
@@ -191,7 +231,7 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
               size="sm"
               fullWidth
               value={form.mode}
-              onChange={(v) => onChange({ mode: v })}
+              onChange={handleModeChange}
               options={[
                 { value: "t2r", label: t(copy.tToR) },
                 { value: "r2t", label: t(copy.rToT) },
@@ -288,17 +328,19 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
         headerAction={<StandardBadge refData={RTD_REF} />}
       >
         <div className="overflow-x-auto metra-scrollbar rounded-[var(--radius-control)] metra-border border-border">
-          <table className="w-full min-w-[520px] text-xs">
+          <table className="w-full min-w-[520px] table-fixed text-xs">
             <thead className="bg-surface-recessed text-ink-muted metra-border-b border-border">
               <tr>
-                <th className="px-3 py-2 text-start font-medium">{isRtl ? "کلاس" : "Class"}</th>
-                <th className="px-3 py-2 text-start font-medium">
+                <th className="w-[22%] px-3 py-2 text-start font-medium">
+                  {isRtl ? "کلاس" : "Class"}
+                </th>
+                <th className="w-[26%] px-3 py-2 text-start font-medium">
                   {renderBidiProse(isRtl ? "فرمول تلرانس (±°C)" : "Tolerance (±°C)", isRtl)}
                 </th>
-                <th className="px-3 py-2 text-start font-medium">
+                <th className="w-[26%] px-3 py-2 text-start font-medium">
                   {isRtl ? "سیم‌پیچی (Wire-Wound)" : "Wire-Wound Range"}
                 </th>
-                <th className="px-3 py-2 text-start font-medium">
+                <th className="w-[26%] px-3 py-2 text-start font-medium">
                   {isRtl ? "فیلم نازک (Thin-Film)" : "Thin-Film Range"}
                 </th>
               </tr>
@@ -334,7 +376,6 @@ export function RtdTab({ form, onChange }: RtdTabProps) {
           rows={tableRows}
           columns={columns}
           searchTextForRow={(r) => `${r.tempC} ${r.pt100Ohm} ${r.pt500Ohm} ${r.pt1000Ohm}`}
-          standardRef={RTD_REF}
         />
       </SurfaceCard>
     </div>

@@ -221,11 +221,6 @@ export function AppShell() {
           <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{t(dict.nav.dashboard)}</span>
         </span>
-        {isRtl ? (
-          <span className="tabular-nums text-[10px] opacity-85">فاز ۰</span>
-        ) : (
-          <TechValue className="text-[10px] opacity-85">P0</TechValue>
-        )}
       </button>
 
       <div className="mt-3 mb-1 px-2 text-[10px] font-semibold tracking-wider text-ink-subtle uppercase">
@@ -255,18 +250,12 @@ export function AppShell() {
             </span>
             {mod.status === "active" ? (
               <span
-                className={`inline-flex shrink-0 items-center gap-1 text-[10px] font-medium ${
-                  active ? "text-accent-fg" : "text-status-ok"
+                title={t(dict.dashboard.phaseBadgeActive)}
+                aria-hidden="true"
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  active ? "bg-accent-fg" : "bg-status-ok"
                 }`.trim()}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    active ? "bg-accent-fg" : "bg-status-ok"
-                  }`.trim()}
-                />
-                <span>{t(dict.dashboard.phaseBadgeActive)}</span>
-              </span>
+              />
             ) : isRtl ? (
               <span className="tabular-nums shrink-0 text-[10px] opacity-80">
                 {`فاز ${toPersianDigits(String(mod.phase))}`}
@@ -395,7 +384,7 @@ export function AppShell() {
 
       {/* Main Workspace Container */}
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 print:block print:max-w-none print:h-auto print:overflow-visible">
-        <aside className="print:hidden metra-no-print hidden lg:flex w-64 shrink-0 sticky top-[var(--metra-header-height)] h-[calc(100dvh-var(--metra-header-height))] overflow-y-auto metra-scrollbar flex-col justify-between metra-border-e border-border bg-surface p-3.5">
+        <aside className="print:hidden metra-no-print hidden lg:flex w-72 shrink-0 sticky top-[var(--metra-header-height)] h-[calc(100dvh-var(--metra-header-height))] overflow-y-auto metra-scrollbar flex-col justify-between metra-border-e border-border bg-surface p-3.5">
           {navItems}
           <div className="mt-6">{offlineStatusCard}</div>
         </aside>
@@ -511,17 +500,7 @@ export function AppShell() {
               <span className="leading-relaxed">
                 {renderBidiProse(t(dict.footer.architecture), isRtl)}
               </span>
-              {isRtl ? (
-                <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-ink-subtle">
-                  <TechValue>METRA v1.0</TechValue>
-                  <span>·</span>
-                  <span>فاز ۶ · نسخه ۱.۰</span>
-                </span>
-              ) : (
-                <TechValue className="shrink-0 text-[11px] text-ink-subtle">
-                  METRA v1.0 · Phase 6
-                </TechValue>
-              )}
+              <TechValue className="shrink-0 text-[11px] text-ink-subtle">METRA v1.0</TechValue>
             </div>
           </footer>
         </div>

@@ -1,15 +1,23 @@
 import {
+  rtdTempToResistance,
   thermocoupleMvToTemp,
   thermocoupleTempToMv,
 } from "@metra/engineering-core/instrumentation";
 import { LAZY_DATASET_IDS } from "@metra/standards-data";
 import {
+  ASTM_E230_REF,
   ATEX_REF,
   ENCLOSURE_REF,
   findAtexProtection,
   findThermocoupleSpec,
   HAZLOC_REF,
+  IK_REF,
+  IP_REF,
+  ISA51_REF,
+  KKS_REF,
+  NEMA_250_REF,
   RTD_REF,
+  SIL_REF,
   TAGS_REF,
   TC_REF,
   VALIDATED_ATEX_CATEGORIES,
@@ -34,7 +42,21 @@ describe("MOD-04 Instrumentation Lazy Datasets & ITS-90 Golden Checks", () => {
   });
 
   it("exports verifiedByTest standard references", () => {
-    for (const ref of [RTD_REF, TC_REF, ENCLOSURE_REF, HAZLOC_REF, ATEX_REF, TAGS_REF]) {
+    for (const ref of [
+      RTD_REF,
+      TC_REF,
+      ASTM_E230_REF,
+      ENCLOSURE_REF,
+      IP_REF,
+      IK_REF,
+      NEMA_250_REF,
+      HAZLOC_REF,
+      ATEX_REF,
+      TAGS_REF,
+      ISA51_REF,
+      KKS_REF,
+      SIL_REF,
+    ]) {
       expect(ref.verifiedByTest).toBe(true);
     }
   });
@@ -138,5 +160,34 @@ describe("MOD-04 Instrumentation Lazy Datasets & ITS-90 Golden Checks", () => {
     expect(findAtexProtection("tb")?.code).toBe("t");
     expect(findAtexProtection("nC")?.code).toBe("nC");
     expect(findAtexProtection("nR")?.code).toBe("nR");
+  });
+
+  it("matches exact Callendar–Van Dusen rounding on all RTD reference rows and verifies QA-70/QA-73 copy", () => {
+    for (const row of VALIDATED_RTD_ROWS) {
+      const p100 = rtdTempToResistance("PT100", row.tempC);
+      const p500 = rtdTempToResistance("PT500", row.tempC);
+      const p1000 = rtdTempToResistance("PT1000", row.tempC);
+      expect(p100.ok && p100.resistanceFormatted).toBe(row.pt100Ohm);
+      expect(p500.ok && p500.resistanceFormatted).toBe(row.pt500Ohm);
+      expect(p1000.ok && p1000.resistanceFormatted).toBe(row.pt1000Ohm);
+    }
+    const row100 = VALIDATED_RTD_ROWS.find((r) => r.tempC === "100");
+    expect(row100).toEqual({
+      tempC: "100",
+      pt100Ohm: "138.506",
+      pt500Ohm: "692.528",
+      pt1000Ohm: "1385.055",
+    });
+
+    const exD = findAtexProtection("d");
+    expect(exD?.title.fa).toContain("محفظه ضدانفجار / ضدشعله");
+    for (const prot of VALIDATED_ATEX_PROTECTIONS) {
+      expect(prot.title.fa).not.toContain("شعله‌پذیر");
+      expect(prot.principle.fa).not.toContain("شعله‌پذیر");
+    }
+
+    const typeB = findThermocoupleSpec("B");
+    expect(typeB?.positiveLeg.fa).toContain("پلاتین");
+    expect(typeB?.negativeLeg.fa).toContain("پلاتین");
   });
 });

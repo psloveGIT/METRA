@@ -17,6 +17,32 @@ export const STANDARD_REF = defineStandardRef({
   verifiedByTest: true,
 });
 
+export const DARCY_STANDARD_REF = defineStandardRef({
+  standard: "Crane TP-410",
+  edition: "2018",
+  publisher: "CRANE",
+  clause: "Darcy–Weisbach & Colebrook–White (Eq. 3-14)",
+  clauseFa: "معادلات Darcy–Weisbach و Colebrook–White (رابطه 3-14)",
+  notes:
+    "Incompressible single-phase liquid pressure drop in pipes using Darcy–Weisbach with iterative Colebrook–White friction factor (< 1e-12).",
+  notesFa:
+    "محاسبه افت فشار جریان تک‌فاز مایعات تراکم‌ناپذیر در لوله‌ها با معادله Darcy–Weisbach و حل تکرارشونده Colebrook–White (دقت < 10⁻¹²).",
+  verifiedByTest: true,
+});
+
+export const VALVE_CV_STANDARD_REF = defineStandardRef({
+  standard: "IEC 60534-2-1",
+  edition: "2011",
+  publisher: "IEC",
+  clause: "Industrial-Process Control Valves — Liquid Flow Sizing (Cv / Kv)",
+  clauseFa: "سایزینگ جریان مایع شیرهای کنترل (Cv / Kv)",
+  notes:
+    "Non-choked, non-cavitating incompressible liquid sizing equations relating volumetric flow Q, differential pressure ΔP, specific gravity SG, and Cv/Kv.",
+  notesFa:
+    "روابط سایزینگ مایع غیرکاویتاسیونی برای شیرهای کنترل فرآیندی بین دبی Q، افت فشار ΔP، وزن مخصوص SG و ضرایب Cv/Kv.",
+  verifiedByTest: true,
+});
+
 const STANDARD_GRAVITY = dec("9.80665");
 const PI_DEC = dec("-1").acos();
 /** Exact US gal (m³) per BIPM/NIST SP 811: 231 in³ × (0.0254 m/in)³. */

@@ -22,17 +22,19 @@ const VALID_CABLE_SUBS: readonly CableSubTab[] = ["sizer", "isiri", "nec"];
 
 const HEADER_STANDARDS = [
   defineStandardRef({
-    standard: "IEC 60364-5-52 / IEC 60228",
-    edition: "2009 / 2004",
+    standard: "IEC 60364-5-52",
+    edition: "2009",
     publisher: "IEC",
     clause: "Cable Sizing & Voltage Drop",
+    clauseFa: "سایزینگ کابل و محاسبه افت ولتاژ",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "ISIRI 607 / ISIRI 3569",
-    edition: "1395 / 1396",
+    standard: "ISIRI 3569",
+    edition: "1396",
     publisher: "ISIRI",
     clause: "Iranian Cable Cross-Ref",
+    clauseFa: "تطبیق کدهای کابل ملی ایران",
     verifiedByTest: true,
   }),
   defineStandardRef({
@@ -40,20 +42,31 @@ const HEADER_STANDARDS = [
     edition: "2023",
     publisher: "NFPA",
     clause: "Table 310.16 & Conduit Fill",
+    clauseFa: "جدول 310.16 و حد اشغال کاندوئیت",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "IEC 60034-1 / IEC 60076-1",
-    edition: "2022 / 2011",
+    standard: "IEC 60034-1",
+    edition: "2022",
     publisher: "IEC",
-    clause: "Motors & Vector Groups",
+    clause: "Motors & Power Triangle",
+    clauseFa: "ماشین‌های دوار و مثلث توان",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "IEC 60062 / EIA-96",
-    edition: "2016 / 1998",
+    standard: "IEC 60076-1",
+    edition: "2011",
+    publisher: "IEC",
+    clause: "Transformer Vector Groups",
+    clauseFa: "گروه‌بندی برداری ترانسفورماتور",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "IEC 60062",
+    edition: "2016",
     publisher: "IEC",
     clause: "Resistor & SMD Codes",
+    clauseFa: "کد رنگی و نشانه‌گذاری مقاومت",
     verifiedByTest: true,
   }),
 ] as const;
@@ -175,9 +188,9 @@ export default function ElectricalView() {
         subtitle={t(ELECTRICAL_COPY.header.subtitle)}
         calibrationTicks
       >
-        <div className="flex flex-wrap items-center gap-2" data-testid="elec-standards-strip">
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="elec-standards-strip">
           {HEADER_STANDARDS.map((ref) => (
-            <StandardBadge key={ref.standard} refData={ref} />
+            <StandardBadge key={ref.standard} refData={ref} compact />
           ))}
         </div>
       </SurfaceCard>

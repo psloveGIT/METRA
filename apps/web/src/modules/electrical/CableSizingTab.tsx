@@ -13,6 +13,7 @@ import {
   UnitInput,
 } from "@core/ui";
 import { SaveToProjectButton } from "@core/workbench";
+import { toLatinDigits } from "@metra/engineering-core";
 import {
   CABLING_STANDARD_REF,
   type CableSizeEntry,
@@ -25,6 +26,8 @@ import {
 } from "@metra/engineering-core/electrical";
 import {
   CABLE_REF,
+  DIN_CABLE_REF,
+  IEC_CABLE_CONST_REF,
   ISIRI_CABLE_REF,
   NEC_CABLE_REF,
   VALIDATED_AIR_TEMP,
@@ -64,6 +67,50 @@ export interface CableSizingTabProps {
 
 type IndexedCable = CableSizeEntry & { readonly id: string };
 type IndexedNec = NecAmpacityRow & { readonly id: string };
+
+const DEFAULT_SYSTEM_VOLTAGE: Readonly<Record<"3ph" | "1ph" | "dc", string>> = {
+  "3ph": "400",
+  "1ph": "230",
+  dc: "24",
+};
+
+const SYSTEM_VOLTAGE_PRESETS: Readonly<Record<"3ph" | "1ph" | "dc", readonly string[]>> = {
+  "3ph": ["400", "690"],
+  "1ph": ["230", "120"],
+  dc: ["24", "48", "110"],
+};
+
+const IEC_METHOD_OPTIONS: ReadonlyArray<{
+  readonly value: InstallationMethod;
+  readonly fa: string;
+  readonly en: string;
+}> = [
+  {
+    value: "B1",
+    fa: "روش \u2066B1\u2069 — تک‌رشته در لوله/داکت",
+    en: "B1 — Conduit / Single-core",
+  },
+  {
+    value: "B2",
+    fa: "روش \u2066B2\u2069 — چندرشته در لوله/داکت",
+    en: "B2 — Conduit / Multicore",
+  },
+  {
+    value: "C",
+    fa: "روش \u2066C\u2069 — نصب مستقیم روی دیوار",
+    en: "C — Clipped Direct / Wall",
+  },
+  {
+    value: "D1",
+    fa: "روش \u2066D1\u2069 — دفن مستقیم در خاک / داکت",
+    en: "D1 — Buried in Duct / Ground",
+  },
+  {
+    value: "E",
+    fa: "روش \u2066E\u2069 — هوای آزاد / سینی مشبک",
+    en: "E — Perforated Tray / Free Air",
+  },
+];
 
 function buildCableCompareItem(row: IndexedCable): ComparisonCandidate {
   return {
@@ -165,6 +212,16 @@ export function CableSizingTab({
             : errorCode === "invalid-number"
               ? t(errs.invalidNumber)
               : undefined;
+
+  const handleSystemChange = (nextSystem: "3ph" | "1ph" | "dc") => {
+    const currentV = toLatinDigits(form.voltageV).trim();
+    const prevDefault = DEFAULT_SYSTEM_VOLTAGE[form.system];
+    if (currentV === "" || currentV === prevDefault) {
+      onChange({ system: nextSystem, voltageV: DEFAULT_SYSTEM_VOLTAGE[nextSystem] });
+    } else {
+      onChange({ system: nextSystem });
+    }
+  };
 
   const handleMethodChange = (nextMethod: InstallationMethod) => {
     if (nextMethod === "D1" && form.ambientC.trim() === "30") {
@@ -278,54 +335,61 @@ export function CableSizingTab({
     () => [
       {
         id: "awg",
-        header: "AWG / kcmil",
+        header: isRtl ? "سایز AWG / kcmil" : "AWG / kcmil",
+        widthClass: "w-[16%]",
         nowrap: true,
         render: (r) => <TechValue className="font-semibold text-accent">{r.sizeAwg}</TechValue>,
       },
       {
         id: "mm2",
-        header: "mm²",
-        align: "end",
+        header: isRtl ? "مقطع (mm²)" : "Area (mm²)",
+        align: "center",
+        widthClass: "w-[14%]",
         nowrap: true,
         render: (r) => <TechValue>{r.areaMm2}</TechValue>,
       },
       {
         id: "cu60",
-        header: "Cu 60 °C",
-        align: "end",
+        header: "Cu 60 °C (A)",
+        align: "center",
+        widthClass: "w-[14%]",
         nowrap: true,
         render: (r) => <TechValue>{r.cu60A}</TechValue>,
       },
       {
         id: "cu75",
-        header: "Cu 75 °C",
-        align: "end",
+        header: "Cu 75 °C (A)",
+        align: "center",
+        widthClass: "w-[14%]",
         nowrap: true,
         render: (r) => <TechValue className="font-semibold">{r.cu75A}</TechValue>,
       },
       {
         id: "cu90",
-        header: "Cu 90 °C",
-        align: "end",
+        header: "Cu 90 °C (A)",
+        align: "center",
+        widthClass: "w-[14%]",
         nowrap: true,
         render: (r) => <TechValue>{r.cu90A}</TechValue>,
       },
       {
         id: "al75",
-        header: "Al 75 °C",
-        align: "end",
+        header: "Al 75 °C (A)",
+        align: "center",
+        widthClass: "w-[14%]",
         nowrap: true,
         render: (r) => <TechValue>{r.al75A ?? "—"}</TechValue>,
       },
       {
         id: "al90",
-        header: "Al 90 °C",
-        align: "end",
+        header: "Al 90 °C (A)",
+        align: "center",
+        widthClass: "w-[14%]",
         nowrap: true,
         render: (r) => <TechValue>{r.al90A ?? "—"}</TechValue>,
       },
     ],
-    [],
+    [isRtl],
   );
 
   return (
@@ -416,60 +480,78 @@ export function CableSizingTab({
               </div>
             }
           >
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-              <SegmentedControl
-                ariaLabel={isRtl ? "سیستم" : "System"}
-                size="sm"
-                fullWidth
-                value={form.system}
-                onChange={(v) => onChange({ system: v })}
-                options={[
-                  { value: "3ph", label: "3ph" },
-                  { value: "1ph", label: "1ph" },
-                  { value: "dc", label: "DC" },
-                ]}
-              />
-              <SegmentedControl
-                ariaLabel={isRtl ? "جنس هادی" : "Conductor"}
-                size="sm"
-                fullWidth
-                value={form.material}
-                onChange={(v) => onChange({ material: v })}
-                options={[
-                  { value: "cu", label: isRtl ? "مس (Cu)" : "Copper" },
-                  { value: "al", label: isRtl ? "آلومینیوم (Al)" : "Aluminum" },
-                ]}
-              />
-              <SegmentedControl
-                ariaLabel={isRtl ? "عایق" : "Insulation"}
-                size="sm"
-                fullWidth
-                value={form.insulation}
-                onChange={(v) => onChange({ insulation: v })}
-                options={[
-                  { value: "PVC", label: "PVC 70 °C" },
-                  { value: "XLPE", label: "XLPE 90 °C" },
-                ]}
-              />
+            <div
+              data-testid="cbl-row1-controls"
+              className="grid grid-cols-1 gap-4 md:grid-cols-4 items-end"
+            >
+              <div className="flex flex-col gap-1 text-xs">
+                <span className="font-medium text-ink-muted">{isRtl ? "نوع شبکه" : "System"}</span>
+                <SegmentedControl
+                  ariaLabel={isRtl ? "نوع شبکه" : "System"}
+                  size="sm"
+                  fullWidth
+                  value={form.system}
+                  onChange={handleSystemChange}
+                  options={[
+                    { value: "3ph", label: isRtl ? "۳ فاز" : "3-Phase" },
+                    { value: "1ph", label: isRtl ? "تک‌فاز" : "1-Phase" },
+                    { value: "dc", label: "DC" },
+                  ]}
+                  dataTestId="cbl-system-control"
+                />
+              </div>
+              <div className="flex flex-col gap-1 text-xs">
+                <span className="font-medium text-ink-muted">
+                  {isRtl ? "جنس هادی" : "Conductor"}
+                </span>
+                <SegmentedControl
+                  ariaLabel={isRtl ? "جنس هادی" : "Conductor"}
+                  size="sm"
+                  fullWidth
+                  value={form.material}
+                  onChange={(v) => onChange({ material: v })}
+                  options={[
+                    { value: "cu", label: isRtl ? "مس (Cu)" : "Copper" },
+                    { value: "al", label: isRtl ? "آلومینیوم (Al)" : "Aluminum" },
+                  ]}
+                />
+              </div>
+              <div className="flex flex-col gap-1 text-xs">
+                <span className="font-medium text-ink-muted">
+                  {isRtl ? "عایق کابل" : "Insulation"}
+                </span>
+                <SegmentedControl
+                  ariaLabel={isRtl ? "عایق کابل" : "Insulation"}
+                  size="sm"
+                  fullWidth
+                  value={form.insulation}
+                  onChange={(v) => onChange({ insulation: v })}
+                  options={[
+                    { value: "PVC", label: "PVC 70 °C" },
+                    { value: "XLPE", label: "XLPE 90 °C" },
+                  ]}
+                />
+              </div>
               <label className="flex flex-col gap-1 text-xs">
                 <span className="font-medium text-ink-muted">
                   {isRtl ? "روش نصب (IEC)" : "Install Method"}
                 </span>
                 <select
+                  data-testid="cbl-method-select"
                   value={form.method}
                   onChange={(e) => handleMethodChange(e.target.value as InstallationMethod)}
-                  className="metra-control-border border-border bg-surface-recessed rounded-[var(--radius-control)] px-2.5 py-2 text-xs text-ink"
+                  className="metra-control-border border-border bg-surface-recessed rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs text-ink"
                 >
-                  <option value="B1">B1 (Conduit / Single-core)</option>
-                  <option value="B2">B2 (Conduit / Multicore)</option>
-                  <option value="C">C (Clipped Direct / Wall)</option>
-                  <option value="D1">D1 (Buried in Duct/Ground)</option>
-                  <option value="E">E (Perforated Tray / Free Air)</option>
+                  {IEC_METHOD_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {isRtl ? opt.fa : opt.en}
+                    </option>
+                  ))}
                 </select>
               </label>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 items-start">
               <UnitInput
                 inputTestId="cbl-amps-input"
                 label={isRtl ? "جریان (A)" : "Current (A)"}
@@ -488,15 +570,36 @@ export function CableSizingTab({
                 error={errorField === "lengthM" ? errorMsg : undefined}
                 placeholder="80"
               />
-              <UnitInput
-                inputTestId="cbl-voltage-input"
-                label={isRtl ? "ولتاژ (V)" : "Voltage (V)"}
-                unit="V"
-                value={form.voltageV}
-                onChange={(v) => onChange({ voltageV: v })}
-                error={errorField === "voltageV" ? errorMsg : undefined}
-                placeholder="400"
-              />
+              <div className="flex flex-col gap-1">
+                <UnitInput
+                  inputTestId="cbl-voltage-input"
+                  label={isRtl ? "ولتاژ (V)" : "Voltage (V)"}
+                  unit="V"
+                  value={form.voltageV}
+                  onChange={(v) => onChange({ voltageV: v })}
+                  error={errorField === "voltageV" ? errorMsg : undefined}
+                  placeholder={DEFAULT_SYSTEM_VOLTAGE[form.system]}
+                />
+                <div className="flex flex-wrap gap-1" data-testid="cbl-voltage-presets">
+                  {SYSTEM_VOLTAGE_PRESETS[form.system].map((preset) => {
+                    const active = toLatinDigits(form.voltageV).trim() === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => onChange({ voltageV: preset })}
+                        className={`metra-transition metra-border rounded-[var(--radius-control)] px-1.5 py-0.5 text-[10px] font-medium cursor-pointer ${
+                          active
+                            ? "border-accent bg-accent-soft text-accent"
+                            : "border-border bg-surface-recessed text-ink-muted hover:border-border-strong"
+                        }`.trim()}
+                      >
+                        <TechValue>{`${preset} V`}</TechValue>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <UnitInput
                 inputTestId="cbl-ambient-input"
                 label={
@@ -533,8 +636,9 @@ export function CableSizingTab({
               />
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 items-stretch">
               <ReadoutDisplay
+                className="h-full"
                 label={isRtl ? "مقطع پیشنهادی" : "Recommended Size"}
                 value={
                   !sizing.idle && sizing.res.ok
@@ -553,6 +657,7 @@ export function CableSizingTab({
                 dataTestId="cbl-recommended-size"
               />
               <ReadoutDisplay
+                className="h-full"
                 label={isRtl ? "جریان مجاز تصحیح‌شده (I_z)" : "Derated Ampacity (I_z)"}
                 value={
                   !sizing.idle && sizing.res.ok && sizing.res.recommended
@@ -566,18 +671,28 @@ export function CableSizingTab({
                 size="sm"
               />
               <ReadoutDisplay
+                className="h-full"
                 label={isRtl ? "افت ولتاژ (ΔV%)" : "Voltage Drop (ΔV%)"}
                 value={
                   !sizing.idle && sizing.res.ok && sizing.res.recommended
                     ? `${sizing.res.recommended.dropPctFormatted}%`
                     : "—"
                 }
+                caption={
+                  !sizing.idle && sizing.res.ok && sizing.res.recommended
+                    ? isRtl
+                      ? `افت مطلق: ${sizing.res.recommended.dropVFormatted} V — حد مجاز ≤ ${form.maxDropPct}%`
+                      : `Absolute drop: ${sizing.res.recommended.dropVFormatted} V — limit ≤ ${form.maxDropPct}%`
+                    : undefined
+                }
                 status={
                   !sizing.idle && sizing.res.ok && sizing.res.recommended ? "nominal" : "idle"
                 }
                 size="sm"
+                dataTestId="cbl-readout-drop"
               />
               <ReadoutDisplay
+                className="h-full"
                 label={isRtl ? "ضرایب k_1 / k_2" : "Factors k_1 / k_2"}
                 value={
                   !sizing.idle && sizing.res.ok
@@ -644,7 +759,6 @@ export function CableSizingTab({
               initialQuery={initialQuery}
               getCompareItem={buildCableCompareItem}
               searchTextForRow={(r) => `${r.sizeMm2} ${r.cuR20OhmKm} ${r.cuXlpe3.C}`}
-              standardRef={CABLE_REF}
             />
           </SurfaceCard>
         </>
@@ -656,7 +770,13 @@ export function CableSizingTab({
           title={
             isRtl ? "معادل‌سازی کابل‌های ISIRI / DIN / IEC" : "ISIRI 607 / 3569 ↔ IEC Cross-Reference"
           }
-          headerAction={<StandardBadge refData={ISIRI_CABLE_REF} />}
+          headerAction={
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StandardBadge refData={ISIRI_CABLE_REF} compact />
+              <StandardBadge refData={DIN_CABLE_REF} compact />
+              <StandardBadge refData={IEC_CABLE_CONST_REF} compact />
+            </div>
+          }
         >
           <EngineeringTable
             rows={VALIDATED_ISIRI_CABLES}
@@ -664,7 +784,6 @@ export function CableSizingTab({
             searchTextForRow={(r) =>
               `${r.dinCode} ${r.isiriStd} ${r.iecStd} ${r.construction.en} ${r.application.fa}`
             }
-            standardRef={ISIRI_CABLE_REF}
           />
         </SurfaceCard>
       ) : null}
@@ -685,7 +804,6 @@ export function CableSizingTab({
               columns={necColumns}
               initialQuery={initialNecQuery}
               searchTextForRow={(r) => `${r.sizeAwg} ${r.areaMm2} ${r.cu75A}`}
-              standardRef={NEC_CABLE_REF}
             />
           </SurfaceCard>
 

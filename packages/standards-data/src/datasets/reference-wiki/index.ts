@@ -9,14 +9,35 @@ import {
   WeldSymbolEntrySchema,
 } from "@metra/engineering-core/reference-wiki";
 import { z } from "zod";
-import { GDT_CHARACTERISTICS, GDT_MODIFIERS, STANDARD_REF as GDT_REF } from "./gdt-asme-iso.js";
-import { ISO_9712_LEVELS, NDT_METHODS, STANDARD_REF as NDT_REF } from "./ndt-iso9712.js";
-import { FILLER_METALS, WELD_SYMBOLS, STANDARD_REF as WELDING_REF } from "./welding-aws-iso.js";
+import {
+  GDT_ASME_REF,
+  GDT_CHARACTERISTICS,
+  GDT_ISO_REF,
+  GDT_MODIFIERS,
+  STANDARD_REF as GDT_REF,
+} from "./gdt-asme-iso.js";
+import {
+  ASME_SEC_V_REF,
+  ISO_9712_LEVELS,
+  ISO_9712_REF,
+  NDT_METHODS,
+  STANDARD_REF as NDT_REF,
+} from "./ndt-iso9712.js";
+import {
+  FILLER_METALS,
+  FILLER_METALS_REF,
+  WELD_SYMBOLS,
+  WELD_SYMBOLS_AWS_REF,
+  WELD_SYMBOLS_ISO_REF,
+  STANDARD_REF as WELDING_REF,
+} from "./welding-aws-iso.js";
 import {
   STANDARD_REF as DRILL_REF,
   ENGINEERING_GLOSSARY,
   GLOSSARY_REF,
+  METRIC_DRILL_REF,
   METRIC_TAP_DRILLS,
+  UNC_DRILL_REF,
   UNC_TAP_DRILLS,
 } from "./workshop-drills-glossary.js";
 
@@ -32,4 +53,19 @@ export const VALIDATED_METRIC_DRILLS = z.array(TapDrillRowSchema).parse(METRIC_T
 export const VALIDATED_UNC_DRILLS = z.array(TapDrillRowSchema).parse(UNC_TAP_DRILLS);
 export const VALIDATED_GLOSSARY = z.array(GlossaryEntrySchema).parse(ENGINEERING_GLOSSARY);
 
-export { DRILL_REF, GDT_REF, GLOSSARY_REF, NDT_REF, WELDING_REF };
+export {
+  ASME_SEC_V_REF,
+  DRILL_REF,
+  FILLER_METALS_REF,
+  GDT_ASME_REF,
+  GDT_ISO_REF,
+  GDT_REF,
+  GLOSSARY_REF,
+  ISO_9712_REF,
+  METRIC_DRILL_REF,
+  NDT_REF,
+  UNC_DRILL_REF,
+  WELD_SYMBOLS_AWS_REF,
+  WELD_SYMBOLS_ISO_REF,
+  WELDING_REF,
+};

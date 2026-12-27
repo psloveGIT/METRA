@@ -57,8 +57,8 @@ export const standardsGuideDataset = defineDataset({
     en: "Engineering Standards Encyclopedia & Guide",
   },
   description: {
-    fa: "معرفی ساده و کاربردی ۳۵ نهاد و سامانه کدگذاری معتبر مهندسی، صنعتی و نیروگاهی به زبان فارسی و انگلیسی",
-    en: "Plain-language bilingual guide to 35 authoritative engineering, industrial, and power-plant standards bodies and code systems.",
+    fa: "معرفی ساده و کاربردی ۳۷ نهاد و سامانه کدگذاری معتبر مهندسی، صنعتی و نیروگاهی به زبان فارسی و انگلیسی",
+    en: "Plain-language bilingual guide to 37 authoritative engineering, industrial, and power-plant standards bodies and code systems.",
   },
   moduleId: "reference-wiki",
   standardRef: STANDARD_REF,
@@ -1376,6 +1376,80 @@ export const standardsGuideDataset = defineDataset({
         },
       ],
       disciplines: ["plant-equipment", "mechanical"],
+      standardRef: STANDARD_REF,
+    },
+    {
+      id: "namur",
+      acronym: "NAMUR",
+      publisherMatch: ["NAMUR"],
+      standardPatterns: ["NAMUR"],
+      fullName: {
+        fa: "انجمن کاربران فناوری اتوماسیون در صنایع فرآیندی (NAMUR)",
+        en: "User Association of Automation Technology in Process Industries (NAMUR)",
+      },
+      region: { fa: "آلمان / اروپا / بین‌المللی", en: "Germany / Europe / International" },
+      summary: {
+        fa: "انجمن صنعتی آلمانی-اروپایی که توصیه‌نامه‌های کاربردی (NE) برای تشخیص خطا در حلقه‌های ۴ تا ۲۰ میلی‌آمپر، عیب‌یابی تجهیزات میدانی و استانداردهای ابزار دقیق فرآیندی منتشر می‌کند.",
+        en: "European process-industry user association publishing practical recommendations (NE) for 4–20 mA fault signaling, field-device diagnostics, and instrumentation engineering.",
+      },
+      howToRead: {
+        fa: "توصیه‌نامه‌ها با پیشوند NAMUR NE و یک شماره مشخص می‌شوند؛ مثلاً NE 43 سطوح هشدار و خطای سیگنال آنالوگ 4–20 mA را تعریف می‌کند.",
+        en: "Documents carry the prefix NAMUR NE followed by a number; for example, NE 43 defines standard failure/diagnostic current bands for 4–20 mA transmitters.",
+      },
+      examples: [
+        {
+          code: "NAMUR NE 43",
+          meaning: {
+            fa: "تعریف بازه نرمال (3.8–20.5 mA) و سیگنال خطای پایین (≤ 3.6 mA) و بالا (≥ 21.0 mA) در حلقه‌های 4–20 mA",
+            en: "Standardizes 4–20 mA normal range (3.8–20.5 mA) and failure signals (≤ 3.6 mA / ≥ 21.0 mA)",
+          },
+        },
+        {
+          code: "NAMUR NE 107",
+          meaning: {
+            fa: "دسته‌بندی وضعیت خودتشخیصی تجهیزات ابزار دقیق (خطا، نیاز به سرویس، خارج از مشخصات)",
+            en: "Self-monitoring and diagnostic status classification for field instruments",
+          },
+        },
+      ],
+      disciplines: ["instrumentation"],
+      standardRef: STANDARD_REF,
+    },
+    {
+      id: "eia",
+      acronym: "EIA",
+      publisherMatch: ["EIA"],
+      standardPatterns: ["EIA-96", "EIA"],
+      fullName: {
+        fa: "اتحادیه صنایع الکترونیک (EIA)",
+        en: "Electronic Industries Alliance (EIA)",
+      },
+      region: { fa: "ایالات متحده / بین‌المللی", en: "United States / International" },
+      summary: {
+        fa: "سازمان مرجع استانداردسازی سری‌های ترجیحی قطعات الکترونیک (مانند E24، E96) و سامانه کدگذاری سه کاراکتری EIA-96 برای مقاومت‌های دقیق SMD با تلرانس ۱٪.",
+        en: "Standards body behind preferred electronic component value series (E24, E96) and the compact EIA-96 three-character marking code for 1% precision SMD resistors.",
+      },
+      howToRead: {
+        fa: "در کد EIA-96 دو رقم اول (01 تا 96) نماینده مقدار پایه سه‌رقمی سری E96 و حرف انتهایی (مانند Z، Y/R، X/S، A تا F) نماینده ضریب ضرب است.",
+        en: "In EIA-96 markings, the first two digits (01–96) index a 3-digit E96 base value, and the trailing letter (Z, Y/R, X/S, A–F) specifies the decade multiplier.",
+      },
+      examples: [
+        {
+          code: "01C",
+          meaning: {
+            fa: "کد 01 برابر 100 و حرف C برابر ×100 است ← مقاومت 10 kΩ با تلرانس ±1%",
+            en: "Code 01 (100) × C (100 Ω) = 10 kΩ precision SMD resistor (±1%)",
+          },
+        },
+        {
+          code: "68X",
+          meaning: {
+            fa: "کد 68 برابر 499 و حرف X برابر ×0.1 است ← مقاومت 49.9 Ω با تلرانس ±1%",
+            en: "Code 68 (499) × X (0.1 Ω) = 49.9 Ω precision SMD resistor (±1%)",
+          },
+        },
+      ],
+      disciplines: ["electrical"],
       standardRef: STANDARD_REF,
     },
   ],

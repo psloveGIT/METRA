@@ -11,8 +11,11 @@ export const TEMA_EXCHANGER_REF = defineStandardRef({
   edition: "10th Ed. (2019)",
   publisher: "TEMA",
   clause: "Section 1 (Nomenclature, Fig. N-1.2) & RGP-T-2.4 (Fouling Resistances)",
+  clauseFa: "بخش ۱ (نام‌گذاری و شکل N-1.2) و راهنمای RGP-T-2.4 (ضرایب رسوب)",
   notes:
     "Authoritative TEMA 3-letter shell-and-tube heat exchanger designation codes (5 front heads, 7 shell types, 8 rear heads), common industrial presets, and design fouling resistances.",
+  notesFa:
+    "مرجع کدهای سه‌حرفی مبدل‌های حرارتی پوسته و لوله (۵ هد جلو، ۷ نوع پوسته، ۸ هد عقب)، چیدمان‌های متداول و ضرایب رسوب طراحی.",
   verifiedByTest: true,
 });
 
@@ -437,7 +440,10 @@ export const TEMA_PRESETS: readonly TemaPresetEntry[] = [
 export const TEMA_FOULING_FACTORS: readonly TemaFoulingEntry[] = [
   {
     id: "rf-bfw",
-    fluid: { fa: "آب تغذیه بویلر (تصفیه‌شده > 50 °C)", en: "Boiler Feed Water (treated > 50 °C)" },
+    fluid: {
+      fa: "آب تغذیه بویلر (تصفیه‌شده، بالای 50 °C)",
+      en: "Boiler Feed Water (treated > 50 °C)",
+    },
     category: "water",
     rfSi: "0.000088",
     rfImp: "0.0005",
@@ -459,7 +465,7 @@ export const TEMA_FOULING_FACTORS: readonly TemaFoulingEntry[] = [
   },
   {
     id: "rf-sea-cold",
-    fluid: { fa: "آب دریا (< 50 °C)", en: "Seawater (< 50 °C)" },
+    fluid: { fa: "آب دریا (زیر 50 °C)", en: "Seawater (< 50 °C)" },
     category: "water",
     rfSi: "0.000088",
     rfImp: "0.0005",
@@ -470,7 +476,7 @@ export const TEMA_FOULING_FACTORS: readonly TemaFoulingEntry[] = [
   },
   {
     id: "rf-sea-hot",
-    fluid: { fa: "آب دریا (> 50 °C)", en: "Seawater (> 50 °C)" },
+    fluid: { fa: "آب دریا (بالای 50 °C)", en: "Seawater (> 50 °C)" },
     category: "water",
     rfSi: "0.000176",
     rfImp: "0.001",

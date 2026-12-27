@@ -13,8 +13,8 @@ import { SaveToProjectButton } from "@core/workbench";
 import type { CableGlandRow } from "@metra/engineering-core/electrical";
 import { calculateEarthingPe, EARTHING_STANDARD_REF } from "@metra/engineering-core/electrical";
 import {
-  GLAND_REF,
-  POWER_REF,
+  GLAND_METRIC_REF,
+  GLAND_PG_REF,
   VALIDATED_CABLE_GLANDS,
   VALIDATED_EARTHING_K,
 } from "@metra/standards-data/electrical";
@@ -25,22 +25,22 @@ export const PHASE_CONDUCTOR_K_OPTIONS = [
   {
     id: "cu-pvc",
     kFactor: "115",
-    label: { en: "Cu / PVC 70 °C (k₁=115)", fa: "مس / PVC 70 °C (k₁=115)" },
+    label: { en: "Cu / PVC 70 °C (k₁=115)", fa: "مس / \u2066PVC 70 °C (k₁=115)\u2069" },
   },
   {
     id: "cu-xlpe",
     kFactor: "143",
-    label: { en: "Cu / XLPE 90 °C (k₁=143)", fa: "مس / XLPE 90 °C (k₁=143)" },
+    label: { en: "Cu / XLPE 90 °C (k₁=143)", fa: "مس / \u2066XLPE 90 °C (k₁=143)\u2069" },
   },
   {
     id: "al-pvc",
     kFactor: "76",
-    label: { en: "Al / PVC 70 °C (k₁=76)", fa: "آلومینیوم / PVC 70 °C (k₁=76)" },
+    label: { en: "Al / PVC 70 °C (k₁=76)", fa: "آلومینیوم / \u2066PVC 70 °C (k₁=76)\u2069" },
   },
   {
     id: "al-xlpe",
     kFactor: "94",
-    label: { en: "Al / XLPE 90 °C (k₁=94)", fa: "آلومینیوم / XLPE 90 °C (k₁=94)" },
+    label: { en: "Al / XLPE 90 °C (k₁=94)", fa: "آلومینیوم / \u2066XLPE 90 °C (k₁=94)\u2069" },
   },
 ] as const;
 
@@ -112,7 +112,7 @@ export function EarthingGlandsTab({ form, onChange, initialGlandQuery }: Earthin
       },
       {
         id: "af",
-        header: isRtl ? "آچار AF (mm)" : "Wrench AF (mm)",
+        header: isRtl ? "سایز آچار (mm)" : "Wrench AF (mm)",
         align: "end",
         nowrap: true,
         render: (r) => <TechValue>{r.wrenchAfMm}</TechValue>,
@@ -202,7 +202,7 @@ export function EarthingGlandsTab({ form, onChange, initialGlandQuery }: Earthin
           </div>
         }
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div data-testid="pe-numeric-row" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <UnitInput
             inputTestId="pe-phase-input"
             label={isRtl ? "مقطع فاز (mm²)" : "Phase Size (mm²)"}
@@ -230,6 +230,9 @@ export function EarthingGlandsTab({ form, onChange, initialGlandQuery }: Earthin
             error={errorField === "time" ? errorMsg : undefined}
             placeholder="0.4"
           />
+        </div>
+
+        <div data-testid="pe-conductor-row" className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-xs">
             <span className="font-medium text-ink-muted">
               {renderBidiProse(isRtl ? "هادی فاز (k_1)" : "Phase Conductor (k_1)", isRtl)}
@@ -259,7 +262,9 @@ export function EarthingGlandsTab({ form, onChange, initialGlandQuery }: Earthin
             >
               {VALIDATED_EARTHING_K.map((k) => (
                 <option key={k.id} value={k.id}>
-                  {`${t(k.label)} (k=${k.kFactor})`}
+                  {isRtl
+                    ? `${t(k.label).replace(/\(([^)]+)\)/g, "\u2066($1)\u2069")} \u2066(k=${k.kFactor})\u2069`
+                    : `${t(k.label)} (k=${k.kFactor})`}
                 </option>
               ))}
             </select>
@@ -330,14 +335,18 @@ export function EarthingGlandsTab({ form, onChange, initialGlandQuery }: Earthin
             ? "جدول سایزینگ گلند کابل متریک و PG"
             : "Metric (EN 62444) & PG (DIN 40430) Cable Glands"
         }
-        headerAction={<StandardBadge refData={GLAND_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StandardBadge refData={GLAND_METRIC_REF} />
+            <StandardBadge refData={GLAND_PG_REF} />
+          </div>
+        }
       >
         <EngineeringTable
           rows={VALIDATED_CABLE_GLANDS}
           columns={glandColumns}
           initialQuery={initialGlandQuery}
           searchTextForRow={(r) => `${r.thread} ${r.standard} ${r.cableOdRangeMm}`}
-          standardRefs={[GLAND_REF, POWER_REF]}
         />
       </SurfaceCard>
     </div>

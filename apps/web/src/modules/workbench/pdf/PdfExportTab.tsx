@@ -1,7 +1,7 @@
 import { useI18n } from "@core/i18n/useI18n";
 import { MicroLedStatus, SegmentedControl, SurfaceCard } from "@core/ui";
 import { useWorkbench } from "@core/workbench";
-import type { WorkbenchProject } from "@metra/engineering-core";
+import { toPersianDigits, type WorkbenchProject } from "@metra/engineering-core";
 import { Download, FileJson, Printer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { WORKBENCH_COPY } from "../copy";
@@ -71,7 +71,7 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
       });
       setStatusMessage(
         isRtl
-          ? `فایل ${result.filename} (${result.pageCount} صفحه · ${Math.round(result.byteLength / 1024)} KB) با موفقیت ذخیره شد.`
+          ? `فایل ${result.filename} (${toPersianDigits(String(result.pageCount))} صفحه · ${Math.round(result.byteLength / 1024)} KB) با موفقیت ذخیره شد.`
           : `Downloaded ${result.filename} (${result.pageCount} page(s) · ${Math.round(result.byteLength / 1024)} KB).`,
       );
     } catch (err) {
@@ -172,8 +172,8 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs text-ink">
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+            <div className="w-full flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={includeStandardsTable}
@@ -182,7 +182,7 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
                 />
                 <span>{t(WORKBENCH_COPY.pdf.includeStandards)}</span>
               </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={includeNotes}
@@ -191,7 +191,7 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
                 />
                 <span>{t(WORKBENCH_COPY.pdf.includeNotes)}</span>
               </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={includeDisclaimer}
@@ -203,7 +203,7 @@ export function PdfExportTab({ activeProject }: PdfExportTabProps) {
             </div>
 
             {projectSheets.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+              <div className="w-full flex flex-wrap items-center gap-2">
                 {projectSheets.map((s) => (
                   <label
                     key={s.id}

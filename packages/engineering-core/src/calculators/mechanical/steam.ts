@@ -106,6 +106,9 @@ export interface SaturatedSteamFailure {
   readonly ok: false;
   readonly error: "invalid-number" | "out-of-range" | "invalid-quality";
   readonly validRangeLabel: string;
+  readonly valueError?: "invalid-number" | "out-of-range";
+  readonly qualityError?: "invalid-quality";
+  readonly valueRangeLabel?: string;
 }
 
 export type SaturatedSteamOutput = SaturatedSteamResult | SaturatedSteamFailure;
@@ -123,71 +126,71 @@ export function calculateSaturatedSteam(
   const tempRangeLabel = first && last ? `${first.tempC}–${last.tempC} °C` : "0.01–370.00 °C";
   const validRangeLabel = mode === "pressure" ? pressureRangeLabel : tempRangeLabel;
 
+  let valueError: "invalid-number" | "out-of-range" | undefined;
+  let tempK: Decimal | null = null;
+  let pressureMpa: Decimal | null = null;
+
   const val = tryDec(valueInput);
   if (!val) {
-    return {
-      ok: false,
-      error: "invalid-number",
-      validRangeLabel,
-    };
-  }
-  const qRaw = typeof qualityInput === "string" && qualityInput.trim() === "" ? "1" : qualityInput;
-  const quality = tryDec(qRaw);
-  if (!quality || quality.lt(0) || quality.gt(1)) {
-    return {
-      ok: false,
-      error: "invalid-quality",
-      validRangeLabel: "0 ≤ x ≤ 1",
-    };
-  }
-
-  let tempK: Decimal;
-  let pressureMpa: Decimal;
-
-  if (mode === "pressure") {
+    valueError = "invalid-number";
+  } else if (mode === "pressure") {
     const pMpa = val.div("10");
     const tK = calculateIapwsSaturationTempK(pMpa);
     if (!tK) {
-      return {
-        ok: false,
-        error: "out-of-range",
-        validRangeLabel,
-      };
+      valueError = "out-of-range";
+    } else {
+      pressureMpa = pMpa;
+      tempK = tK;
     }
-    pressureMpa = pMpa;
-    tempK = tK;
   } else {
     const tK = val.plus("273.15");
     const pMpa = calculateIapwsSaturationPressureMpa(tK);
     if (!pMpa) {
-      return {
-        ok: false,
-        error: "out-of-range",
-        validRangeLabel,
-      };
+      valueError = "out-of-range";
+    } else {
+      tempK = tK;
+      pressureMpa = pMpa;
     }
-    tempK = tK;
-    pressureMpa = pMpa;
+  }
+
+  if (!valueError && tempK && pressureMpa) {
+    if (!first || !last) {
+      valueError = "out-of-range";
+    } else {
+      const tempC = tempK.minus("273.15");
+      const pressureBar = pressureMpa.times("10");
+      const interpVar = mode === "pressure" ? pressureBar : tempC;
+      const getKey = (row: SteamTableRow) => dec(mode === "pressure" ? row.pressureBar : row.tempC);
+      if (interpVar.lt(getKey(first)) || interpVar.gt(getKey(last))) {
+        valueError = "out-of-range";
+      }
+    }
+  }
+
+  const qRaw = typeof qualityInput === "string" && qualityInput.trim() === "" ? "1" : qualityInput;
+  const quality = tryDec(qRaw);
+  const qualityError: "invalid-quality" | undefined =
+    !quality || quality.lt(0) || quality.gt(1) ? "invalid-quality" : undefined;
+
+  if (valueError || qualityError || !tempK || !pressureMpa || !quality || !first || !last) {
+    const resolvedValErr =
+      valueError ?? (!tempK || !pressureMpa || !first || !last ? "out-of-range" : undefined);
+    return {
+      ok: false,
+      error: resolvedValErr ?? "invalid-quality",
+      validRangeLabel: resolvedValErr ? validRangeLabel : "0 ≤ x ≤ 1",
+      valueError: resolvedValErr,
+      qualityError,
+      valueRangeLabel: validRangeLabel,
+    };
   }
 
   const tempC = tempK.minus("273.15");
   const pressureBar = pressureMpa.times("10");
 
   // Strictly bounded linear interpolation over anchorRows (no extrapolation past last anchor)
-  if (!first || !last) {
-    return { ok: false, error: "out-of-range", validRangeLabel };
-  }
-
   const interpVar = mode === "pressure" ? pressureBar : tempC;
   const getKey = (row: SteamTableRow) => dec(mode === "pressure" ? row.pressureBar : row.tempC);
-
-  if (interpVar.lt(getKey(first)) || interpVar.gt(getKey(last))) {
-    return {
-      ok: false,
-      error: "out-of-range",
-      validRangeLabel,
-    };
-  }
 
   let low = first;
   let high = last;

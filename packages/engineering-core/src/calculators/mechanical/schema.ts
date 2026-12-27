@@ -102,12 +102,12 @@ export const GasketEntrySchema = z.object({
   id: z.string().min(1),
   nps: z.string().min(1),
   dn: z.number().int().positive(),
-  pressureClass: z.union([z.literal(150), z.literal(300), z.literal(600)]),
+  pressureClass: FlangeClassSchema,
   swCenteringRingOdMm: DecimalStringSchema,
   swSealingOdMm: DecimalStringSchema,
   swInnerRingIdMm: DecimalStringSchema,
-  rfNonmetallicOdMm: DecimalStringSchema,
-  rfNonmetallicIdMm: DecimalStringSchema,
+  rfNonmetallicOdMm: DecimalStringSchema.nullable(),
+  rfNonmetallicIdMm: DecimalStringSchema.nullable(),
 });
 export type GasketEntry = z.infer<typeof GasketEntrySchema>;
 

@@ -8,21 +8,39 @@ import type {
 } from "@metra/engineering-core/coatings";
 
 export const STANDARD_REF = defineStandardRef({
-  standard: "ISO 8501-1 / SSPC-SP / NACE",
-  edition: "2007 / 2020",
+  standard: "ISO 8501-1",
+  edition: "2007",
   publisher: "ISO",
   clause: "Preparation of Steel Substrates — Visual Assessment of Surface Cleanliness",
-  notes: "Cross-reference among ISO 8501-1 blast/hand grades, SSPC-SP, and NACE No. 1–4.",
+  clauseFa: "آماده‌سازی سطح فولاد — ارزیابی چشمی تمیزی سطح (Sa 3 تا St 2)",
+  notes:
+    "International visual cleanliness grades for blast-cleaned (Sa) and hand/power-tool cleaned (St) steel substrates.",
+  notesFa: "درجه‌بندی بین‌المللی تمیزی چشمی سطوح سندبلاست‌شده (Sa) و ابزارزنی‌شده (St) پیش از پوشش‌دهی.",
+  verifiedByTest: true,
+});
+
+export const SSPC_NACE_PREP_REF = defineStandardRef({
+  standard: "SSPC-SP / NACE",
+  edition: "2020",
+  publisher: "SSPC",
+  clause: "Joint Surface Preparation Standards (SP 1, SP 2, SP 3, SP 5, SP 6, SP 7, SP 10)",
+  clauseFa: "استانداردهای مشترک آماده‌سازی سطح (SP 1 تا SP 10 و NACE No. 1–4)",
+  notes:
+    "Cross-reference between SSPC/AMPP surface preparation specifications and NACE No. 1–4 visual cleanliness definitions.",
+  notesFa: "تطبیق استانداردهای آماده‌سازی سطح SSPC/AMPP با درجه‌بندی NACE No. 1 تا No. 4.",
   verifiedByTest: true,
 });
 
 export const CORROSION_REF = defineStandardRef({
-  standard: "ISO 12944-2 / 12944-5 / 12944-9",
-  edition: "2017 / 2019 / 2018",
+  standard: "ISO 12944-2/5/9",
+  edition: "2018",
   publisher: "ISO",
   clause: "Corrosivity Categories (C1–CX, Im1–Im4) & Protective Paint Systems",
+  clauseFa: "رده‌های خوردگی (C1–CX و Im1–Im4) و سیستم‌های پوشش محافظتی",
   notes:
-    "1-year carbon steel mass/thickness loss ranges and representative industrial/offshore multi-coat systems. ISO 12944-5:2019 defers extreme/offshore CX and Im4 systems to ISO 12944-9:2018. In Iranian practice, IPS-M-TP-100 governs paint/coating materials.",
+    "Edition years: Part 2 (2017), Part 5 (2019), Part 9 (2018). 1-year carbon steel mass/thickness loss ranges and industrial/offshore multi-coat systems. In Iranian practice, IPS-M-TP-100 governs paint/coating materials.",
+  notesFa:
+    "سال ویرایش بخش‌ها: بخش 2 (2017)، بخش 5 (2019)، بخش 9 (2018). نرخ خوردگی سالانه فولاد کربنی و سیستم‌های رنگ چندلایه؛ در پروژه‌های ایران، IPS-M-TP-100 مرجع مواد رنگ است.",
   verifiedByTest: true,
 });
 
@@ -31,18 +49,36 @@ export const GALVANIC_REF = defineStandardRef({
   edition: "1998 (R2021)",
   publisher: "ASTM",
   clause: "Standard Guide for Development and Use of a Galvanic Series",
+  clauseFa: "راهنمای توسعه و کاربرد سری گالوانیک برای پیش‌بینی خوردگی",
   notes:
     "Approximate corrosion potential ranges (V vs SCE) in ambient flowing seawater for predicting galvanic couples.",
+  notesFa:
+    "بازه تقریبی پتانسیل خوردگی (V vs SCE) در آب دریای جاری جهت پیش‌بینی رفتار آند و کاتد در جفت‌فلزات.",
   verifiedByTest: true,
 });
 
 export const PRESERVATION_REF = defineStandardRef({
-  standard: "IPS-G-GN-200 / ASTM D3951",
-  edition: "Rev. 1 / 2018",
+  standard: "IPS-G-GN-200",
+  edition: "Rev. 1",
   publisher: "IPS",
   clause: "Equipment Packaging, Storage & Preservation Classes (A–D)",
+  clauseFa: "بسته‌بندی، انبارداری و کلاس‌های حفظ و نگهداری تجهیزات (A تا D)",
   notes:
-    "Iranian Petroleum Standard IPS-G-GN-200 (General Standard for Packaging, Preservation, Marking and Shipping) and ASTM D3951 guidance for plant equipment.",
+    "Iranian Petroleum Standard IPS-G-GN-200 (General Standard for Packaging, Preservation, Marking and Shipping) for plant equipment.",
+  notesFa:
+    "استاندارد نفت ایران IPS-G-GN-200 برای بسته‌بندی، حفاظت، انبارداری و حمل تجهیزات صنعتی و پالایشگاهی.",
+  verifiedByTest: true,
+});
+
+export const ASTM_D3951_REF = defineStandardRef({
+  standard: "ASTM D3951",
+  edition: "2018",
+  publisher: "ASTM",
+  clause: "Standard Practice for Commercial Packaging",
+  clauseFa: "روش استاندارد بسته‌بندی تجاری و حفاظت موقت تجهیزات",
+  notes:
+    "Complementary commercial packaging and temporary preservation guidance for industrial equipment storage and transit.",
+  notesFa: "راهنمای تکمیلی بسته‌بندی تجاری، کنترل رطوبت و حفاظت موقت تجهیزات در حمل‌ونقل و انبار.",
   verifiedByTest: true,
 });
 
@@ -118,6 +154,7 @@ export const SURFACE_PREP_GRADES: readonly SurfacePrepGrade[] = [
     nace: "—",
     title: { en: "Very Thorough Power-Tool Cleaning", fa: "تمیزکاری بسیار کامل با ابزار برقی" },
     profileRzUm: "Low / N/A",
+    profileRzLabel: { en: "Low / N/A", fa: "کم / تعریف‌نشده" },
     description: {
       en: "Power wire brushing / grinding removes all loose scale, rust, and paint to a slight sheen.",
       fa: "برس سیمی برقی/سنگ‌زنی تا حذف کامل زنگ‌های شل و ایجاد درخشش جزئی فلز.",
@@ -134,6 +171,7 @@ export const SURFACE_PREP_GRADES: readonly SurfacePrepGrade[] = [
     nace: "—",
     title: { en: "Thorough Hand & Power-Tool Cleaning", fa: "تمیزکاری دستی و برقی کامل" },
     profileRzUm: "Low / N/A",
+    profileRzLabel: { en: "Low / N/A", fa: "کم / تعریف‌نشده" },
     description: {
       en: "Hand scraping and wire brushing removing loose mill scale, rust, and foreign matter.",
       fa: "کاردک و برس‌زنی دستی برای حذف پوسته اکسیدی و زنگ‌زدگی شل.",
@@ -145,7 +183,8 @@ export const SURFACE_PREP_GRADES: readonly SurfacePrepGrade[] = [
   },
   {
     id: "prep-sp1",
-    iso8501: "Pre-clean",
+    iso8501: "— (Pre-clean)",
+    iso8501Label: { en: "— (Pre-clean)", fa: "— (پیش‌تمیزکاری)" },
     sspc: "SSPC-SP 1",
     nace: "—",
     title: {

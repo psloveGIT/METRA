@@ -18,8 +18,10 @@ import { z } from "zod";
 import {
   AIR_TEMP_CORRECTION,
   STANDARD_REF as CABLE_REF,
+  DIN_CABLE_REF,
   GROUND_TEMP_CORRECTION,
   GROUPING_FACTORS,
+  IEC_CABLE_CONST_REF,
   IEC_CABLE_SIZES,
   ISIRI_CABLE_CROSS_REF,
   ISIRI_CABLE_REF,
@@ -30,12 +32,17 @@ import {
 import {
   CABLE_GLANDS,
   EARTHING_K_FACTORS,
+  GLAND_METRIC_REF,
+  GLAND_PG_REF,
   GLAND_REF,
   IEC_MOTORS_400V,
+  MOTOR_REF,
   STANDARD_REF as POWER_REF,
+  TRANSFORMER_REF,
   TRANSFORMER_VECTOR_GROUPS,
 } from "./motors-transformers-earthing.js";
 import {
+  EIA96_REF,
   EIA96_TABLE,
   RESISTOR_COLORS,
   STANDARD_REF as RESISTOR_REF,
@@ -69,7 +76,21 @@ export const VALIDATED_CABLE_GLANDS = z.array(CableGlandRowSchema).parse(CABLE_G
 export const VALIDATED_RESISTOR_COLORS = z.array(ResistorBandColorSchema).parse(RESISTOR_COLORS);
 export const VALIDATED_EIA96 = z.array(Eia96EntrySchema).parse(EIA96_TABLE);
 
-export { CABLE_REF, GLAND_REF, ISIRI_CABLE_REF, NEC_CABLE_REF, POWER_REF, RESISTOR_REF };
+export {
+  CABLE_REF,
+  DIN_CABLE_REF,
+  EIA96_REF,
+  GLAND_METRIC_REF,
+  GLAND_PG_REF,
+  GLAND_REF,
+  IEC_CABLE_CONST_REF,
+  ISIRI_CABLE_REF,
+  MOTOR_REF,
+  NEC_CABLE_REF,
+  POWER_REF,
+  RESISTOR_REF,
+  TRANSFORMER_REF,
+};
 
 export function findResistorColor(id: ResistorColorId) {
   return VALIDATED_RESISTOR_COLORS.find((c) => c.id === id);

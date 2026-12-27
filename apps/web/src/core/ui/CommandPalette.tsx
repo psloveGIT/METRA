@@ -204,7 +204,7 @@ export function CommandPalette({ entries, onExecuteEntry, resolveCommands }: Com
         onClick={close}
         className="fixed inset-0 bg-black/65 metra-transition"
       />
-      <div className="metra-surface-elevated metra-overlay-panel relative z-10 w-full max-w-xl overflow-hidden">
+      <div className="metra-surface-elevated metra-overlay-panel relative z-10 w-full max-w-2xl lg:max-w-3xl overflow-hidden">
         <h2 id={titleId} className="sr-only">
           {t(dict.commandPalette.title)}
         </h2>
@@ -318,8 +318,8 @@ export function CommandPalette({ entries, onExecuteEntry, resolveCommands }: Com
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {entry.standardRef ? (
-                        <span className="hidden shrink-0 sm:inline-flex">
-                          <TechValue className="whitespace-nowrap text-[10px] text-ink-subtle">
+                        <span className="hidden max-w-[175px] shrink-0 sm:inline-flex">
+                          <TechValue className="block max-w-full truncate whitespace-nowrap text-[10px] text-ink-subtle">
                             {entry.standardRef.standard}
                           </TechValue>
                         </span>

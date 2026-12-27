@@ -6,7 +6,31 @@ export const STANDARD_REF = defineStandardRef({
   edition: "2022 / 2023",
   publisher: "ISO",
   clause: "Non-Destructive Testing Qualification, Methods & Certification Levels 1–3",
+  clauseFa: "احراز صلاحیت، روش‌ها و سطوح گواهینامه آزمون‌های غیرمخرب (۱ تا ۳)",
   notes: "Authoritative industrial comparison of VT, PT, MT, UT (incl. PAUT/TOFD), RT, and ET.",
+  notesFa: "مقایسه صنعتی ۶ روش آزمون غیرمخرب: VT، PT، MT، UT (شامل PAUT/TOFD)، RT و ET.",
+  verifiedByTest: true,
+});
+
+export const ISO_9712_REF = defineStandardRef({
+  standard: "ISO 9712",
+  edition: "2022",
+  publisher: "ISO",
+  clause: "Qualification & Certification of NDT Personnel (Levels 1–3)",
+  clauseFa: "احراز صلاحیت و گواهینامه پرسنل آزمون غیرمخرب (سطوح ۱ تا ۳)",
+  notes: "Defines certification scopes and authority limits for Level 1, Level 2, and Level 3.",
+  notesFa: "تعریف دامنه مسئولیت و حدود اختیارات پرسنل سطوح ۱، ۲ و ۳ در آزمون‌های غیرمخرب.",
+  verifiedByTest: true,
+});
+
+export const ASME_SEC_V_REF = defineStandardRef({
+  standard: "ASME BPVC Sec. V",
+  edition: "2023",
+  publisher: "ASME",
+  clause: "Nondestructive Examination (Articles 2, 4, 6, 7, 8 & 9)",
+  clauseFa: "آزمون‌های غیرمخرب تجهیزات تحت فشار (مقالات ۲، ۴، ۶، ۷، ۸ و ۹)",
+  notes: "Governing pressure-equipment NDT articles covering RT, UT, PT, MT, ET, and VT.",
+  notesFa: "مرجع الزامات فنی روش‌های RT، UT، PT، MT، ET و VT در تجهیزات تحت فشار ASME.",
   verifiedByTest: true,
 });
 

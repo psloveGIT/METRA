@@ -32,7 +32,7 @@ function buildSearchEntries(): readonly SearchEntry[] {
     code: "MOD-01",
     order: 10,
     title: { fa: "مبدل جامع واحدها", en: "Universal Unit Converter" },
-    subtitle: { fa: "فاز ۱ • BIPM SI & NIST SP 811", en: "Phase 1 • BIPM SI & NIST SP 811" },
+    subtitle: { fa: "BIPM SI & NIST SP 811", en: "BIPM SI & NIST SP 811" },
     keywords: ["unit", "converter", "تبدیل واحد", "فشار", "دما", "bar", "psi", "pascal"],
     standardRef: NIST_SP_811,
   };

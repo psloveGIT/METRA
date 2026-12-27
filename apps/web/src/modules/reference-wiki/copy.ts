@@ -9,8 +9,8 @@ export const WIKI_COPY = {
       en: "Reference Wiki: Standards, Welding, GD&T, NDT & Workshop",
     },
     subtitle: {
-      fa: "مرجع تعاملی ۳۵ نهاد استاندارد، واژه‌نامه ۳۶ اصطلاح، رمزگشای الکترود AWS، ۱۴ نماد GD&T، ۶ روش NDT و مته قلاویز",
-      en: "35-body standards encyclopedia, 36-term glossary, AWS electrode decoder, 14 GD&T SVGs, 6 NDT methods & tap drills",
+      fa: "مرجع تعاملی ۳۷ نهاد استاندارد، واژه‌نامه ۳۶ اصطلاح، رمزگشای الکترود AWS، ۱۴ نماد GD&T، ۶ روش NDT و مته قلاویز",
+      en: "37-body standards encyclopedia, 36-term glossary, AWS electrode decoder, 14 GD&T SVGs, 6 NDT methods & tap drills",
     },
   },
   tabs: {

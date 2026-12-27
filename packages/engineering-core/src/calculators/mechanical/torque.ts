@@ -17,6 +17,32 @@ export const STANDARD_REF = defineStandardRef({
   verifiedByTest: true,
 });
 
+export const METRIC_TORQUE_STANDARD_REF = defineStandardRef({
+  standard: "ISO 898-1 / VDI 2230",
+  edition: "2013 / 2015",
+  publisher: "ISO",
+  clause: "Metric Bolt Proof Stress & Nut-Factor Torque (T = K·F·d)",
+  clauseFa: "تنش آزمون پیچ متریک و تقریب گشتاور بستن (T = K·F·d)",
+  notes:
+    "Metric steel bolt mechanical property classes (incl. Class 8.8 > M16 step-up to 600 MPa) and empirical tightening torque approximation.",
+  notesFa:
+    "کلاس‌های مقاومتی پیچ‌های فولادی متریک (شامل افزایش تنش آزمون کلاس 8.8 برای قطر بالای M16 به 600 MPa) و تقریب گشتاور بستن.",
+  verifiedByTest: true,
+});
+
+export const IMPERIAL_TORQUE_STANDARD_REF = defineStandardRef({
+  standard: "ASME PCC-1 / ASTM A193",
+  edition: "2022 / 2023",
+  publisher: "ASME",
+  clause: "Bolted Flange Joint Assembly & Alloy Stud Proof Stress",
+  clauseFa: "مونتاژ اتصالات فلنجی و تنش آزمون استادبولت آلیاژی",
+  notes:
+    "Flange stud-bolt tightening torque guidance per ASME PCC-1 and ASTM A193 B7/B8M alloy stud stresses. Actual preload varies ±25–35% with friction.",
+  notesFa:
+    "راهنمای گشتاور بستن استادبولت‌های فلنجی مطابق ASME PCC-1 و تنش‌های استاندارد ASTM A193 B7/B8M. پیش‌بار واقعی تا ±25–35% به اصطکاک وابسته است.",
+  verifiedByTest: true,
+});
+
 const NM_PER_LBF_FT = dec("0.45359237").times("9.80665").times("0.3048");
 const KN_TO_LBF = dec("1000").div(dec("0.45359237").times("9.80665"));
 

@@ -1,6 +1,10 @@
 import { type CalculationSheet, ISO_7200_STANDARD_REF } from "@metra/engineering-core";
 import { describe, expect, it } from "vitest";
-import { paginateCalculationSheets, splitOversizedSheet } from "./canvasRenderer";
+import {
+  isolatePdfLtrRuns,
+  paginateCalculationSheets,
+  splitOversizedSheet,
+} from "./canvasRenderer";
 import { encodePdfString, packageJpegPagesToPdf } from "./pdfPackager";
 
 // Minimal valid JPEG SOI + APP0 + EOI stub bytes for packager verification
@@ -127,5 +131,18 @@ describe("pdfPackager (zero-dependency PDF-1.4 A4 writer)", () => {
     expect(plans.length).toBeGreaterThanOrEqual(2);
     expect(plans.some((p) => p.items.some((item) => item.isContinuation))).toBe(true);
     expect(plans.at(-1)?.showSignOff).toBe(true);
+  });
+
+  it("isolates parenthetical Latin tokens and project codes cleanly for RTL PDF rendering (QA-111)", () => {
+    expect(isolatePdfLtrRuns("برگه محاسبات مهندسی (ISO 7200)")).toBe(
+      "برگه محاسبات مهندسی \u2066(ISO 7200)\u2069",
+    );
+    expect(isolatePdfLtrRuns("چندرشته‌ای (Multi-Discipline)")).toBe(
+      "چندرشته‌ای \u2066(Multi-Discipline)\u2069",
+    );
+    expect(isolatePdfLtrRuns("MTR-PRJ-001 — پروژه نمونه")).toBe(
+      "\u2066MTR-PRJ-001\u2069 — پروژه نمونه",
+    );
+    expect(isolatePdfLtrRuns("آب دریا (< 50 °C)")).toBe("آب دریا \u2066(< 50 °C)\u2069");
   });
 });

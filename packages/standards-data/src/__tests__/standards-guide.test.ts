@@ -8,11 +8,11 @@ import {
 } from "../datasets/standards-guide.js";
 
 describe("Standards Encyclopedia dataset (standards-guide)", () => {
-  it("validates dataset metadata and all 35 bilingual guide entries", () => {
+  it("validates dataset metadata and all 37 bilingual guide entries", () => {
     const parsedRef = StandardReferenceSchema.safeParse(standardsGuideDataset.standardRef);
     expect(parsedRef.success).toBe(true);
     expect(standardsGuideDataset.standardRef.verifiedByTest).toBe(true);
-    expect(STANDARDS_GUIDE_ENTRIES.length).toBe(35);
+    expect(STANDARDS_GUIDE_ENTRIES.length).toBe(37);
 
     for (const entry of STANDARDS_GUIDE_ENTRIES) {
       expect(entry.fullName.fa.length).toBeGreaterThan(0);
@@ -83,6 +83,18 @@ describe("Standards Encyclopedia dataset (standards-guide)", () => {
     expect(findStandardGuide({ standard: "VGB-B 105 (KKS)", publisher: "VGB" })?.id).toBe(
       "vgb-kks",
     );
+    expect(findStandardGuide({ standard: "NAMUR NE 43", publisher: "NAMUR" })?.id).toBe("namur");
+    expect(findStandardGuide({ standard: "EIA-96", publisher: "EIA" })?.id).toBe("eia");
+    expect(findStandardGuide({ standard: "DIN VDE 0276", publisher: "DIN" })?.id).toBe("din");
+    expect(findStandardGuide({ standard: "EN 62444", publisher: "EN" })?.id).toBe("en");
+    expect(findStandardGuide({ standard: "ISA-5.1", publisher: "ISA" })?.id).toBe("isa");
+    expect(findStandardGuide({ standard: "IEC 61508 / IEC 61511", publisher: "IEC" })?.id).toBe(
+      "iec",
+    );
+    expect(findStandardGuide({ standard: "NEMA 250", publisher: "NEMA" })?.id).toBe("nema");
+    expect(
+      findStandardGuide({ standard: "IEEE Std 141 / IEC 60831-1", publisher: "IEEE" })?.id,
+    ).toBe("ieee");
     expect(findStandardGuide({ standard: "IEC 60751", publisher: "IEC" })?.id).toBe("iec");
 
     // Word-boundary IP/IK rating checks (including IP20-IP44 and negative substring matches)

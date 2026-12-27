@@ -11,6 +11,7 @@ export {
   STANDARD_REF as CABLING_STANDARD_REF,
 } from "./cabling.js";
 export {
+  CAPACITOR_IEC_REF,
   calculateElectricalPower,
   calculatePfCorrection,
   type ElectricalPowerFailure,
@@ -19,6 +20,7 @@ export {
   type ElectricalPowerResult,
   type ElectricalSystemType,
   evaluateTransformerParallel,
+  PF_CORRECTION_STANDARD_REF,
   type PfCorrectionFailure,
   type PfCorrectionResult,
   type PowerSolveFor,
@@ -32,6 +34,7 @@ export {
   decodeColorResistor,
   decodeSmdResistor,
   EIA96_MULTIPLIERS,
+  EIA96_STANDARD_REF,
   encodeValueToColorBands,
   formatResistanceOhms,
   STANDARD_REF as RESISTOR_STANDARD_REF,

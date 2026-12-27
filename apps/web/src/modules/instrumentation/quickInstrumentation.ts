@@ -18,15 +18,17 @@ import {
   thermocoupleTempToMv,
 } from "@metra/engineering-core/instrumentation";
 import {
-  ENCLOSURE_REF,
   findAtexProtection,
   findIsaLetter,
   findKksEquipment,
   findKksSystem,
   findThermocoupleSpec,
   HAZLOC_REF,
+  IK_REF,
+  IP_REF,
+  ISA51_REF,
+  KKS_REF,
   RTD_REF,
-  TAGS_REF,
   TC_REF,
   VALIDATED_IK_RATINGS,
   VALIDATED_IP_FIRST,
@@ -206,7 +208,7 @@ export function resolveQuickInstrumentationCommand(
           en: "IEC 60529 ingress protection rating",
         },
         keywords: [parsed.code, "IP", "IEC 60529"],
-        standardRef: ENCLOSURE_REF,
+        standardRef: IP_REF,
       });
       return results;
     }
@@ -235,7 +237,7 @@ export function resolveQuickInstrumentationCommand(
             en: spec.description.en,
           },
           keywords: [spec.code, "IK", "IEC 62262"],
-          standardRef: ENCLOSURE_REF,
+          standardRef: IK_REF,
         });
         return results;
       }
@@ -300,7 +302,7 @@ export function resolveQuickInstrumentationCommand(
           en: `Unit ${parsed.unitPrefix || "-"} • VGB-B 105 (KKS)`,
         },
         keywords: ["KKS", parsed.systemKey, parsed.equipmentKey],
-        standardRef: TAGS_REF,
+        standardRef: KKS_REF,
       });
       return results;
     }
@@ -364,7 +366,7 @@ export function resolveQuickInstrumentationCommand(
             en: "ISA-5.1 instrument loop tag decoder",
           },
           keywords: ["ISA-5.1", parsed.raw, parsed.letters],
-          standardRef: TAGS_REF,
+          standardRef: ISA51_REF,
         });
         return results;
       }

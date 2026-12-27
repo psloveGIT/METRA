@@ -1,6 +1,6 @@
 import { useI18n } from "@core/i18n/useI18n";
 import { X } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { renderBidiProse } from "./BidiText";
 import { isTopOverlay, pushOverlay, removeOverlay } from "./overlayStack";
@@ -37,7 +37,7 @@ export function AppModal({
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     pushOverlay(overlayId);
     const onKeyDown = (event: KeyboardEvent) => {

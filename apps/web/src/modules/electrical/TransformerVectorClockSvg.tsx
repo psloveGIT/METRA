@@ -1,4 +1,5 @@
 import { useI18n } from "@core/i18n/useI18n";
+import { renderBidiProse } from "@core/ui";
 
 export interface TransformerVectorClockSvgProps {
   readonly code: string;
@@ -153,22 +154,23 @@ export function TransformerVectorClockSvg({
       <div className="text-xs font-medium text-ink-muted">
         {isRtl ? (
           <span>
-            اختلاف فاز ثانویه نسبت به اولیه:{" "}
-            <bdi dir="ltr" className="font-mono font-semibold text-accent">
-              {clockNumber === 11
-                ? "330° (+30° lead)"
-                : clockNumber === 0
-                  ? "0°"
-                  : `${phaseShiftDeg}° lag`}
-            </bdi>
-            {clockNumber === 11 ? " (330° تأخر / +30° تقدم)" : ""}
+            {renderBidiProse(
+              `اختلاف فاز ثانویه نسبت به اولیه: ${
+                clockNumber === 11
+                  ? "330° تأخر / +30° تقدم"
+                  : clockNumber === 0
+                    ? "0° هم‌فاز"
+                    : `${phaseShiftDeg}° تأخر`
+              }`,
+              true,
+            )}
           </span>
         ) : (
           <bdi dir="ltr" className="font-mono text-accent">
             {clockNumber === 11
               ? `${code} · 330° lag (+30° lead)`
               : clockNumber === 0
-                ? `${code} · 0°`
+                ? `${code} · 0° in-phase`
                 : `${code} · ${phaseShiftDeg}° lag`}
           </bdi>
         )}

@@ -7,15 +7,33 @@ import {
 } from "../../math/decimal.js";
 import { defineStandardRef } from "../../standards.js";
 
-export const STANDARD_REF = defineStandardRef({
-  standard: "IEC 60381-1 / NAMUR NE 43",
-  edition: "1982 / 2003",
+export const IEC_60381_STANDARD_REF = defineStandardRef({
+  standard: "IEC 60381-1",
+  edition: "1982",
   publisher: "IEC",
-  clause: "Analog Process Signal Ranges & Diagnostic Bands",
+  clause: "Analogue Signals for Process Control Systems — Direct Current Signals",
+  clauseFa: "سیگنال‌های جریان مستقیم آنالوگ در سیستم‌های کنترل فرآیند",
   notes:
-    "Bidirectional linear and square-root (DP flow) scaling for 4–20 mA, 0–20 mA, 0–10 V, and 1–5 V loops with NAMUR NE 43 diagnostics and 2-wire load resistance budget.",
+    "Defines standard 4–20 mA and 0–20 mA analogue signal ranges, linear and square-root (DP flow) scaling, and 2-wire loop load resistance budgets.",
+  notesFa:
+    "بازه استاندارد سیگنال‌های آنالوگ 4–20 mA و 0–20 mA، مقیاس‌بندی خطی/جذرگیری (DP Flow) و محاسبه بودجه مقاومت حلقه دو سیمه.",
   verifiedByTest: true,
 });
+
+export const NAMUR_NE43_STANDARD_REF = defineStandardRef({
+  standard: "NAMUR NE 43",
+  edition: "2003",
+  publisher: "NAMUR",
+  clause: "Standardization of the Signal Level for the Failure Information of Digital Transmitters",
+  clauseFa: "استانداردسازی سطوح سیگنال خطا و تشخیصی برای ترانسمیترهای دیجیتال",
+  notes:
+    "Defines 4–20 mA normal range (3.8–20.5 mA), warning bands, low fault (≤ 3.6 mA), and high fault (≥ 21.0 mA) diagnostic thresholds.",
+  notesFa:
+    "تعریف محدوده اندازه‌گیری عادی (3.8–20.5 mA)، بازه‌های هشدار و آستانه‌های خطای پایین (≤ 3.6 mA) و بالا (≥ 21.0 mA) در حلقه‌های 4–20 mA.",
+  verifiedByTest: true,
+});
+
+export const STANDARD_REF = IEC_60381_STANDARD_REF;
 
 export type AnalogSignalType = "4-20mA" | "0-20mA" | "0-10V" | "1-5V";
 export type SignalScalingMode = "linear" | "sqrt";

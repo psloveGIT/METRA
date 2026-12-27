@@ -10,15 +10,16 @@ import {
   SurfaceCard,
   TechValue,
 } from "@core/ui";
+import { SaveToProjectButton } from "@core/workbench";
 import {
   type CoatingSystemEntry,
   evaluateGalvanicPair,
-  GALVANIC_CALC_REF,
   type SurfacePrepGrade,
 } from "@metra/engineering-core/coatings";
 import {
   CORROSION_REF,
   GALVANIC_REF,
+  SSPC_NACE_PREP_REF,
   SURFACE_PREP_REF,
   VALIDATED_COATING_SYSTEMS,
   VALIDATED_CORROSIVITY,
@@ -118,7 +119,16 @@ export function SurfacePrepCorrosionTab({
         id: "iso",
         header: "ISO 8501-1",
         nowrap: true,
-        render: (r) => <TechValue className="font-semibold text-accent">{r.iso8501}</TechValue>,
+        render: (r) =>
+          r.iso8501Label && isRtl ? (
+            <span className="text-xs font-medium text-ink-muted">
+              {renderBidiProse(t(r.iso8501Label), true)}
+            </span>
+          ) : (
+            <TechValue className="font-semibold text-accent">
+              {r.iso8501Label ? t(r.iso8501Label) : r.iso8501}
+            </TechValue>
+          ),
       },
       {
         id: "sspc",
@@ -136,7 +146,14 @@ export function SurfacePrepCorrosionTab({
         id: "profile",
         header: isRtl ? "پروفیل زبری R_z" : "Profile R_z",
         nowrap: true,
-        render: (r) => <TechValue>{r.profileRzUm}</TechValue>,
+        render: (r) =>
+          r.profileRzLabel && isRtl ? (
+            <span className="text-xs text-ink-muted">
+              {renderBidiProse(t(r.profileRzLabel), true)}
+            </span>
+          ) : (
+            <TechValue>{r.profileRzLabel ? t(r.profileRzLabel) : r.profileRzUm}</TechValue>
+          ),
       },
       {
         id: "title",
@@ -195,7 +212,7 @@ export function SurfacePrepCorrosionTab({
       },
       {
         id: "layers",
-        header: isRtl ? "لایه ها" : "Coat Layers",
+        header: isRtl ? "لایه‌ها" : "Coat Layers",
         render: (r) => (
           <div className="min-w-[180px] text-[11px] text-ink-muted">
             <div>{renderBidiProse(t(r.primer), isRtl)}</div>
@@ -219,16 +236,20 @@ export function SurfacePrepCorrosionTab({
             ? "جدول تطبیق آماده‌سازی سطح (ISO 8501-1 / SSPC / NACE)"
             : "Surface Preparation Crosswalk (ISO 8501-1 / SSPC / NACE)"
         }
-        headerAction={<StandardBadge refData={SURFACE_PREP_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StandardBadge refData={SURFACE_PREP_REF} />
+            <StandardBadge refData={SSPC_NACE_PREP_REF} />
+          </div>
+        }
       >
         <EngineeringTable
           rows={VALIDATED_SURFACE_PREP}
           columns={prepColumns}
           initialQuery={initialPrepQuery}
           searchTextForRow={(r) =>
-            `${r.iso8501} ${r.sspc} ${r.nace} ${r.title.en} ${r.title.fa} ${r.description.en}`
+            `${r.iso8501} ${r.iso8501Label?.fa ?? ""} ${r.profileRzLabel?.fa ?? ""} ${r.sspc} ${r.nace} ${r.title.en} ${r.title.fa} ${r.description.en}`
           }
-          standardRef={SURFACE_PREP_REF}
         />
       </SurfaceCard>
 
@@ -274,7 +295,6 @@ export function SurfacePrepCorrosionTab({
           enableCompare
           getCompareItem={buildSystemCompareItem}
           searchTextForRow={(r) => `${r.code} ${r.corrosivity} ${r.surfacePrep} ${r.notes.en}`}
-          standardRef={CORROSION_REF}
         />
       </SurfaceCard>
 
@@ -290,7 +310,50 @@ export function SurfacePrepCorrosionTab({
             ? "مقایسه اختلاف پتانسیل میانی (V vs SCE) و شناسایی آند (خورده‌شونده) در برابر کاتد"
             : "Computes midpoint SCE potential delta (ΔE) and identifies the corroding anode vs noble cathode"
         }
-        headerAction={<StandardBadge refData={GALVANIC_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={GALVANIC_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-galvanic"
+              disabled={!galvanicResult}
+              buildPayload={() => {
+                if (!galvanicResult) return null;
+                return {
+                  moduleId: "coatings",
+                  toolTitle: {
+                    fa: "بررسی سازگاری خوردگی گالوانیک (ASTM G82)",
+                    en: "Galvanic Pair Compatibility (ASTM G82)",
+                  },
+                  route: "/coatings?tab=prep",
+                  standardRefs: [GALVANIC_REF],
+                  inputs: [
+                    {
+                      label: { fa: "آند (خورده‌شونده)", en: "Anode (corrodes)" },
+                      value: t(galvanicResult.anode.alloy),
+                    },
+                    {
+                      label: { fa: "کاتد (نجیب‌تر)", en: "Cathode (noble)" },
+                      value: t(galvanicResult.cathode.alloy),
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "اختلاف پتانسیل (ΔE)", en: "Potential Delta (ΔE)" },
+                      value: galvanicResult.deltaEFormatted,
+                      unit: "V vs SCE",
+                      highlight: true,
+                      isCode: true,
+                    },
+                  ],
+                  verdict: {
+                    status: galvanicResult.tone,
+                    label: COATINGS_COPY.galvanicVerdicts[galvanicResult.verdict],
+                  },
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-xs">
@@ -331,8 +394,9 @@ export function SurfacePrepCorrosionTab({
 
         {galvanicResult ? (
           <>
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 items-center">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 items-stretch">
               <ReadoutDisplay
+                className="h-full"
                 label={isRtl ? "اختلاف پتانسیل (ΔE)" : "Potential Delta (ΔE)"}
                 value={galvanicResult.deltaEFormatted}
                 unit="V vs SCE"
@@ -340,7 +404,7 @@ export function SurfacePrepCorrosionTab({
                 size="sm"
                 dataTestId="galvanic-delta-readout"
               />
-              <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3 text-xs">
+              <div className="h-full flex flex-col justify-center rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3.5 py-2.5 text-xs">
                 <div>
                   <span className="text-ink-subtle">
                     {isRtl ? "آند (خورده‌شونده): " : "Anode (corrodes): "}
@@ -358,11 +422,26 @@ export function SurfacePrepCorrosionTab({
                   </span>
                 </div>
               </div>
-              <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3">
+              <div
+                data-testid="galvanic-verdict-badge"
+                className="h-full flex flex-col justify-between gap-1.5 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3.5 py-2.5"
+              >
+                <span className="text-[11px] font-medium text-ink-muted">
+                  {isRtl ? "ارزیابی سازگاری" : "Compatibility Verdict"}
+                </span>
                 <MicroLedStatus
                   status={galvanicResult.tone}
+                  textClassName="text-xs font-semibold text-ink"
                   label={t(COATINGS_COPY.galvanicVerdicts[galvanicResult.verdict])}
                 />
+                <span className="text-[10px] text-ink-subtle">
+                  {renderBidiProse(
+                    isRtl
+                      ? "حد ایمن: ΔE ≤ 0.15 V · عایق‌کاری: > 0.25 V"
+                      : "Safe: ΔE ≤ 0.15 V · Isolate: > 0.25 V",
+                    isRtl,
+                  )}
+                </span>
               </div>
             </div>
             {galvanicResult.rangesOverlap ? (
@@ -381,17 +460,14 @@ export function SurfacePrepCorrosionTab({
           </>
         ) : null}
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-subtle">
-          <span>
-            {renderBidiProse(
-              isRtl
-                ? "هشدار نسبت مساحت: کوچک بودن آند کنار کاتد بزرگ (مثل پیچ کربنی روی فلنج استنلس) خوردگی را به شدت تشدید می‌کند."
-                : "Area-ratio warning: a small anode coupled to a large cathode (e.g. carbon bolts on stainless flanges) severely accelerates attack.",
-              isRtl,
-            )}
-          </span>
-          <StandardBadge refData={GALVANIC_CALC_REF} compact />
-        </div>
+        <p className="mt-3 text-[11px] leading-relaxed text-ink-subtle">
+          {renderBidiProse(
+            isRtl
+              ? "هشدار نسبت مساحت: کوچک بودن آند کنار کاتد بزرگ (مثل پیچ کربنی روی فلنج استنلس) خوردگی را به شدت تشدید می‌کند."
+              : "Area-ratio warning: a small anode coupled to a large cathode (e.g. carbon bolts on stainless flanges) severely accelerates attack.",
+            isRtl,
+          )}
+        </p>
       </SurfaceCard>
     </div>
   );

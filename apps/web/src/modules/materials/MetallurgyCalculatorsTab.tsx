@@ -205,14 +205,15 @@ export function MetallurgyCalculatorsTab({
             : "limit";
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
       {/* PREN Calculator */}
       <SurfaceCard
         code="PREN"
+        stackHeader
         title={t(MATERIALS_COPY.calculators.prenTitle)}
         subtitle={t(MATERIALS_COPY.calculators.prenSubtitle)}
         headerAction={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <StandardBadge refData={PREN_STANDARD_REF} compact />
             <SaveToProjectButton
               dataTestId="save-calc-pren"
@@ -277,17 +278,18 @@ export function MetallurgyCalculatorsTab({
                   {`\u2066${g.code}\u2069 — ${t(g.name)}`}
                 </option>
               ))}
+              <option value="custom">{t(MATERIALS_COPY.calculators.customGradeOption)}</option>
             </select>
             <p className="text-[11px] leading-relaxed text-ink-subtle">
               {renderBidiProse(t(MATERIALS_COPY.calculators.presetMidpointHint), isRtl)}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3">
             <UnitInput
               label="Cr (%)"
               value={prenForm.cr}
-              onChange={(raw) => onPrenFormChange({ ...prenForm, cr: raw })}
+              onChange={(raw) => onPrenFormChange({ ...prenForm, gradeId: "custom", cr: raw })}
               unit="%"
               inputTestId="pren-cr-input"
               hasError={prenInvalid.cr || Boolean(prenResult && !prenResult.ok)}
@@ -295,7 +297,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="Mo (%)"
               value={prenForm.mo}
-              onChange={(raw) => onPrenFormChange({ ...prenForm, mo: raw })}
+              onChange={(raw) => onPrenFormChange({ ...prenForm, gradeId: "custom", mo: raw })}
               unit="%"
               inputTestId="pren-mo-input"
               hasError={prenInvalid.mo || Boolean(prenResult && !prenResult.ok)}
@@ -303,7 +305,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="N (%)"
               value={prenForm.n}
-              onChange={(raw) => onPrenFormChange({ ...prenForm, n: raw })}
+              onChange={(raw) => onPrenFormChange({ ...prenForm, gradeId: "custom", n: raw })}
               unit="%"
               inputTestId="pren-n-input"
               hasError={prenInvalid.n || Boolean(prenResult && !prenResult.ok)}
@@ -311,7 +313,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="W (%)"
               value={prenForm.w}
-              onChange={(raw) => onPrenFormChange({ ...prenForm, w: raw })}
+              onChange={(raw) => onPrenFormChange({ ...prenForm, gradeId: "custom", w: raw })}
               unit="%"
               inputTestId="pren-w-input"
               hasError={prenInvalid.w || Boolean(prenResult && !prenResult.ok)}
@@ -362,16 +364,57 @@ export function MetallurgyCalculatorsTab({
               )}
             </bdi>
           </div>
+
+          <div className="flex flex-col gap-1.5 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3 py-2">
+            <span className="text-[11px] font-medium text-ink-muted">
+              {t(MATERIALS_COPY.calculators.prenBandsTitle)}
+            </span>
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 text-[11px]">
+              {(
+                [
+                  { key: "basic", range: "< 20", tone: "text-status-warn border-border" },
+                  {
+                    key: "standard-austenitic",
+                    range: "20–32",
+                    tone: "text-status-warn border-border",
+                  },
+                  { key: "duplex-marine", range: "32–40", tone: "text-status-ok border-border" },
+                  {
+                    key: "super-duplex-severe",
+                    range: "≥ 40",
+                    tone: "text-status-ok border-accent/60",
+                  },
+                ] as const
+              ).map((band) => {
+                const active = prenResult?.ok && prenResult.tier === band.key;
+                return (
+                  <div
+                    key={band.key}
+                    className={`metra-border rounded-[var(--radius-control)] px-2 py-1 text-center ${
+                      active
+                        ? "border-accent bg-accent-soft font-semibold text-accent"
+                        : `${band.tone} bg-surface`
+                    }`.trim()}
+                  >
+                    <bdi dir="ltr" className="tabular-nums">
+                      {band.range}
+                    </bdi>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </SurfaceCard>
 
       {/* Carbon Equivalent Calculator */}
       <SurfaceCard
         code="CE / Pcm"
+        stackHeader
         title={t(MATERIALS_COPY.calculators.ceTitle)}
         subtitle={t(MATERIALS_COPY.calculators.ceSubtitle)}
         headerAction={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <StandardBadge refData={CARBON_EQUIVALENT_STANDARD_REF} compact />
             <SaveToProjectButton
               dataTestId="save-calc-ce"
@@ -451,6 +494,7 @@ export function MetallurgyCalculatorsTab({
                   {`\u2066${g.code}\u2069 — ${t(g.name)}`}
                 </option>
               ))}
+              <option value="custom">{t(MATERIALS_COPY.calculators.customGradeOption)}</option>
             </select>
             <p className="text-[11px] leading-relaxed text-ink-subtle">
               {renderBidiProse(t(MATERIALS_COPY.calculators.presetMidpointHint), isRtl)}
@@ -461,7 +505,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="C (%)"
               value={ceForm.c}
-              onChange={(raw) => onCeFormChange({ ...ceForm, c: raw })}
+              onChange={(raw) => onCeFormChange({ ...ceForm, gradeId: "custom", c: raw })}
               unit="%"
               inputTestId="ce-c-input"
               hasError={ceInvalid.c || Boolean(ceResult && !ceResult.ok)}
@@ -469,7 +513,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="Mn (%)"
               value={ceForm.mn}
-              onChange={(raw) => onCeFormChange({ ...ceForm, mn: raw })}
+              onChange={(raw) => onCeFormChange({ ...ceForm, gradeId: "custom", mn: raw })}
               unit="%"
               inputTestId="ce-mn-input"
               hasError={ceInvalid.mn || Boolean(ceResult && !ceResult.ok)}
@@ -477,7 +521,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="Si (%)"
               value={ceForm.si}
-              onChange={(raw) => onCeFormChange({ ...ceForm, si: raw })}
+              onChange={(raw) => onCeFormChange({ ...ceForm, gradeId: "custom", si: raw })}
               unit="%"
               inputTestId="ce-si-input"
               hasError={ceInvalid.si || Boolean(ceResult && !ceResult.ok)}
@@ -485,7 +529,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="Cr (%)"
               value={ceForm.cr}
-              onChange={(raw) => onCeFormChange({ ...ceForm, cr: raw })}
+              onChange={(raw) => onCeFormChange({ ...ceForm, gradeId: "custom", cr: raw })}
               unit="%"
               inputTestId="ce-cr-input"
               hasError={ceInvalid.cr || Boolean(ceResult && !ceResult.ok)}
@@ -493,7 +537,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="Mo (%)"
               value={ceForm.mo}
-              onChange={(raw) => onCeFormChange({ ...ceForm, mo: raw })}
+              onChange={(raw) => onCeFormChange({ ...ceForm, gradeId: "custom", mo: raw })}
               unit="%"
               inputTestId="ce-mo-input"
               hasError={ceInvalid.mo || Boolean(ceResult && !ceResult.ok)}
@@ -501,7 +545,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="V (%)"
               value={ceForm.v}
-              onChange={(raw) => onCeFormChange({ ...ceForm, v: raw })}
+              onChange={(raw) => onCeFormChange({ ...ceForm, gradeId: "custom", v: raw })}
               unit="%"
               inputTestId="ce-v-input"
               hasError={ceInvalid.v || Boolean(ceResult && !ceResult.ok)}
@@ -509,7 +553,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="Ni (%)"
               value={ceForm.ni}
-              onChange={(raw) => onCeFormChange({ ...ceForm, ni: raw })}
+              onChange={(raw) => onCeFormChange({ ...ceForm, gradeId: "custom", ni: raw })}
               unit="%"
               inputTestId="ce-ni-input"
               hasError={ceInvalid.ni || Boolean(ceResult && !ceResult.ok)}
@@ -517,7 +561,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="Cu (%)"
               value={ceForm.cu}
-              onChange={(raw) => onCeFormChange({ ...ceForm, cu: raw })}
+              onChange={(raw) => onCeFormChange({ ...ceForm, gradeId: "custom", cu: raw })}
               unit="%"
               inputTestId="ce-cu-input"
               hasError={ceInvalid.cu || Boolean(ceResult && !ceResult.ok)}
@@ -525,7 +569,7 @@ export function MetallurgyCalculatorsTab({
             <UnitInput
               label="B (%)"
               value={ceForm.b}
-              onChange={(raw) => onCeFormChange({ ...ceForm, b: raw })}
+              onChange={(raw) => onCeFormChange({ ...ceForm, gradeId: "custom", b: raw })}
               unit="%"
               inputTestId="ce-b-input"
               hasError={ceInvalid.b || Boolean(ceResult && !ceResult.ok)}

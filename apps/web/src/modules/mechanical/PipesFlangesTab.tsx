@@ -22,18 +22,20 @@ import {
 } from "@metra/engineering-core/mechanical";
 import {
   ASME_B3619_REF,
+  FITTINGS_B169_REF,
   FLANGES_REF,
   findGasketByNpsAndClass,
   MSS_SP44_NOTE,
   MSS_SP97_REF,
   PIPES_REF,
+  TUBE_GAUGES_REF,
   VALIDATED_BRANCH_OUTLETS,
   VALIDATED_FITTINGS,
   VALIDATED_FLANGES,
   VALIDATED_PIPES,
   VALIDATED_TUBE_GAUGES,
 } from "@metra/standards-data/mechanical";
-import { ArrowRightLeft, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useMemo, useState } from "react";
 import { MECHANICAL_COPY } from "./copy";
 import { FlangeBoltCircleSvg } from "./FlangeBoltCircleSvg";
@@ -164,7 +166,7 @@ function buildFlangeCompareItem(row: FlangeWithGasket): ComparisonCandidate {
       },
       {
         key: "gasket",
-        label: { fa: "گسکت B16.20 (OD/ID)", en: "B16.20 Gasket (OD/ID)" },
+        label: { fa: "گسکت B16.20 OD/ID (mm)", en: "B16.20 Gasket OD/ID (mm)" },
         value: row.gasket
           ? `${row.gasket.swCenteringRingOdMm} / ${row.gasket.swInnerRingIdMm}`
           : "—",
@@ -296,10 +298,9 @@ export function PipesFlangesTab({
             type="button"
             data-testid={`send-pipe-id-${r.raw.id}`}
             onClick={() => onSendIdToHydraulics(r.idMm, `NPS ${r.nps} Sch ${r.schedule}`)}
-            className="metra-control-border border-border bg-surface hover:border-accent hover:text-accent inline-flex items-center gap-1 rounded-[var(--radius-control)] px-2 py-1 text-[11px] font-medium metra-transition whitespace-nowrap"
+            className="metra-control-border border-border bg-surface hover:border-accent hover:text-accent inline-flex items-center gap-1 rounded-[var(--radius-control)] px-2 py-1 text-[11px] font-medium metra-transition whitespace-nowrap cursor-pointer"
           >
-            <ArrowRightLeft className="h-3 w-3" />
-            <span>{isRtl ? "ارسال ID" : "Use ID"}</span>
+            <span>{isRtl ? "هیدرولیک ←" : "→ Hydraulics"}</span>
           </button>
         ),
       },
@@ -377,7 +378,7 @@ export function PipesFlangesTab({
       },
       {
         id: "gasket",
-        header: isRtl ? "گسکت B16.20 (OD/ID)" : "B16.20 Gasket (OD/ID)",
+        header: isRtl ? "گسکت B16.20 OD/ID (mm)" : "B16.20 Gasket OD/ID (mm)",
         nowrap: true,
         align: "end",
         render: (r) =>
@@ -418,6 +419,8 @@ export function PipesFlangesTab({
         id: "nps",
         header: "NPS",
         nowrap: true,
+        align: "center",
+        widthClass: "w-1/6",
         sortValue: (r) => r.dn,
         render: (r) => <TechValue className="font-semibold">{r.nps}</TechValue>,
       },
@@ -425,6 +428,8 @@ export function PipesFlangesTab({
         id: "dn",
         header: "DN",
         nowrap: true,
+        align: "center",
+        widthClass: "w-1/6",
         sortValue: (r) => r.dn,
         render: (r) => <TechValue>{r.dn}</TechValue>,
       },
@@ -432,7 +437,8 @@ export function PipesFlangesTab({
         id: "lr90",
         header: isRtl ? "زانو 90° LR (mm)" : "90° LR Elbow (mm)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/6",
         sortValue: (r) => r.elbow90LrMm,
         render: (r) => <TechValue className="font-semibold text-accent">{r.elbow90LrMm}</TechValue>,
       },
@@ -440,21 +446,24 @@ export function PipesFlangesTab({
         id: "sr90",
         header: isRtl ? "زانو 90° SR (mm)" : "90° SR Elbow (mm)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/6",
         render: (r) => (r.elbow90SrMm ? <TechValue>{r.elbow90SrMm}</TechValue> : <span>—</span>),
       },
       {
         id: "lr45",
         header: isRtl ? "زانو 45° LR (mm)" : "45° LR Elbow (mm)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/6",
         render: (r) => <TechValue>{r.elbow45LrMm}</TechValue>,
       },
       {
         id: "tee",
         header: isRtl ? "سه‌راهی هم‌سایز C (mm)" : "Equal Tee C (mm)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/6",
         render: (r) => <TechValue>{r.equalTeeCMm}</TechValue>,
       },
     ],
@@ -474,6 +483,8 @@ export function PipesFlangesTab({
         id: "gauge",
         header: isRtl ? "شماره گیج" : "Gauge No.",
         nowrap: true,
+        align: "center",
+        widthClass: "w-1/5",
         sortValue: (r) => r.gauge,
         render: (r) => <TechValue className="font-semibold">{r.gauge}</TechValue>,
       },
@@ -481,7 +492,8 @@ export function PipesFlangesTab({
         id: "bwgMm",
         header: "BWG (mm)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/5",
         sortValue: (r) => r.bwgMm,
         render: (r) => <TechValue className="font-semibold text-accent">{r.bwgMm}</TechValue>,
       },
@@ -489,14 +501,16 @@ export function PipesFlangesTab({
         id: "bwgIn",
         header: "BWG (in)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/5",
         render: (r) => <TechValue>{r.bwgIn}</TechValue>,
       },
       {
         id: "swgMm",
         header: "SWG (mm)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/5",
         sortValue: (r) => r.swgMm,
         render: (r) => <TechValue>{r.swgMm}</TechValue>,
       },
@@ -504,7 +518,8 @@ export function PipesFlangesTab({
         id: "swgIn",
         header: "SWG (in)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/5",
         render: (r) => <TechValue>{r.swgIn}</TechValue>,
       },
     ],
@@ -643,7 +658,7 @@ export function PipesFlangesTab({
             <EngineeringTable
               rows={VALIDATED_FITTINGS}
               columns={fittingColumns}
-              standardRef={FLANGES_REF}
+              standardRef={FITTINGS_B169_REF}
               searchPlaceholder={isRtl ? "فیلتر NPS یا DN..." : "Filter NPS or DN..."}
               searchTextForRow={(r) => `${r.nps} DN${r.dn} ${r.elbow90LrMm}`}
               initialSortColumnId="nps"
@@ -657,6 +672,7 @@ export function PipesFlangesTab({
                 ? "ماتریس انتخاب انشعاب‌های فورج‌شده (MSS SP-97 Olets)"
                 : "Forged Branch Outlet Selection Matrix (MSS SP-97)"
             }
+            headerAction={<StandardBadge refData={MSS_SP97_REF} />}
           >
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               {VALIDATED_BRANCH_OUTLETS.map((olet) => (
@@ -677,9 +693,6 @@ export function PipesFlangesTab({
                   </p>
                 </div>
               ))}
-            </div>
-            <div className="mt-3 flex justify-end">
-              <StandardBadge refData={MSS_SP97_REF} />
             </div>
           </SurfaceCard>
         </div>
@@ -702,7 +715,7 @@ export function PipesFlangesTab({
           <EngineeringTable
             rows={gaugeRows}
             columns={gaugeColumns}
-            standardRef={PIPES_REF}
+            standardRef={TUBE_GAUGES_REF}
             searchPlaceholder={
               isRtl ? "فیلتر شماره گیج (مثلاً 16)..." : "Filter gauge number (e.g. 16)..."
             }

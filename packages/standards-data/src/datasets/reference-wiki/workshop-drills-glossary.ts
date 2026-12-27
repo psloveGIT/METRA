@@ -6,7 +6,31 @@ export const STANDARD_REF = defineStandardRef({
   edition: "1998 / 1979 / 2019 / 1999",
   publisher: "ISO",
   clause: "Tap Drill Sizes & Fastener Clearance Holes (Metric Coarse & UNC)",
+  clauseFa: "سایز مته قلاویز و سوراخ‌های آزاد پیچ (متریک درشت و UNC)",
   notes: "Nominal 75% thread tap drill sizes and close/medium/free clearance hole diameters.",
+  notesFa: "ابعاد نامی مته قلاویز با درگیری ~75% و سوراخ‌های آزاد دقیق، متوسط و گشاد.",
+  verifiedByTest: true,
+});
+
+export const METRIC_DRILL_REF = defineStandardRef({
+  standard: "ISO 261 / ISO 273",
+  edition: "1998 / 1979",
+  publisher: "ISO",
+  clause: "Metric Coarse Threads & Fastener Clearance Holes (M3–M36)",
+  clauseFa: "رزوه‌های متریک درشت و سوراخ‌های آزاد پیچ (M3–M36)",
+  notes: "Covers ISO metric tap drills (~75% thread) and close/medium/free clearance diameters.",
+  notesFa: "شامل مته قلاویز متریک (~75%) و قطر سوراخ‌های آزاد دقیق، متوسط و گشاد.",
+  verifiedByTest: true,
+});
+
+export const UNC_DRILL_REF = defineStandardRef({
+  standard: "ASME B1.1 / B18.2.8",
+  edition: "2019 / 1999",
+  publisher: "ASME",
+  clause: 'Unified Inch Coarse Threads (UNC #6–1") & Clearance Holes',
+  clauseFa: 'رزوه‌های اینچی یکپارچه (UNC #6–1") و سوراخ‌های آزاد',
+  notes: "Includes imperial number/letter/fractional tap drills alongside metric equivalents.",
+  notesFa: "شامل سایز مته‌های اینچی شماره‌ای، حرفی و کسری در کنار معادل میلی‌متری.",
   verifiedByTest: true,
 });
 
@@ -15,7 +39,9 @@ export const GLOSSARY_REF = defineStandardRef({
   edition: "2022",
   publisher: "ISO",
   clause: "Bilingual Industrial & Power-Plant Engineering Terminology Glossary",
+  clauseFa: "واژه‌نامه دوزبانه اصطلاحات مهندسی صنعتی و نیروگاهی",
   notes: "36 concise bilingual definitions covering QA/QC, piping, metallurgy, E&I, and coatings.",
+  notesFa: "۳۶ تعریف دوزبانه کوتاه شامل QA/QC، لوله‌کشی، متالورژی، برق/ابزار دقیق و پوشش‌ها.",
   verifiedByTest: true,
 });
 

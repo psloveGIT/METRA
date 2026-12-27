@@ -175,11 +175,11 @@ export function DisplayControlsDrawer() {
               <div className="flex items-center justify-between text-xs">
                 <span className="text-ink-muted">{t(dict.display.glassIntensity)}</span>
                 {isRtl ? (
-                  <span className="tabular-nums font-semibold text-ink">
+                  <bdi dir="ltr" className="tabular-nums text-xs font-semibold text-ink">
                     {formatPct(prefs.glassIntensity)}
-                  </span>
+                  </bdi>
                 ) : (
-                  <TechValue className="font-semibold text-ink">
+                  <TechValue className="text-xs font-semibold text-ink">
                     {formatPct(prefs.glassIntensity)}
                   </TechValue>
                 )}
@@ -247,9 +247,9 @@ export function DisplayControlsDrawer() {
                 <span>{t(dict.display.eyeCareFilter)}</span>
               </span>
               {isRtl ? (
-                <span className="tabular-nums text-xs font-semibold text-ink">
+                <bdi dir="ltr" className="tabular-nums text-xs font-semibold text-ink">
                   {formatPct(effectiveEyeCare)}
-                </span>
+                </bdi>
               ) : (
                 <TechValue className="text-xs font-semibold text-ink">
                   {formatPct(effectiveEyeCare)}

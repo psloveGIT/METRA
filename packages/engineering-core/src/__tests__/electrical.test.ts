@@ -1,8 +1,13 @@
 import {
+  CABLING_STANDARD_REF,
+  CAPACITOR_IEC_REF,
   calculateEarthingPe,
   calculateElectricalPower,
   calculatePfCorrection,
+  EIA96_STANDARD_REF,
   evaluateTransformerParallel,
+  PF_CORRECTION_STANDARD_REF,
+  RESISTOR_STANDARD_REF,
 } from "@metra/engineering-core/electrical";
 import { describe, expect, it } from "vitest";
 
@@ -89,5 +94,30 @@ describe("MOD-05 Electrical Calculators", () => {
         { code: "Dyn11", clockNumber: 11, parallelGroup: "III" },
       ).verdict,
     ).toBe("incompatible");
+  });
+
+  it("solves DC shaft output power (P_shaft = P_in × η) and uses IEEE Std 141 for PF correction", () => {
+    const dc = calculateElectricalPower({
+      system: "dc",
+      solveFor: "power",
+      voltageV: "400",
+      currentA: "55",
+      efficiencyPct: "93",
+    });
+    expect(dc.ok).toBe(true);
+    if (dc.ok) {
+      expect(dc.activePowerFormatted).toBe("22.00");
+      expect(dc.shaftPowerFormatted).toBe("20.46");
+      expect(dc.reactivePowerFormatted).toBe("0.00");
+    }
+
+    expect(PF_CORRECTION_STANDARD_REF.publisher).toBe("IEEE");
+    expect(PF_CORRECTION_STANDARD_REF.standard).toBe("IEEE Std 141");
+    expect(CAPACITOR_IEC_REF.publisher).toBe("IEC");
+    expect(CAPACITOR_IEC_REF.standard).toBe("IEC 60831-1");
+    expect(CABLING_STANDARD_REF.standard).not.toContain("60364-5-54");
+    expect(RESISTOR_STANDARD_REF.standard).toBe("IEC 60062");
+    expect(EIA96_STANDARD_REF.publisher).toBe("EIA");
+    expect(EIA96_STANDARD_REF.standard).toBe("EIA-96");
   });
 });

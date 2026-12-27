@@ -1,5 +1,5 @@
 import type { CalculationSnapshotDraft, CreateProjectInput } from "@core/workbench";
-import { defineStandardRef } from "@metra/engineering-core";
+import { defineStandardRef, type Locale } from "@metra/engineering-core";
 
 const REF_BIPM = defineStandardRef({
   standard: "NIST SP 811 / BIPM SI",
@@ -32,6 +32,40 @@ const REF_TEMA = defineStandardRef({
   clause: "Section 1 & RGP-T-2.4",
   verifiedByTest: true,
 });
+
+export function getSampleProjectInput(locale: Locale): CreateProjectInput {
+  if (locale === "fa") {
+    return {
+      code: "MTR-DEMO-01",
+      title: "پکیج آب تغذیه و خنک‌کن واحد ۲",
+      client: "نیروگاه سیکل ترکیبی",
+      discipline: "multi-discipline",
+      engineer: "مهندس ارشد METRA",
+      revision: "Rev. 0",
+      notes: "بسته نمونه محاسبات چندرشته‌ای شامل MOD-01، MOD-03، MOD-04 و MOD-09.",
+    };
+  }
+  return SAMPLE_PROJECT_INPUT;
+}
+
+export function getSampleCalculations(locale: Locale): readonly {
+  readonly draft: CalculationSnapshotDraft;
+  readonly userNote: string;
+}[] {
+  if (locale !== "fa") {
+    return SAMPLE_CALCULATIONS;
+  }
+  const faNotes = [
+    "کنترل متقابل گیج فشار هدر با دیتاشیت اینچی.",
+    "انطباق لغزشی نشیمنگاه بیرینگ برای هم‌محوری کوپلینگ پمپ.",
+    "صحت‌سنجی کارت ورودی آنالوگ DCS در نقطه جوش آب.",
+    "مقاومت رسوب‌گذاری آب برج خنک‌کن R_f = 0.000176 m²·K/W.",
+  ];
+  return SAMPLE_CALCULATIONS.map((item, idx) => ({
+    draft: item.draft,
+    userNote: faNotes[idx] ?? item.userNote,
+  }));
+}
 
 export const SAMPLE_PROJECT_INPUT: CreateProjectInput = {
   code: "MTR-DEMO-01",

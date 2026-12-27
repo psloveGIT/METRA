@@ -12,14 +12,16 @@ import {
 } from "@core/ui";
 import { SaveToProjectButton } from "@core/workbench";
 import {
+  CAPACITOR_IEC_REF,
   calculateElectricalPower,
   calculatePfCorrection,
   type ElectricalSystemType,
   type MotorFlaRow,
+  PF_CORRECTION_STANDARD_REF,
   POWER_STANDARD_REF,
   type PowerSolveFor,
 } from "@metra/engineering-core/electrical";
-import { POWER_REF, VALIDATED_MOTORS } from "@metra/standards-data/electrical";
+import { MOTOR_REF, VALIDATED_MOTORS } from "@metra/standards-data/electrical";
 import { useMemo } from "react";
 import { ELECTRICAL_COPY } from "./copy";
 
@@ -50,7 +52,7 @@ function buildMotorCompareItem(row: MotorFlaRow): ComparisonCandidate {
       fa: `موتور ۳ فاز ${row.powerKw} kW (400 V / IE3)`,
       en: `3-Phase Motor ${row.powerKw} kW (400 V / IE3)`,
     },
-    standardRef: POWER_REF,
+    standardRef: MOTOR_REF,
     properties: [
       {
         key: "power",
@@ -145,12 +147,52 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
       : undefined;
   const pfErrorField = !pfCalc.idle && !pfCalc.res.ok ? pfCalc.res.field : undefined;
 
+  const voltageLabel =
+    form.system === "dc"
+      ? isRtl
+        ? "ولتاژ DC (V)"
+        : "DC Voltage (V)"
+      : form.system === "1ph"
+        ? isRtl
+          ? "ولتاژ تغذیه (V)"
+          : "Supply Voltage (V)"
+        : isRtl
+          ? "ولتاژ خط (V)"
+          : "Line Voltage (V)";
+
+  const currentInputLabel =
+    form.system === "dc"
+      ? isRtl
+        ? "جریان DC (A)"
+        : "DC Current (A)"
+      : form.system === "1ph"
+        ? isRtl
+          ? "جریان (A)"
+          : "Supply Current (A)"
+        : isRtl
+          ? "جریان خط (A)"
+          : "Line Current (A)";
+
+  const currentReadoutLabel =
+    form.system === "dc"
+      ? isRtl
+        ? "جریان DC (I)"
+        : "DC Current (I)"
+      : form.system === "1ph"
+        ? isRtl
+          ? "جریان تغذیه (I)"
+          : "Supply Current (I)"
+        : isRtl
+          ? "جریان خط (I)"
+          : "Line Current (I)";
+
   const motorColumns: readonly EngineeringTableColumn<MotorFlaRow>[] = useMemo(
     () => [
       {
         id: "power",
         header: isRtl ? "توان (kW)" : "Power (kW)",
-        align: "end",
+        align: "start",
+        widthClass: "w-1/5",
         nowrap: true,
         sortValue: (r) => r.powerKw,
         render: (r) => <TechValue className="font-semibold text-accent">{r.powerKw}</TechValue>,
@@ -158,13 +200,16 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
       {
         id: "frame",
         header: isRtl ? "فریم" : "Frame",
+        align: "start",
+        widthClass: "w-1/5",
         nowrap: true,
         render: (r) => <TechValue>{r.frameSize}</TechValue>,
       },
       {
         id: "eff",
         header: isRtl ? "راندمان η (%)" : "η (%)",
-        align: "end",
+        align: "center",
+        widthClass: "w-1/5",
         nowrap: true,
         sortValue: (r) => r.efficiencyPct,
         render: (r) => <TechValue>{r.efficiencyPct}</TechValue>,
@@ -172,7 +217,8 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
       {
         id: "pf",
         header: "cosφ",
-        align: "end",
+        align: "center",
+        widthClass: "w-1/5",
         nowrap: true,
         sortValue: (r) => r.powerFactor,
         render: (r) => <TechValue>{r.powerFactor}</TechValue>,
@@ -180,7 +226,8 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
       {
         id: "flc",
         header: isRtl ? "جریان 400 V (A)" : "FLC 400 V (A)",
-        align: "end",
+        align: "center",
+        widthClass: "w-1/5",
         nowrap: true,
         sortValue: (r) => r.flc400VA,
         render: (r) => <TechValue className="font-semibold">{r.flc400VA}</TechValue>,
@@ -227,33 +274,76 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
                       unit: "V",
                       isCode: true,
                     },
-                    {
-                      label: { fa: "ضریب قدرت", en: "Power Factor" },
-                      value: form.system === "dc" ? "1" : form.powerFactor,
-                      isCode: true,
-                    },
+                    ...(form.solveFor === "power"
+                      ? [
+                          {
+                            label: { fa: "جریان", en: "Current" },
+                            value: form.currentA,
+                            unit: "A",
+                            isCode: true,
+                          },
+                          {
+                            label: { fa: "راندمان (η)", en: "Efficiency (η)" },
+                            value: form.efficiencyPct,
+                            unit: "%",
+                            isCode: true,
+                          },
+                        ]
+                      : [
+                          {
+                            label: { fa: "ضریب قدرت", en: "Power Factor" },
+                            value: form.system === "dc" ? "1" : form.powerFactor,
+                            isCode: true,
+                          },
+                        ]),
                   ],
-                  outputs: [
-                    {
-                      label: { fa: "جریان خط (I)", en: "Line Current (I)" },
-                      value: powerCalc.res.currentFormatted,
-                      unit: "A",
-                      highlight: true,
-                      isCode: true,
-                    },
-                    {
-                      label: { fa: "توان اکتیو ورودی (P_in)", en: "Input Active (P_in)" },
-                      value: powerCalc.res.activePowerFormatted,
-                      unit: "kW",
-                      isCode: true,
-                    },
-                    {
-                      label: { fa: "توان ظاهری (S)", en: "Apparent Power (S)" },
-                      value: powerCalc.res.apparentPowerFormatted,
-                      unit: "kVA",
-                      isCode: true,
-                    },
-                  ],
+                  outputs:
+                    form.solveFor === "power"
+                      ? [
+                          {
+                            label: {
+                              fa: "توان شفت خروجی (P_shaft)",
+                              en: "Shaft Output Power (P_shaft)",
+                            },
+                            value: powerCalc.res.shaftPowerFormatted,
+                            unit: "kW",
+                            highlight: true,
+                            isCode: true,
+                          },
+                          {
+                            label: { fa: "توان اکتیو ورودی (P_in)", en: "Electrical Input (P_in)" },
+                            value: powerCalc.res.activePowerFormatted,
+                            unit: "kW",
+                            isCode: true,
+                          },
+                          {
+                            label: { fa: "توان ظاهری (S)", en: "Apparent Power (S)" },
+                            value: powerCalc.res.apparentPowerFormatted,
+                            unit: "kVA",
+                            isCode: true,
+                          },
+                        ]
+                      : [
+                          {
+                            label: { fa: currentReadoutLabel, en: currentReadoutLabel },
+                            value: powerCalc.res.currentFormatted,
+                            unit: "A",
+                            highlight: true,
+                            isCode: true,
+                          },
+                          {
+                            label: { fa: "توان اکتیو ورودی (P_in)", en: "Input Active (P_in)" },
+                            value: powerCalc.res.activePowerFormatted,
+                            unit: "kW",
+                            isCode: true,
+                          },
+                          {
+                            label: { fa: "توان ظاهری (S)", en: "Apparent Power (S)" },
+                            value: powerCalc.res.apparentPowerFormatted,
+                            unit: "kVA",
+                            isCode: true,
+                          },
+                        ],
                 };
               }}
             />
@@ -301,7 +391,7 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <UnitInput
             inputTestId="elec-voltage-input"
-            label={isRtl ? "ولتاژ خط (V)" : "Line Voltage (V)"}
+            label={voltageLabel}
             unit="V"
             value={form.voltageV}
             onChange={(v) => onChange({ voltageV: v })}
@@ -321,7 +411,7 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
           ) : (
             <UnitInput
               inputTestId="elec-current-input"
-              label={isRtl ? "جریان خط (A)" : "Line Current (A)"}
+              label={currentInputLabel}
               unit="A"
               value={form.currentA}
               onChange={(v) => onChange({ currentA: v })}
@@ -335,6 +425,7 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
             value={form.system === "dc" ? "1" : form.powerFactor}
             onChange={(v) => onChange({ powerFactor: v })}
             error={pwrErrorField === "pf" ? pwrError : undefined}
+            hint={form.system === "dc" ? (isRtl ? "ثابت = ۱ در DC" : "Fixed = 1 in DC") : undefined}
             placeholder="0.85"
             disabled={form.system === "dc"}
           />
@@ -350,33 +441,55 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {form.solveFor === "power" ? (
+            <ReadoutDisplay
+              label={isRtl ? "توان شفت خروجی (P_shaft)" : "Shaft Output Power (P_shaft)"}
+              value={!powerCalc.idle && powerCalc.res.ok ? powerCalc.res.shaftPowerFormatted : "—"}
+              unit="kW"
+              status={!powerCalc.idle && powerCalc.res.ok ? "nominal" : "idle"}
+              className={!powerCalc.idle && powerCalc.res.ok ? "border-accent" : ""}
+              size="sm"
+              dataTestId="elec-readout-pshaft"
+            />
+          ) : (
+            <ReadoutDisplay
+              label={currentReadoutLabel}
+              value={!powerCalc.idle && powerCalc.res.ok ? powerCalc.res.currentFormatted : "—"}
+              unit="A"
+              status={!powerCalc.idle && powerCalc.res.ok ? "nominal" : "idle"}
+              className={!powerCalc.idle && powerCalc.res.ok ? "border-accent" : ""}
+              size="sm"
+              dataTestId="elec-readout-current"
+            />
+          )}
           <ReadoutDisplay
-            label={isRtl ? "جریان خط (I)" : "Line Current (I)"}
-            value={!powerCalc.idle && powerCalc.res.ok ? powerCalc.res.currentFormatted : "—"}
-            unit="A"
-            status={!powerCalc.idle && powerCalc.res.ok ? "nominal" : "idle"}
-            size="sm"
-            dataTestId="elec-readout-current"
-          />
-          <ReadoutDisplay
-            label={isRtl ? "توان اکتیو ورودی (P_in)" : "Input Active (P_in)"}
+            label={
+              form.solveFor === "power"
+                ? isRtl
+                  ? "توان اکتیو ورودی (P_in)"
+                  : "Electrical Input (P_in)"
+                : isRtl
+                  ? "توان اکتیو ورودی (P_in)"
+                  : "Input Active (P_in)"
+            }
             value={!powerCalc.idle && powerCalc.res.ok ? powerCalc.res.activePowerFormatted : "—"}
             unit="kW"
-            status={!powerCalc.idle && powerCalc.res.ok ? "nominal" : "idle"}
+            status="idle"
             size="sm"
+            dataTestId="elec-readout-pin"
           />
           <ReadoutDisplay
             label={isRtl ? "توان ظاهری (S)" : "Apparent Power (S)"}
             value={!powerCalc.idle && powerCalc.res.ok ? powerCalc.res.apparentPowerFormatted : "—"}
             unit="kVA"
-            status={!powerCalc.idle && powerCalc.res.ok ? "nominal" : "idle"}
+            status="idle"
             size="sm"
           />
           <ReadoutDisplay
             label={isRtl ? "توان راکتیو (Q)" : "Reactive Power (Q)"}
             value={!powerCalc.idle && powerCalc.res.ok ? powerCalc.res.reactivePowerFormatted : "—"}
             unit="kVAR"
-            status={!powerCalc.idle && powerCalc.res.ok ? "nominal" : "idle"}
+            status="idle"
             size="sm"
           />
         </div>
@@ -388,7 +501,73 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
           isRtl ? "اصلاح ضریب قدرت و سایزینگ بانک خازنی" : "Power Factor Correction (kVAR Bank)"
         }
         subtitle="Q_c = P × (tanφ_1 − tanφ_2)"
-        headerAction={<StandardBadge refData={POWER_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={PF_CORRECTION_STANDARD_REF} />
+            <StandardBadge refData={CAPACITOR_IEC_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-pf-correction"
+              disabled={pfCalc.idle || !pfCalc.res.ok}
+              buildPayload={() => {
+                if (pfCalc.idle || !pfCalc.res.ok) return null;
+                const r = pfCalc.res;
+                return {
+                  moduleId: "electrical",
+                  toolTitle: {
+                    fa: "اصلاح ضریب قدرت و بانک خازنی",
+                    en: "Power Factor Correction (kVAR Bank)",
+                  },
+                  route: "/electrical?tab=power",
+                  standardRefs: [PF_CORRECTION_STANDARD_REF, CAPACITOR_IEC_REF],
+                  inputs: [
+                    {
+                      label: { fa: "توان اکتیو", en: "Active Load" },
+                      value: form.pfActiveKw,
+                      unit: "kW",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ضریب قدرت فعلی (cosφ_1)", en: "Current PF (cosφ_1)" },
+                      value: form.pfCurrent,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "ضریب قدرت هدف (cosφ_2)", en: "Target PF (cosφ_2)" },
+                      value: form.pfTarget,
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: { fa: "ظرفیت خازن مورد نیاز (Q_c)", en: "Required Capacitor (Q_c)" },
+                      value: r.qcKvarFormatted,
+                      unit: "kVAR",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "توان ظاهری قبل", en: "Apparent Before" },
+                      value: r.sBeforeFormatted,
+                      unit: "kVA",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "توان ظاهری بعد", en: "Apparent After" },
+                      value: r.sAfterFormatted,
+                      unit: "kVA",
+                      isCode: true,
+                    },
+                    {
+                      label: { fa: "کاهش جریان (%)", en: "Current Reduction" },
+                      value: `${r.currentReductionPctFormatted}%`,
+                      isCode: true,
+                    },
+                  ],
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <UnitInput
@@ -459,7 +638,7 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
             ? "جدول مرجع جریان نامی موتورهای ۴ پل 400 V / 50 Hz"
             : "4-Pole 400 V / 50 Hz IE3 Motor FLC Reference"
         }
-        headerAction={<StandardBadge refData={POWER_REF} />}
+        headerAction={<StandardBadge refData={MOTOR_REF} />}
       >
         <EngineeringTable
           rows={VALIDATED_MOTORS}
@@ -467,7 +646,6 @@ export function PowerMotorTab({ form, onChange }: PowerMotorTabProps) {
           enableCompare
           getCompareItem={buildMotorCompareItem}
           searchTextForRow={(r) => `${r.powerKw} ${r.frameSize} ${r.flc400VA}`}
-          standardRef={POWER_REF}
         />
       </SurfaceCard>
     </div>

@@ -8,7 +8,7 @@ const STANDARDS = [
     standard: "ISO/IEC Directives, Part 2",
     edition: "9th Ed. (2021)",
     publisher: "ISO",
-    clause: "Standards Encyclopedia (35 Bodies) & Engineering Glossary",
+    clause: "Standards Encyclopedia (37 Bodies) & Engineering Glossary",
     verifiedByTest: true,
   }),
   defineStandardRef({
@@ -51,8 +51,8 @@ const SEARCH_ENTRIES: readonly SearchEntry[] = [
     order: 70,
     title: { fa: "دانشنامه مرجع کارگاهی و استانداردها", en: "Workshop Reference Wiki" },
     subtitle: {
-      fa: "فاز ۵ • دانشنامه ۳۵ استاندارد / GD&T / جوشکاری / NDT / قلاویز",
-      en: "Phase 5 • 35 Standards Guide / GD&T / Welding / NDT / Tap Drills",
+      fa: "دانشنامه ۳۷ استاندارد / GD&T / جوشکاری / NDT / قلاویز",
+      en: "37 Standards Guide / GD&T / Welding / NDT / Tap Drills",
     },
     keywords: [
       "gdt",
@@ -79,15 +79,15 @@ const SEARCH_ENTRIES: readonly SearchEntry[] = [
     kind: "tool",
     moduleId: "reference-wiki",
     route: "/reference-wiki?tab=encyclopedia",
-    code: "STD-35",
+    code: "STD-37",
     order: 71,
     title: {
-      fa: "دانشنامه ۳۵ نهاد استاندارد و واژه‌نامه ۳۶ اصطلاح",
-      en: "Standards Encyclopedia (35) & Glossary (36)",
+      fa: "دانشنامه ۳۷ نهاد استاندارد و واژه‌نامه ۳۶ اصطلاح",
+      en: "Standards Encyclopedia (37) & Glossary (36)",
     },
     subtitle: {
-      fa: "ASTM, ASME, API, TEMA, DIN, ISO, IEC, ISIRI, IPS, VGB KKS",
-      en: "Plain-language bilingual guide to 35 standards bodies & terms",
+      fa: "ASTM, ASME, API, TEMA, DIN, ISO, IEC, EIA, ISIRI, IPS, VGB KKS",
+      en: "Plain-language bilingual guide to 37 standards bodies & terms",
     },
     keywords: ["TEMA", "ASTM", "API", "ISIRI", "glossary", "PWHT", "MTC", "واژه‌نامه"],
     standardRef: STANDARDS[0],

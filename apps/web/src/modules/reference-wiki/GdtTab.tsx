@@ -2,7 +2,8 @@ import { useI18n } from "@core/i18n/useI18n";
 import { renderBidiProse, StandardBadge, SurfaceCard, TechValue } from "@core/ui";
 import type { GdtCategory } from "@metra/engineering-core/reference-wiki";
 import {
-  GDT_REF,
+  GDT_ASME_REF,
+  GDT_ISO_REF,
   VALIDATED_GDT_CHARACTERISTICS,
   VALIDATED_GDT_MODIFIERS,
 } from "@metra/standards-data/reference-wiki";
@@ -49,7 +50,12 @@ export function GdtTab({ initialCategory = "all" }: GdtTabProps) {
             ? "ساختار خواندن تلرانس‌های هندسی در نقشه‌های ASME Y14.5-2018 و ISO 1101:2017"
             : "How to read geometric tolerances in ASME Y14.5-2018 & ISO 1101:2017 drawings"
         }
-        headerAction={<StandardBadge refData={GDT_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StandardBadge refData={GDT_ASME_REF} compact />
+            <StandardBadge refData={GDT_ISO_REF} compact />
+          </div>
+        }
       >
         <FeatureControlFrameSvg />
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -77,7 +83,12 @@ export function GdtTab({ initialCategory = "all" }: GdtTabProps) {
             ? "۱۴ مشخصه تلرانس هندسی (ASME Y14.5 / ISO 1101)"
             : "14 Geometric Characteristics (ASME Y14.5 / ISO 1101)"
         }
-        headerAction={<StandardBadge refData={GDT_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StandardBadge refData={GDT_ASME_REF} compact />
+            <StandardBadge refData={GDT_ISO_REF} compact />
+          </div>
+        }
       >
         <fieldset className="mb-4 flex flex-wrap gap-1.5 border-0 p-0">
           <legend className="sr-only">{isRtl ? "دسته‌بندی GD&T" : "Filter GD&T category"}</legend>
@@ -98,7 +109,13 @@ export function GdtTab({ initialCategory = "all" }: GdtTabProps) {
           ))}
         </fieldset>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={
+            filtered.length === 3
+              ? "grid grid-cols-1 gap-3 md:grid-cols-3"
+              : "grid grid-cols-1 gap-3 md:grid-cols-2"
+          }
+        >
           {filtered.map((item) => {
             const datumLabel =
               item.datumRequirement === "never"

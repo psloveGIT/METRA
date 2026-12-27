@@ -11,15 +11,18 @@ import {
   UnitInput,
 } from "@core/ui";
 import { SaveToProjectButton } from "@core/workbench";
+import { toLatinDigits } from "@metra/engineering-core";
 import {
   decodeAwsElectrode,
   ELECTRODE_DECODER_REF,
   type FillerMetalEntry,
 } from "@metra/engineering-core/reference-wiki";
 import {
+  FILLER_METALS_REF,
   VALIDATED_FILLER_METALS,
   VALIDATED_WELD_SYMBOLS,
-  WELDING_REF,
+  WELD_SYMBOLS_AWS_REF,
+  WELD_SYMBOLS_ISO_REF,
 } from "@metra/standards-data/reference-wiki";
 import { useMemo } from "react";
 import { WIKI_COPY } from "./copy";
@@ -41,7 +44,7 @@ function buildFillerCompareItem(row: FillerMetalEntry): ComparisonCandidate {
       fa: `فیلر / الکترود ${row.code} (${row.process})`,
       en: `Filler ${row.code} (${row.process})`,
     },
-    standardRef: WELDING_REF,
+    standardRef: FILLER_METALS_REF,
     properties: [
       { key: "spec", label: { fa: "مشخصات AWS", en: "AWS Spec" }, value: row.spec, isCode: true },
       { key: "process", label: { fa: "فرآیند", en: "Process" }, value: row.process, isCode: true },
@@ -79,6 +82,8 @@ export function WeldingTab({ electrodeCode, onChangeElectrode }: WeldingTabProps
     if (electrodeCode.trim() === "") return { idle: true as const };
     return { idle: false as const, res: decodeAwsElectrode(electrodeCode) };
   }, [electrodeCode]);
+
+  const normalizedInput = toLatinDigits(electrodeCode).trim().toUpperCase().replace(/\s+/g, "");
 
   const fillerColumns: readonly EngineeringTableColumn<FillerMetalEntry>[] = useMemo(
     () => [
@@ -194,16 +199,24 @@ export function WeldingTab({ electrodeCode, onChangeElectrode }: WeldingTabProps
             />
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {PRESETS.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => onChangeElectrode(p)}
-                className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-ink-muted hover:text-accent rounded-[var(--radius-control)] px-2.5 py-1.5 text-[11px] font-medium cursor-pointer"
-              >
-                <TechValue>{p}</TechValue>
-              </button>
-            ))}
+            {PRESETS.map((p) => {
+              const active = normalizedInput === p;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onChangeElectrode(p)}
+                  className={`metra-transition metra-control-border rounded-[var(--radius-control)] px-2.5 py-1.5 text-[11px] font-medium cursor-pointer ${
+                    active
+                      ? "border-accent bg-accent text-accent-fg"
+                      : "border-border bg-surface-recessed hover:border-accent text-ink-muted hover:text-accent"
+                  }`.trim()}
+                >
+                  <TechValue>{p}</TechValue>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -224,6 +237,7 @@ export function WeldingTab({ electrodeCode, onChangeElectrode }: WeldingTabProps
             value={!decoded.idle && decoded.res.ok ? decoded.res.currentPolarity : "—"}
             status={!decoded.idle && decoded.res.ok ? "nominal" : "idle"}
             size="sm"
+            dataTestId="weld-readout-polarity"
           />
           <ReadoutDisplay
             label={isRtl ? "کد استانداردشده" : "Normalized Code"}
@@ -283,9 +297,14 @@ export function WeldingTab({ electrodeCode, onChangeElectrode }: WeldingTabProps
             ? "تفاوت کلیدی: در AWS سمت پیکان زیر خط مرجع است؛ در ISO 2553 سیستم A از خط‌چین برای سمت مقابل استفاده می‌کند."
             : "Key difference: AWS places arrow-side below the solid line; ISO 2553 System A adds a dashed identification line for the other side."
         }
-        headerAction={<StandardBadge refData={WELDING_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StandardBadge refData={WELD_SYMBOLS_AWS_REF} />
+            <StandardBadge refData={WELD_SYMBOLS_ISO_REF} />
+          </div>
+        }
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {VALIDATED_WELD_SYMBOLS.map((sym) => (
             <div
               key={sym.id}
@@ -309,7 +328,7 @@ export function WeldingTab({ electrodeCode, onChangeElectrode }: WeldingTabProps
       <SurfaceCard
         code="FILLERS"
         title={isRtl ? "کاتالوگ فیلر و الکترودهای صنعتی" : "Industrial Filler & Electrode Catalog"}
-        headerAction={<StandardBadge refData={WELDING_REF} />}
+        headerAction={<StandardBadge refData={FILLER_METALS_REF} />}
       >
         <EngineeringTable
           rows={VALIDATED_FILLER_METALS}
@@ -319,7 +338,6 @@ export function WeldingTab({ electrodeCode, onChangeElectrode }: WeldingTabProps
           searchTextForRow={(r) =>
             `${r.code} ${r.spec} ${r.process} ${r.baseMetals.en} ${r.baseMetals.fa}`
           }
-          standardRef={WELDING_REF}
         />
       </SurfaceCard>
     </div>

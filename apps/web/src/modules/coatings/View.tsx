@@ -14,38 +14,51 @@ const VALID_TABS: readonly CoatingsTabId[] = ["ral", "dft", "prep", "piping", "p
 
 const HEADER_STANDARDS = [
   defineStandardRef({
-    standard: "RAL Classic Registry (Industrial Palette)",
-    edition: "RAL gGmbH Classic",
+    standard: "RAL Classic",
+    edition: "RAL gGmbH",
     publisher: "RAL gGmbH",
     clause: "72 Core Industrial Shades",
+    clauseFa: "۷۲ رنگ پرکاربرد صنعتی و ایمنی",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "ISO 2808 / ISO 8502-4",
-    edition: "2019 / 2017",
+    standard: "ISO 2808",
+    edition: "2019",
     publisher: "ISO",
-    clause: "DFT/WFT & Dew Point",
+    clause: "DFT/WFT & Spreading Rate",
+    clauseFa: "ضخامت فیلم خشک/تر و نرخ پوشش‌دهی",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "ISO 8501-1 / SSPC / NACE",
-    edition: "2007 / 2020",
+    standard: "ISO 8501-1",
+    edition: "2007",
     publisher: "ISO",
     clause: "Surface Prep Grades",
+    clauseFa: "درجه‌بندی آماده‌سازی سطح (Sa/St)",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "ISO 12944 / ASTM G82",
-    edition: "2018 / 2021",
+    standard: "ISO 12944",
+    edition: "2018",
+    publisher: "ISO",
+    clause: "Corrosivity Categories & Systems",
+    clauseFa: "رده‌های خوردگی و سیستم‌های پوشش",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "ASTM G82",
+    edition: "2021",
     publisher: "ASTM",
-    clause: "Corrosivity & Galvanic Series",
+    clause: "Galvanic Series",
+    clauseFa: "سری خوردگی گالوانیک",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "ASME A13.1 / DIN 2403",
-    edition: "2020 / 2018",
+    standard: "ASME A13.1",
+    edition: "2020",
     publisher: "ASME",
     clause: "Pipe Color Coding",
+    clauseFa: "کدگذاری رنگ خطوط لوله",
     verifiedByTest: true,
   }),
 ] as const;
@@ -113,9 +126,9 @@ export default function CoatingsView() {
         subtitle={t(COATINGS_COPY.header.subtitle)}
         calibrationTicks
       >
-        <div className="flex flex-wrap items-center gap-2" data-testid="coatings-standards-strip">
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="coatings-standards-strip">
           {HEADER_STANDARDS.map((ref) => (
-            <StandardBadge key={ref.standard} refData={ref} />
+            <StandardBadge key={ref.standard} refData={ref} compact />
           ))}
         </div>
       </SurfaceCard>

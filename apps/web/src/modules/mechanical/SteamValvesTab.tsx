@@ -11,6 +11,7 @@ import {
   UnitInput,
 } from "@core/ui";
 import { SaveToProjectButton } from "@core/workbench";
+import { normalizeNumericInput, tryDec } from "@metra/engineering-core";
 import {
   calculateSaturatedSteam,
   STEAM_STANDARD_REF,
@@ -18,13 +19,14 @@ import {
 } from "@metra/engineering-core/mechanical";
 import {
   API_598_CHECK_VALVE_NOTE,
+  API_598_REF,
   API_598_TEST_PRESSURES,
+  API_VALVE_DESIGN_REF,
   STEAM_REF,
   VALIDATED_API598_DURATIONS,
   VALIDATED_API598_LEAKAGE,
   VALIDATED_STEAM_ROWS,
   VALIDATED_VALVE_STANDARDS,
-  VALVES_REF,
 } from "@metra/standards-data/mechanical";
 import { useMemo } from "react";
 import { MECHANICAL_COPY } from "./copy";
@@ -61,20 +63,40 @@ export function SteamValvesTab({
   }, [isEmpty, steamMode, steamValue, steamQuality]);
 
   const valueError =
-    steamResult && !steamResult.ok && steamResult.error !== "invalid-quality"
-      ? steamResult.error === "out-of-range"
+    steamResult && !steamResult.ok && steamResult.valueError
+      ? steamResult.valueError === "out-of-range"
         ? isRtl
-          ? `مقدار خارج از بازه جدول بخار اشباع است (${steamResult.validRangeLabel}).`
-          : `Value outside published saturated steam range (${steamResult.validRangeLabel}).`
+          ? `مقدار خارج از بازه جدول بخار اشباع است (${steamResult.valueRangeLabel ?? steamResult.validRangeLabel}).`
+          : `Value outside published saturated steam range (${steamResult.valueRangeLabel ?? steamResult.validRangeLabel}).`
         : t(MECHANICAL_COPY.invalidNumber)
       : undefined;
 
+  const emptyModeQualityInvalid =
+    isEmpty &&
+    steamQuality.trim() !== "" &&
+    (() => {
+      const q = tryDec(normalizeNumericInput(steamQuality));
+      return !q || q.lt(0) || q.gt(1);
+    })();
+
   const qualityError =
-    steamResult && !steamResult.ok && steamResult.error === "invalid-quality"
+    (steamResult && !steamResult.ok && steamResult.qualityError) || emptyModeQualityInvalid
       ? isRtl
         ? "خشکی بخار (x) باید بین 0 تا 1 باشد."
         : "Steam dryness fraction (x) must be between 0 and 1."
       : undefined;
+
+  const handleSteamModeSwitch = (nextMode: SteamLookupMode) => {
+    if (nextMode === steamMode) return;
+    if (steamResult?.ok) {
+      onSteamValueChange(
+        nextMode === "temperature" ? steamResult.tempCFormatted : steamResult.pressureBarFormatted,
+      );
+    } else if (steamValue.trim() !== "") {
+      onSteamValueChange(nextMode === "temperature" ? "179.89" : "10");
+    }
+    onSteamModeChange(nextMode);
+  };
 
   const steamRows = useMemo(
     () => VALIDATED_STEAM_ROWS.map((r, i) => ({ id: `st-${i}`, ...r })),
@@ -129,7 +151,7 @@ export function SteamValvesTab({
       },
       {
         id: "sg",
-        header: "s_g (kJ/kg·K)",
+        header: "s_g (kJ/(kg·K))",
         nowrap: true,
         align: "end",
         render: (r) => <TechValue>{r.sgKjKgK}</TechValue>,
@@ -236,9 +258,10 @@ export function SteamValvesTab({
           >
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <SegmentedControl<SteamLookupMode>
+                dataTestId="steam-mode-toggle"
                 ariaLabel={isRtl ? "حالت جستجو" : "Lookup mode"}
                 value={steamMode}
-                onChange={onSteamModeChange}
+                onChange={handleSteamModeSwitch}
                 size="sm"
                 options={[
                   {
@@ -280,14 +303,14 @@ export function SteamValvesTab({
 
             <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
               <ReadoutDisplay
-                label={isRtl ? "دمای اشباع (T_sat)" : "T_sat"}
+                label={isRtl ? "دمای اشباع (T_sat)" : "Saturation Temperature (T_sat)"}
                 value={steamResult?.ok ? steamResult.tempCFormatted : "—"}
                 unit="°C"
                 status={steamResult?.ok ? "nominal" : "idle"}
                 size="sm"
               />
               <ReadoutDisplay
-                label={isRtl ? "فشار اشباع (P_sat)" : "P_sat"}
+                label={isRtl ? "فشار اشباع (P_sat)" : "Saturation Pressure (P_sat)"}
                 value={steamResult?.ok ? steamResult.pressureBarFormatted : "—"}
                 unit="bar"
                 status={steamResult?.ok ? "nominal" : "idle"}
@@ -310,7 +333,7 @@ export function SteamValvesTab({
                 unit="kJ/kg"
                 caption={
                   steamResult?.ok
-                    ? `v_g=${steamResult.vgFormatted} m³/kg • s_g=${steamResult.sgFormatted}`
+                    ? `v_g=${steamResult.vgFormatted} m³/kg • s_g=${steamResult.sgFormatted} kJ/(kg·K)`
                     : undefined
                 }
                 size="sm"
@@ -346,7 +369,7 @@ export function SteamValvesTab({
                 ? "فشارهای تست و بازرسی شیرآلات (API 598)"
                 : "Valve Inspection & Pressure Tests (API 598)"
             }
-            headerAction={<StandardBadge refData={VALVES_REF} />}
+            headerAction={<StandardBadge refData={API_598_REF} />}
           >
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {API_598_TEST_PRESSURES.map((tp) => (
@@ -367,9 +390,12 @@ export function SteamValvesTab({
               ))}
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="overflow-x-auto metra-scrollbar">
-                <p className="mb-1.5 text-xs font-semibold text-ink">
+            <div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-2">
+              <div
+                data-testid="api598-table4-card"
+                className="overflow-x-auto metra-scrollbar rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3.5"
+              >
+                <p className="mb-2 text-xs font-semibold text-ink">
                   {renderBidiProse(
                     isRtl
                       ? "حداقل مدت زمان تست (API 598 جدول ۴)"
@@ -387,7 +413,7 @@ export function SteamValvesTab({
                   </thead>
                   <tbody>
                     {VALIDATED_API598_DURATIONS.map((row) => (
-                      <tr key={row.dnMin} className="border-b border-border/60">
+                      <tr key={row.dnMin} className="border-b border-border/60 last:border-b-0">
                         <td className="py-1.5">
                           <TechValue>{t(row.sizeRange)}</TechValue>
                         </td>
@@ -403,8 +429,11 @@ export function SteamValvesTab({
                 </table>
               </div>
 
-              <div className="overflow-x-auto metra-scrollbar">
-                <p className="mb-1.5 text-xs font-semibold text-ink">
+              <div
+                data-testid="api598-table5-card"
+                className="overflow-x-auto metra-scrollbar rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3.5"
+              >
+                <p className="mb-2 text-xs font-semibold text-ink">
                   {renderBidiProse(
                     isRtl
                       ? "حد مجاز نشتی سیت (API 598 جدول ۵)"
@@ -426,22 +455,49 @@ export function SteamValvesTab({
                     </tr>
                   </thead>
                   <tbody>
-                    {VALIDATED_API598_LEAKAGE.map((row) => (
-                      <tr key={row.sizeRange.en} className="border-b border-border/60">
-                        <td className="py-1.5">
-                          <TechValue>{t(row.sizeRange)}</TechValue>
-                        </td>
-                        <td className="py-1.5 text-end">
-                          <TechValue>{row.resilientLiquidDrops}</TechValue>
-                        </td>
-                        <td className="py-1.5 text-end">
-                          <TechValue>{row.metalLiquidDropsPerMin}</TechValue>
-                        </td>
-                        <td className="py-1.5 text-end">
-                          <TechValue>{row.metalGasBubblesPerMin}</TechValue>
-                        </td>
-                      </tr>
-                    ))}
+                    {VALIDATED_API598_LEAKAGE.map((row) => {
+                      const renderMetalCell = (raw: string) => {
+                        if (raw === "0 (non-check)") {
+                          return isRtl ? (
+                            <span className="text-ink">
+                              {renderBidiProse("۰ (بدون نشت؛ غیر یک‌طرفه)", isRtl)}
+                            </span>
+                          ) : (
+                            <TechValue>0 (no-leak, non-check)</TechValue>
+                          );
+                        }
+                        return <TechValue>{raw}</TechValue>;
+                      };
+                      return (
+                        <tr
+                          key={row.sizeRange.en}
+                          className="border-b border-border/60 last:border-b-0"
+                        >
+                          <td className="py-1.5">
+                            <TechValue>{t(row.sizeRange)}</TechValue>
+                          </td>
+                          <td className="py-1.5 text-end">
+                            {row.resilientLiquidDrops === 0 ? (
+                              isRtl ? (
+                                <span className="text-ink">
+                                  {renderBidiProse("۰ (بدون نشت)", isRtl)}
+                                </span>
+                              ) : (
+                                <TechValue>0 (no-leak)</TechValue>
+                              )
+                            ) : (
+                              <TechValue>{row.resilientLiquidDrops}</TechValue>
+                            )}
+                          </td>
+                          <td className="py-1.5 text-end">
+                            {renderMetalCell(row.metalLiquidDropsPerMin)}
+                          </td>
+                          <td className="py-1.5 text-end">
+                            {renderMetalCell(row.metalGasBubblesPerMin)}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
                 <p className="mt-2 text-[11px] leading-relaxed text-ink-subtle">
@@ -458,11 +514,19 @@ export function SteamValvesTab({
                 ? "ماتریس استانداردهای ساخت شیرآلات صنعتی"
                 : "Industrial Steel Valve Standards Matrix"
             }
+            headerAction={<StandardBadge refData={API_VALVE_DESIGN_REF} />}
           >
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {VALIDATED_VALVE_STANDARDS.map((v) => (
-                <div key={v.id} className="metra-readout flex flex-col gap-1 p-3">
-                  <TechValue className="text-sm font-bold text-accent">{v.standard}</TechValue>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-6">
+              {VALIDATED_VALVE_STANDARDS.map((v, idx) => (
+                <div
+                  key={v.id}
+                  className={`metra-readout flex flex-col gap-1 p-3 ${
+                    idx < 3 ? "lg:col-span-2" : "lg:col-span-3"
+                  }`.trim()}
+                >
+                  <div className="text-start">
+                    <TechValue className="text-sm font-bold text-accent">{v.standard}</TechValue>
+                  </div>
                   <p className="text-xs font-medium text-readout-ink">
                     {renderBidiProse(t(v.valveType), isRtl)}
                   </p>

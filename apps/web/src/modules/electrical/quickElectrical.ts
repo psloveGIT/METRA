@@ -2,12 +2,14 @@ import { type Locale, type SearchEntry, toPersianDigits } from "@metra/engineeri
 import { calculateElectricalPower, decodeSmdResistor } from "@metra/engineering-core/electrical";
 import {
   CABLE_REF,
+  EIA96_REF,
   findCableGland,
   findVectorGroup,
   GLAND_REF,
   NEC_CABLE_REF,
   POWER_REF,
   RESISTOR_REF,
+  TRANSFORMER_REF,
   VALIDATED_EIA96,
   VALIDATED_IEC_CABLES,
   VALIDATED_NEC_AMPACITY,
@@ -104,7 +106,7 @@ export function resolveQuickElectricalCommand(
           en: vg.application.en,
         },
         keywords: [vg.code, "transformer", "IEC 60076"],
-        standardRef: POWER_REF,
+        standardRef: TRANSFORMER_REF,
       });
       return results;
     }
@@ -186,11 +188,11 @@ export function resolveQuickElectricalCommand(
           en: `SMD ${code} → ${res.formatted} (${res.scheme}, ${res.toleranceLabel})`,
         },
         subtitle: {
-          fa: "رمزگشای IEC 60062 / EIA-96",
-          en: "IEC 60062 / EIA-96 SMD decoder",
+          fa: res.scheme === "EIA-96" ? "رمزگشای دقیق EIA-96" : "رمزگشای IEC 60062",
+          en: res.scheme === "EIA-96" ? "EIA-96 1% SMD decoder" : "IEC 60062 SMD decoder",
         },
         keywords: [code, "SMD", "EIA-96", "resistor"],
-        standardRef: RESISTOR_REF,
+        standardRef: res.scheme === "EIA-96" ? EIA96_REF : RESISTOR_REF,
       });
       return results;
     }

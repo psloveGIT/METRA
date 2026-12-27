@@ -57,8 +57,11 @@ export function PipeMarkingTab({ standard, onChangeStandard }: PipeMarkingTabPro
         render: (r) => (
           <button
             type="button"
+            data-testid={`pipe-swatch-${r.id}`}
             onClick={() => setSelectedAsmeId(r.id)}
-            className="rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+            className={`rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+              r.id === "asme-user-black" || r.id === "asme-user-white" ? "ring-1 ring-ink/45" : ""
+            }`.trim()}
             style={{
               backgroundColor: r.bgHex,
               color: r.textHex,
@@ -138,7 +141,9 @@ export function PipeMarkingTab({ standard, onChangeStandard }: PipeMarkingTabPro
           <button
             type="button"
             onClick={() => setSelectedDinId(r.id)}
-            className="inline-flex items-center overflow-hidden rounded-[var(--radius-control)] cursor-pointer"
+            className={`inline-flex items-center overflow-hidden rounded-[var(--radius-control)] cursor-pointer ${
+              r.id === "din-9" ? "ring-1 ring-ink/45" : ""
+            }`.trim()}
             style={{ border: "var(--metra-border-width, 1px) solid var(--color-border-strong)" }}
           >
             <span
@@ -181,20 +186,18 @@ export function PipeMarkingTab({ standard, onChangeStandard }: PipeMarkingTabPro
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="max-w-md">
-        <SegmentedControl
-          ariaLabel={isRtl ? "استاندارد رنگ لوله" : "Pipe Marking Standard"}
-          size="sm"
-          fullWidth
-          value={standard}
-          onChange={onChangeStandard}
-          options={[
-            { value: "asme", label: "ASME A13.1-2020" },
-            { value: "din", label: "DIN 2403:2018 (RAL)" },
-          ]}
-          dataTestId="pipe-marking-toggle"
-        />
-      </div>
+      <SegmentedControl
+        ariaLabel={isRtl ? "استاندارد رنگ لوله" : "Pipe Marking Standard"}
+        size="sm"
+        fullWidth
+        value={standard}
+        onChange={onChangeStandard}
+        options={[
+          { value: "asme", label: "ASME A13.1-2020" },
+          { value: "din", label: "DIN 2403:2018 (RAL)" },
+        ]}
+        dataTestId="pipe-marking-toggle"
+      />
 
       <SurfaceCard
         code={standard === "asme" ? "A13.1" : "DIN 2403"}
@@ -243,7 +246,6 @@ export function PipeMarkingTab({ standard, onChangeStandard }: PipeMarkingTabPro
             searchTextForRow={(r) =>
               `${r.fluidClass.en} ${r.fluidClass.fa} ${r.examples.en} ${r.colorName.en}`
             }
-            standardRef={ASME_PIPE_REF}
           />
         ) : (
           <EngineeringTable
@@ -252,7 +254,6 @@ export function PipeMarkingTab({ standard, onChangeStandard }: PipeMarkingTabPro
             searchTextForRow={(r) =>
               `${r.groupCode} ${r.fluidGroup.en} ${r.fluidGroup.fa} ${r.ralCode} ${r.notes.en}`
             }
-            standardRef={DIN_PIPE_REF}
           />
         )}
       </SurfaceCard>
@@ -276,7 +277,6 @@ export function PipeMarkingTab({ standard, onChangeStandard }: PipeMarkingTabPro
             rows={VALIDATED_ASME_PIPE_SIZES}
             columns={sizeColumns}
             searchTextForRow={(r) => `${r.odRangeMm} ${r.odRangeIn} ${r.letterHeightMm}`}
-            standardRef={ASME_PIPE_REF}
           />
         </SurfaceCard>
       ) : null}

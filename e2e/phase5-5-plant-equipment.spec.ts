@@ -47,10 +47,13 @@ test.describe("Phase 5.5 — MOD-09 Plant & Power Equipment", () => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
-    // 1. TEMA tab & live SVG
+    // 1. TEMA tab & live SVG (QA-99 localized SVG + QA-104 Kettle weir)
     await page.goto("./#/plant-equipment?tab=tema");
     await expect(page.getByTestId("plant-standards-strip")).toBeVisible();
     await expect(page.getByTestId("tema-exchanger-svg")).toBeVisible();
+    await expect(page.getByTestId("tema-exchanger-svg")).toContainText("هد جلو");
+    await page.getByRole("button", { name: "AKT" }).click();
+    await expect(page.getByTestId("tema-kettle-weir")).toBeVisible();
     await assertNoMonoPersian(page);
     await assertNoRawSubscripts(page);
 
@@ -107,18 +110,25 @@ test.describe("Phase 5.5 — MOD-09 Plant & Power Equipment", () => {
     await assertNoMonoPersian(page);
     await assertNoRawSubscripts(page);
 
-    // 4. Vessels VIII / 650 tab
+    // 4. Vessels VIII / 650 tab (QA-106 distinct card titles)
     await page.goto("./#/plant-equipment?tab=vessels");
     await expect(page.getByText("UG-27").first()).toBeVisible();
     await expect(page.getByText("API 650").first()).toBeVisible();
+    const vesselCardHeading = await page
+      .getByText(/مخازن تحت فشار \(ASME VIII Div\. 1\)/)
+      .first()
+      .innerText();
+    expect(vesselCardHeading).not.toContain("API 650");
     await assertNoMonoPersian(page);
     await assertNoRawSubscripts(page);
 
-    // 5. Vibration & Bearings tab
+    // 5. Vibration & Bearings tab (QA-109 suffix explanations + QA-110 threshold bar)
     await page.goto("./#/plant-equipment?tab=vibration");
-    await expect(page.getByText("Zone A").first()).toBeVisible();
+    await expect(page.getByTestId("vib-status-bar")).toContainText("Zone A");
+    await expect(page.getByTestId("vib-status-bar")).toContainText("≤ 2.3");
     await page.getByTestId("bearing-code-input").fill("NU205ECP");
     await expect(page.getByText("25").first()).toBeVisible();
+    await expect(page.getByTestId("bearing-suffix-explanations")).toContainText("ECP");
     await assertNoMonoPersian(page);
     await assertNoRawSubscripts(page);
 
@@ -155,7 +165,7 @@ test.describe("Phase 5.5 — MOD-09 Plant & Power Equipment", () => {
     page,
   }) => {
     await page.goto("./");
-    await expect(page.getByText("9/9")).toBeVisible();
+    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
     const dialog = page.getByRole("dialog");
 
     for (const [query, expected] of [

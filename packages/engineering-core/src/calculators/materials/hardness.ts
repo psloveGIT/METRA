@@ -14,8 +14,11 @@ export const STANDARD_REF = defineStandardRef({
   edition: "2012b (R2019)",
   publisher: "ASTM",
   clause: "Tables 1, 1B, 2 & 3",
+  clauseFa: "جداول 1، 1B، 2 و 3",
   notes:
     "Standard Hardness Conversion Tables for Non-Austenitic Steels (Table 1: HRC 20–68; Table 1B: HRB 41–100) and Austenitic Stainless Steel (Table 2 Sheet: HV/HRB/HRC; Table 3 Plate: HBW 60–100 HRB only) with exact piecewise-linear Decimal.js interpolation.",
+  notesFa:
+    "جداول استاندارد تبدیل سختی برای فولادهای غیرآستنیتی (جدول 1: HRC 20–68؛ جدول 1B: HRB 41–100) و فولاد زنگ‌نزن آستنیتی (جدول 2 ورق نازک: HV/HRB/HRC؛ جدول 3 ورق ضخیم: HBW فقط 60–100 HRB) با درونیابی خطی تکه‌ای دقیق Decimal.js.",
   verifiedByTest: true,
 });
 

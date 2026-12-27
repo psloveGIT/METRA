@@ -7,11 +7,17 @@ import {
 import { LAZY_DATASET_IDS } from "@metra/standards-data";
 import {
   CABLE_REF,
+  DIN_CABLE_REF,
+  EIA96_REF,
+  GLAND_METRIC_REF,
+  GLAND_PG_REF,
   GLAND_REF,
+  IEC_CABLE_CONST_REF,
   ISIRI_CABLE_REF,
   NEC_CABLE_REF,
   POWER_REF,
   RESISTOR_REF,
+  TRANSFORMER_REF,
   VALIDATED_AIR_TEMP,
   VALIDATED_CABLE_GLANDS,
   VALIDATED_CONDUIT_FILL,
@@ -37,13 +43,26 @@ describe("MOD-05 Electrical Lazy Datasets & Integrated Checks", () => {
     for (const ref of [
       CABLE_REF,
       ISIRI_CABLE_REF,
+      DIN_CABLE_REF,
+      IEC_CABLE_CONST_REF,
       NEC_CABLE_REF,
       POWER_REF,
+      TRANSFORMER_REF,
       GLAND_REF,
+      GLAND_METRIC_REF,
+      GLAND_PG_REF,
       RESISTOR_REF,
+      EIA96_REF,
     ]) {
       expect(ref.verifiedByTest).toBe(true);
     }
+
+    expect(TRANSFORMER_REF.standard).toBe("IEC 60076-1");
+    expect(GLAND_METRIC_REF.publisher).toBe("EN");
+    expect(GLAND_PG_REF.publisher).toBe("DIN");
+    expect(DIN_CABLE_REF.publisher).toBe("DIN");
+    expect(EIA96_REF.publisher).toBe("EIA");
+    expect(RESISTOR_REF.standard).toBe("IEC 60062");
   });
 
   it("contains complete Zod-validated electrical catalogs", () => {

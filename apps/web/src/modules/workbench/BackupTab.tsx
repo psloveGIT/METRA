@@ -1,6 +1,7 @@
 import { useI18n } from "@core/i18n/useI18n";
 import { MicroLedStatus, ReadoutDisplay, SurfaceCard } from "@core/ui";
 import { getOfflineStorageCounts, type OfflineStorageCounts, useWorkbench } from "@core/workbench";
+import { toPersianDigits } from "@metra/engineering-core";
 import { Download, Upload } from "lucide-react";
 import { type ChangeEvent, useEffect, useState } from "react";
 import { WORKBENCH_COPY } from "./copy";
@@ -80,7 +81,7 @@ export function BackupTab() {
       }
       setImportSuccess(
         isRtl
-          ? `بازیابی انجام شد: ${res.counts?.projects ?? 0} پروژه، ${res.counts?.sheets ?? 0} محاسبه و ${res.counts?.bookmarks ?? 0} نشانک ادغام گردید.`
+          ? `بازیابی انجام شد: ${toPersianDigits(String(res.counts?.projects ?? 0))} پروژه، ${toPersianDigits(String(res.counts?.sheets ?? 0))} محاسبه و ${toPersianDigits(String(res.counts?.bookmarks ?? 0))} نشانک ادغام گردید.`
           : `Imported ${res.counts?.projects ?? 0} project(s), ${res.counts?.sheets ?? 0} calculation(s), and ${res.counts?.bookmarks ?? 0} bookmark(s).`,
       );
     } catch {
@@ -112,31 +113,43 @@ export function BackupTab() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <ReadoutDisplay
             label={isRtl ? "پروژه‌ها" : "Projects"}
-            value={String(projects.length)}
+            value={isRtl ? toPersianDigits(String(projects.length)) : String(projects.length)}
             status="nominal"
             size="sm"
           />
           <ReadoutDisplay
             label={isRtl ? "محاسبات ذخیره‌شده" : "Calculations"}
-            value={String(calculationSheets.length)}
+            value={
+              isRtl
+                ? toPersianDigits(String(calculationSheets.length))
+                : String(calculationSheets.length)
+            }
             status="nominal"
             size="sm"
           />
           <ReadoutDisplay
             label={isRtl ? "نشانک‌ها" : "Bookmarks"}
-            value={String(bookmarks.length)}
+            value={isRtl ? toPersianDigits(String(bookmarks.length)) : String(bookmarks.length)}
             status="nominal"
             size="sm"
           />
           <ReadoutDisplay
             label={isRtl ? "تاریخچه مبدل" : "Converter History"}
-            value={String(counts.conversionHistory)}
+            value={
+              isRtl
+                ? toPersianDigits(String(counts.conversionHistory))
+                : String(counts.conversionHistory)
+            }
             status="idle"
             size="sm"
           />
           <ReadoutDisplay
             label={isRtl ? "سینی مقایسه" : "Compare Tray"}
-            value={String(counts.comparisonItems)}
+            value={
+              isRtl
+                ? toPersianDigits(String(counts.comparisonItems))
+                : String(counts.comparisonItems)
+            }
             status="idle"
             size="sm"
           />

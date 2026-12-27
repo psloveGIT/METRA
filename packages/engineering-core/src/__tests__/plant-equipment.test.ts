@@ -11,6 +11,7 @@ import {
   calculateSlingRigging,
   decodeBearingCode,
   decodeTemaCode,
+  describeBearingSuffix,
   evaluateIso20816Vibration,
 } from "@metra/engineering-core/plant-equipment";
 import { describe, expect, it } from "vitest";
@@ -452,6 +453,15 @@ describe("MOD-09 plant-equipment calculators", () => {
     for (const bad of ["N06625", "N04400", "N10276", "62"]) {
       expect(decodeBearingCode(bad).ok, `Expected ${bad} to be rejected`).toBe(false);
     }
+
+    // QA-109: Bilingual ISO 15 bearing suffix meanings
+    for (const tok of ["2RS", "ZZ", "C3", "ECP", "CC", "W33", "B", "E", "CB", "M", "X"]) {
+      const meaning = describeBearingSuffix(tok);
+      expect(meaning, `Expected meaning for ${tok}`).not.toBeNull();
+      expect(meaning?.en.length).toBeGreaterThan(3);
+      expect(meaning?.fa.length).toBeGreaterThan(3);
+    }
+    expect(describeBearingSuffix("ZZZUNKNOWN")).toBeNull();
 
     // m-01: LMTD Ft < 0.75 warning, Ft < 0.50 rejected, and Q/U -> required Area A
     const ftLow = calculateLmtd({

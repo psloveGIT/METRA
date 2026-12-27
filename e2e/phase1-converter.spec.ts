@@ -140,6 +140,36 @@ test.describe("METRA Phase 1 — MOD-01 Universal Unit Converter E2E", () => {
     const unitTitleCount = await page.locator("table tbody td button[title]").count();
     expect(unitTitleCount).toBe(0);
 
+    // QA-26: Full precision very long readout (10112 bar -> psi) steps font size down without vertical overflow
+    await input.fill("10112");
+    const longReadoutMetrics = await readout
+      .locator('bdi[dir="ltr"]')
+      .first()
+      .evaluate((el) => ({
+        fontSizePx: Number.parseFloat(window.getComputedStyle(el).fontSize),
+        overflowY: window.getComputedStyle(el).overflowY,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+        pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+      }));
+    expect(longReadoutMetrics.fontSizePx).toBeLessThanOrEqual(18);
+    expect(longReadoutMetrics.overflowY).toBe("hidden");
+    expect(longReadoutMetrics.scrollHeight).toBeLessThanOrEqual(
+      longReadoutMetrics.clientHeight + 1,
+    );
+    expect(longReadoutMetrics.pageOverflow).toBe(false);
+
+    // QA-29: Unified source unit dropdown shows symbol + Persian label without JetBrains Mono
+    const sourceSelectMetrics = await page.getByTestId("from-unit-select").evaluate((el) => {
+      const sel = el as HTMLSelectElement;
+      return {
+        fontFamily: window.getComputedStyle(sel).fontFamily.toLowerCase(),
+        firstOptionText: sel.options[0]?.text ?? "",
+      };
+    });
+    expect(sourceSelectMetrics.firstOptionText).toContain("—");
+    expect(sourceSelectMetrics.fontFamily).not.toContain("jetbrains mono");
+
     // Empty input is neutral (no alert, readout shows —); invalid input shows alert without row shift
     const swapBoxBefore = await page.getByTestId("swap-units-button").boundingBox();
     const toSelectBoxBefore = await page.getByTestId("to-unit-select").boundingBox();
@@ -184,7 +214,7 @@ test.describe("METRA Phase 1 — MOD-01 Universal Unit Converter E2E", () => {
     await page.goto("./");
 
     // Dashboard shows active status and 9/9 KPI
-    await expect(page.getByText("9/9")).toBeVisible();
+    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
     await expect(page.getByText("فعال").first()).toBeVisible();
 
     // Open Ctrl+K and convert "25 bar to psi"

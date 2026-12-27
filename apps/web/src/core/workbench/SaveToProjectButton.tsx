@@ -100,8 +100,9 @@ export function SaveToProjectButton({
         type="button"
         data-testid={dataTestId}
         disabled={disabled}
+        aria-disabled={disabled ? "true" : undefined}
         onClick={handleOpen}
-        className={`metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent hover:text-accent text-ink disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1.5 rounded-[var(--radius-control)] font-medium cursor-pointer whitespace-nowrap ${
+        className={`metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent hover:text-accent text-ink disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:text-ink inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-control)] font-medium cursor-pointer whitespace-nowrap ${
           compact ? "px-2.5 py-1 text-[11px]" : "px-3 py-1.5 text-xs"
         }`.trim()}
       >
@@ -230,7 +231,7 @@ export function SaveToProjectButton({
                     onChange={(e) => setNewCode(e.target.value)}
                     placeholder="MTR-PRJ-001"
                     className={`metra-control-border border-border bg-surface rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent ${
-                      hasPersianOrArabic(newCode) ? "" : "font-mono"
+                      hasPersianOrArabic(newCode) ? "" : `font-mono ${isRtl ? "text-right" : ""}`
                     }`.trim()}
                   />
                 </label>

@@ -10,7 +10,14 @@ describe("MOD-07 Reference Wiki Calculators", () => {
       expect(e7018.tensileMpaFormatted).toBe("482.6");
       expect(e7018.positionDigit).toBe("1");
       expect(e7018.coatingDigit).toBe("8");
+      expect(e7018.currentPolarity).toBe("AC / DCEP");
       expect(e7018.suffixes[0]?.token).toBe("1");
+    }
+
+    const e8018B2 = decodeAwsElectrode("E8018-B2");
+    expect(e8018B2.ok).toBe(true);
+    if (e8018B2.ok) {
+      expect(e8018B2.currentPolarity).toBe("DCEP");
     }
 
     const e9018 = decodeAwsElectrode("e9018-b3");
@@ -18,6 +25,7 @@ describe("MOD-07 Reference Wiki Calculators", () => {
     if (e9018.ok) {
       expect(e9018.tensileKsi).toBe("90");
       expect(e9018.tensileMpaFormatted).toBe("620.5");
+      expect(e9018.currentPolarity).toBe("DCEP");
       expect(e9018.suffixes[0]?.token).toBe("B3");
       expect(e9018.suffixes[0]?.meaning.en).toContain("2.25% Cr");
     }
@@ -60,6 +68,7 @@ describe("MOD-07 Reference Wiki Calculators", () => {
     expect(e9018B91.ok).toBe(true);
     if (e9018B91.ok) {
       expect(e9018B91.tensileMpaFormatted).toBe("620.5");
+      expect(e9018B91.currentPolarity).toBe("DCEP");
       expect(e9018B91.suffixes.map((s) => s.token)).toEqual(["B91"]);
     }
 

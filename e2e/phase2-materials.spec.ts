@@ -144,6 +144,10 @@ test.describe("METRA Phase 2 — MOD-02 Materials, Metallurgy & ASTM E140 E2E", 
     await page.getByTestId("open-compare-from-materials").click();
     const drawer = page.getByRole("dialog");
     await expect(drawer).toBeVisible();
+    // QA-35: Wide desktop ComparisonDrawer & localized Persian footer counter (۲ / ۳)
+    const drawerPanelBox = await drawer.locator(".metra-overlay-panel").boundingBox();
+    expect(drawerPanelBox?.width ?? 0).toBeGreaterThanOrEqual(600);
+    await expect(drawer).toContainText("۲ / ۳");
     await expect(drawer).toContainText("AISI 316L");
     await expect(drawer).toContainText("NBR (Nitrile)");
     await drawer.getByRole("checkbox").check();
@@ -215,6 +219,14 @@ test.describe("METRA Phase 2 — MOD-02 Materials, Metallurgy & ASTM E140 E2E", 
     await hInput.fill("30");
     await expect(page.getByTestId("hardness-readout-HV")).toContainText("311");
     await expect(page.getByTestId("hardness-readout-HBW")).toContainText("—");
+    // QA-37 & QA-38: Austenitic UTS caption explains ASTM E140 Tables 2 & 3; matching preset highlighted
+    await expect(page.getByTestId("hardness-readout-utsMpa")).toContainText(
+      /منتشر نشده|Not published/,
+    );
+    await expect(page.getByRole("button", { name: "30 HRC" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
     // Calculators tab: PREN & CE/Pcm + neutral empty inputs
     await page.getByTestId("materials-tab-switcher").getByRole("button", { name: /PREN/ }).click();
@@ -222,6 +234,13 @@ test.describe("METRA Phase 2 — MOD-02 Materials, Metallurgy & ASTM E140 E2E", 
     await expect(page.getByTestId("pren-readout")).toContainText("35.78");
     await page.getByTestId("pren-grade-select").selectOption("super-duplex-2507");
     await expect(page.getByTestId("pren-readout")).toContainText("42.68");
+
+    // QA-40 & QA-41: Manual edit switches dropdown to "custom"; invalid W keeps Save button visible & disabled
+    await page.getByTestId("pren-w-input").fill("545254");
+    await expect(page.getByTestId("pren-grade-select")).toHaveValue("custom");
+    await expect(page.getByTestId("save-calc-pren")).toBeVisible();
+    await expect(page.getByTestId("save-calc-pren")).toHaveAttribute("aria-disabled", "true");
+    await page.getByTestId("pren-w-input").fill("0");
 
     // PREN empty required input is neutral
     await page.getByTestId("pren-cr-input").fill("");
@@ -244,7 +263,7 @@ test.describe("METRA Phase 2 — MOD-02 Materials, Metallurgy & ASTM E140 E2E", 
     page,
   }) => {
     await page.goto("./");
-    await expect(page.getByText("9/9")).toBeVisible();
+    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
 
     const dialog = page.getByRole("dialog");
 
@@ -292,6 +311,7 @@ test.describe("METRA Phase 2 — MOD-02 Materials, Metallurgy & ASTM E140 E2E", 
     await expect(page).toHaveURL(/#\/materials\?grade=aisi-316l/);
     await expect(page.getByTestId("material-detail-modal")).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(page.getByTestId("material-detail-modal")).toHaveCount(0);
 
     // Ctrl+K -> 55 HRC to HBW -> live ASTM E140 readout
     await page.keyboard.press("Control+k");

@@ -13,12 +13,14 @@ import {
 import { SaveToProjectButton } from "@core/workbench";
 import {
   calculateBoltTorque,
+  IMPERIAL_TORQUE_STANDARD_REF,
+  METRIC_TORQUE_STANDARD_REF,
   NUT_FACTOR_PRESETS,
   resolveMetricProofStress,
-  TORQUE_STANDARD_REF,
 } from "@metra/engineering-core/mechanical";
 import {
-  FASTENERS_REF,
+  IMPERIAL_STUDS_REF,
+  METRIC_FASTENERS_REF,
   VALIDATED_IMPERIAL_STUDS,
   VALIDATED_METRIC_FASTENERS,
   VALIDATED_PROPERTY_CLASSES,
@@ -63,6 +65,8 @@ export function FastenersTorqueTab({
   onNutFactorKChange,
 }: FastenersTorqueTabProps) {
   const { t, isRtl } = useI18n();
+  const activeTorqueRef =
+    system === "metric" ? METRIC_TORQUE_STANDARD_REF : IMPERIAL_TORQUE_STANDARD_REF;
 
   const metricBolt = VALIDATED_METRIC_FASTENERS.find((b) => b.size === selectedMetricSize);
   const propClass = VALIDATED_PROPERTY_CLASSES.find(
@@ -131,27 +135,32 @@ export function FastenersTorqueTab({
         id: "size",
         header: isRtl ? "سایز" : "Size",
         nowrap: true,
+        align: "center",
+        widthClass: "w-1/4",
         render: (r) => <TechValue className="font-semibold text-accent">{r.size}</TechValue>,
       },
       {
         id: "p",
         header: isRtl ? "گام (mm)" : "Pitch (mm)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/4",
         render: (r) => <TechValue>{r.pitchMm}</TechValue>,
       },
       {
         id: "as",
         header: "A_s (mm²)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/4",
         render: (r) => <TechValue>{r.stressAreaMm2}</TechValue>,
       },
       {
         id: "af",
         header: isRtl ? "آچارخور s (mm)" : "Hex AF s (mm)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/4",
         render: (r) => <TechValue>{r.acrossFlatsMm}</TechValue>,
       },
     ],
@@ -166,12 +175,16 @@ export function FastenersTorqueTab({
         id: "size",
         header: isRtl ? "سایز (in)" : "Size (in)",
         nowrap: true,
+        align: "center",
+        widthClass: "w-1/4",
         render: (r) => <TechValue className="font-semibold text-accent">{r.sizeIn}</TechValue>,
       },
       {
         id: "series",
         header: isRtl ? "سری رزوه" : "Series",
         nowrap: true,
+        align: "center",
+        widthClass: "w-1/4",
         render: (r) => (
           <TechValue>
             {r.threadSeries} ({r.tpi} TPI)
@@ -182,14 +195,16 @@ export function FastenersTorqueTab({
         id: "dmm",
         header: "d (mm)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/4",
         render: (r) => <TechValue>{r.diameterMm}</TechValue>,
       },
       {
         id: "as",
         header: "A_s (mm²)",
         nowrap: true,
-        align: "end",
+        align: "center",
+        widthClass: "w-1/4",
         render: (r) => <TechValue>{r.stressAreaMm2}</TechValue>,
       },
     ],
@@ -199,7 +214,7 @@ export function FastenersTorqueTab({
   return (
     <div className="flex flex-col gap-4">
       <SurfaceCard
-        code="ISO 898-1"
+        code={system === "metric" ? "ISO 898-1" : "ASME PCC-1"}
         title={
           isRtl
             ? "محاسبه‌گر پیش‌بار و گشتاور بستن پیچ و استادبولت"
@@ -212,7 +227,7 @@ export function FastenersTorqueTab({
         }
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            <StandardBadge refData={TORQUE_STANDARD_REF} />
+            <StandardBadge refData={activeTorqueRef} />
             <SaveToProjectButton
               dataTestId="save-calc-torque"
               disabled={!torqueResult?.ok}
@@ -227,7 +242,7 @@ export function FastenersTorqueTab({
                     en: `Bolt Torque — ${sizeLabel} (${gradeLabel})`,
                   },
                   route: `/mechanical?tab=fasteners`,
-                  standardRefs: [TORQUE_STANDARD_REF],
+                  standardRefs: [activeTorqueRef],
                   inputs: [
                     {
                       label: { fa: "سایز / کلاس", en: "Size / Class" },
@@ -319,13 +334,14 @@ export function FastenersTorqueTab({
                 <select
                   id="bolt-metric-size"
                   data-testid="bolt-metric-size"
+                  dir="ltr"
                   value={selectedMetricSize}
                   onChange={(e) => onMetricSizeChange(e.target.value)}
-                  className="metra-control-border border-border bg-surface text-ink h-10 rounded-[var(--radius-control)] px-3 text-sm font-mono focus:border-accent focus:outline-none"
+                  className="metra-control-border border-border bg-surface text-ink h-10 rounded-[var(--radius-control)] px-3 text-left text-sm font-mono focus:border-accent focus:outline-none"
                 >
                   {VALIDATED_METRIC_FASTENERS.map((b) => (
                     <option key={b.size} value={b.size}>
-                      {b.size} (As={b.stressAreaMm2} mm²)
+                      {`\u2066${b.size} (As=${b.stressAreaMm2} mm²)\u2069`}
                     </option>
                   ))}
                 </select>
@@ -337,9 +353,10 @@ export function FastenersTorqueTab({
                 <select
                   id="bolt-prop-class"
                   data-testid="bolt-prop-class"
+                  dir="ltr"
                   value={selectedPropertyClass}
                   onChange={(e) => onPropertyClassChange(e.target.value)}
-                  className="metra-control-border border-border bg-surface text-ink h-10 rounded-[var(--radius-control)] px-3 text-sm font-mono focus:border-accent focus:outline-none"
+                  className="metra-control-border border-border bg-surface text-ink h-10 rounded-[var(--radius-control)] px-3 text-left text-sm font-mono focus:border-accent focus:outline-none"
                 >
                   {VALIDATED_PROPERTY_CLASSES.map((c) => {
                     const sp = metricBolt
@@ -353,7 +370,7 @@ export function FastenersTorqueTab({
                         : "";
                     return (
                       <option key={c.propertyClass} value={c.propertyClass}>
-                        {c.propertyClass} (Sp={sp} MPa{suffix})
+                        {`\u2066${c.propertyClass} (Sp=${sp} MPa${suffix})\u2069`}
                       </option>
                     );
                   })}
@@ -368,13 +385,15 @@ export function FastenersTorqueTab({
                 </label>
                 <select
                   id="stud-size"
+                  data-testid="stud-size"
+                  dir="ltr"
                   value={selectedStudSize}
                   onChange={(e) => onStudSizeChange(e.target.value)}
-                  className="metra-control-border border-border bg-surface text-ink h-10 rounded-[var(--radius-control)] px-3 text-sm font-mono focus:border-accent focus:outline-none"
+                  className="metra-control-border border-border bg-surface text-ink h-10 rounded-[var(--radius-control)] px-3 text-left text-sm font-mono focus:border-accent focus:outline-none"
                 >
                   {VALIDATED_IMPERIAL_STUDS.map((s) => (
                     <option key={s.sizeIn} value={s.sizeIn}>
-                      {s.sizeIn} {s.threadSeries} (As={s.stressAreaMm2} mm²)
+                      {`\u2066${s.sizeIn} ${s.threadSeries} (As=${s.stressAreaMm2} mm²)\u2069`}
                     </option>
                   ))}
                 </select>
@@ -385,13 +404,15 @@ export function FastenersTorqueTab({
                 </label>
                 <select
                   id="stud-grade"
+                  data-testid="stud-grade"
+                  dir="ltr"
                   value={selectedStudGrade}
                   onChange={(e) => onStudGradeChange(e.target.value)}
-                  className="metra-control-border border-border bg-surface text-ink h-10 rounded-[var(--radius-control)] px-3 text-sm font-mono focus:border-accent focus:outline-none"
+                  className="metra-control-border border-border bg-surface text-ink h-10 rounded-[var(--radius-control)] px-3 text-left text-sm font-mono focus:border-accent focus:outline-none"
                 >
                   {VALIDATED_STUD_MATERIALS.map((m) => (
                     <option key={m.grade} value={m.grade}>
-                      {m.grade}
+                      {`\u2066${m.grade}\u2069`}
                     </option>
                   ))}
                 </select>
@@ -480,7 +501,7 @@ export function FastenersTorqueTab({
           <EngineeringTable
             rows={metricRows}
             columns={metricColumns}
-            standardRef={FASTENERS_REF}
+            standardRef={METRIC_FASTENERS_REF}
             searchPlaceholder={isRtl ? "فیلتر سایز (مثلاً M16)..." : "Filter size (e.g. M16)..."}
             searchTextForRow={(r) => `${r.size} ${r.acrossFlatsMm}`}
           />
@@ -488,7 +509,7 @@ export function FastenersTorqueTab({
           <EngineeringTable
             rows={studRows}
             columns={studColumns}
-            standardRef={FASTENERS_REF}
+            standardRef={IMPERIAL_STUDS_REF}
             searchPlaceholder={isRtl ? "فیلتر سایز (مثلاً 3/4)..." : "Filter size (e.g. 3/4)..."}
             searchTextForRow={(r) => `${r.sizeIn} ${r.threadSeries}`}
           />

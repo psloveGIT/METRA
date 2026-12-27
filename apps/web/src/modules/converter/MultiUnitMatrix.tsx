@@ -106,7 +106,7 @@ export function MultiUnitMatrix({
         header: t(CONVERTER_COPY.matrixColumns.pin),
         align: "center",
         nowrap: true,
-        widthClass: "w-12 shrink-0",
+        widthClass: "w-10 shrink-0",
         render: (row) => (
           <button
             type="button"
@@ -127,8 +127,7 @@ export function MultiUnitMatrix({
       {
         id: "unit",
         header: t(CONVERTER_COPY.matrixColumns.unit),
-        widthClass:
-          "min-w-[11rem] sm:min-w-[14rem] lg:min-w-[11rem] xl:min-w-[11.5rem] 2xl:min-w-[14rem]",
+        widthClass: "w-[10rem] sm:w-[11.5rem] lg:w-[9.5rem] xl:w-[11rem] 2xl:w-[13rem]",
         sortValue: (row) => t(row.unit.name),
         render: (row) => (
           <button
@@ -164,6 +163,7 @@ export function MultiUnitMatrix({
         id: "symbol",
         header: t(CONVERTER_COPY.matrixColumns.symbol),
         nowrap: true,
+        widthClass: "w-[5rem] shrink-0",
         sortValue: (row) => row.unit.symbol,
         render: (row) => (
           <TechValue className="whitespace-nowrap font-semibold text-accent">
@@ -181,9 +181,14 @@ export function MultiUnitMatrix({
           <div
             dir="ltr"
             data-testid={`matrix-value-${row.unit.id}`}
-            className="max-w-[13rem] sm:max-w-[17rem] lg:max-w-[12.5rem] xl:max-w-[12.5rem] 2xl:max-w-[17rem] overflow-x-auto overflow-y-hidden metra-scrollbar text-left whitespace-nowrap py-0.5"
+            title={row.formatted}
+            className={`max-w-[12.5rem] sm:max-w-[16rem] lg:max-w-[13.5rem] xl:max-w-[15rem] 2xl:max-w-[24rem] overflow-hidden text-ellipsis whitespace-nowrap py-0.5 ${
+              isRtl ? "ms-auto text-right" : "text-left"
+            }`.trim()}
           >
-            <TechValue className="whitespace-nowrap font-semibold text-ink">
+            <TechValue
+              className={`whitespace-nowrap font-semibold text-ink ${row.formatted.length > 18 ? "text-xs" : ""}`.trim()}
+            >
               {row.formatted}
             </TechValue>
           </div>
@@ -194,7 +199,7 @@ export function MultiUnitMatrix({
         header: t(CONVERTER_COPY.matrixColumns.copy),
         align: "center",
         nowrap: true,
-        widthClass: "w-14 shrink-0",
+        widthClass: "w-11 shrink-0",
         render: (row) => {
           const isCopied = copiedId === row.unit.id;
           return (

@@ -1,3 +1,4 @@
+import { splitBidiSegments } from "@core/ui/bidi";
 import {
   type BilingualText,
   type CalculationSheet,
@@ -6,6 +7,7 @@ import {
   hasPersianOrArabic,
   ISO_7200_STANDARD_REF,
   type StandardReference,
+  toPersianDigits,
   type WorkbenchProject,
 } from "@metra/engineering-core";
 import { DISCIPLINE_LABELS } from "../copy";
@@ -91,12 +93,11 @@ function formatPdfText(raw: string): string {
   });
 }
 
-function isolateLtrRuns(text: string): string {
+export function isolatePdfLtrRuns(text: string): string {
   if (!hasPersianOrArabic(text)) return text;
-  return text.replace(
-    /[A-Za-z][A-Za-z0-9./:()\-+–—×÷%°²³µΩΔφ₀-₉]*(?:\s+[A-Za-z0-9./:()\-+–—×÷%°²³µΩΔφ₀-₉]+)*/g,
-    (seg) => `\u2066${seg}\u2069`,
-  );
+  return splitBidiSegments(text)
+    .map((seg) => (seg.isLtr ? `\u2066${seg.text}\u2069` : seg.text))
+    .join("");
 }
 
 function pickBiText(text: BilingualText, lang: ReportLanguage): string {
@@ -367,10 +368,15 @@ function drawAlignedText(
   ctx.direction = containsPersian ? "rtl" : "ltr";
   if (align === "right") {
     ctx.textAlign = "right";
-    ctx.fillText(containsPersian ? isolateLtrRuns(formatted) : formatted, xLeft + width, y, width);
+    ctx.fillText(
+      containsPersian ? isolatePdfLtrRuns(formatted) : formatted,
+      xLeft + width,
+      y,
+      width,
+    );
   } else {
     ctx.textAlign = "left";
-    ctx.fillText(containsPersian ? isolateLtrRuns(formatted) : formatted, xLeft, y, width);
+    ctx.fillText(containsPersian ? isolatePdfLtrRuns(formatted) : formatted, xLeft, y, width);
   }
   ctx.restore();
 }
@@ -411,9 +417,9 @@ function drawTitleBlock(
     });
     const pgLabel =
       lang === "fa"
-        ? `صفحه ${pageNum} از ${totalPages}`
+        ? `صفحه ${toPersianDigits(String(pageNum))} از ${toPersianDigits(String(totalPages))}`
         : lang === "both"
-          ? `Page ${pageNum}/${totalPages} · ص ${pageNum}`
+          ? `Page ${pageNum}/${totalPages} · ص ${toPersianDigits(String(pageNum))}`
           : `Page ${pageNum} of ${totalPages}`;
     drawAlignedText(ctx, pgLabel, MARGIN + CONTENT_W - 200, y0 + 28, 184, "right", {
       weight: 600,
@@ -471,7 +477,7 @@ function drawTitleBlock(
       color: "#475569",
     },
   );
-  drawAlignedText(ctx, docNo, MARGIN + CONTENT_W - 256, y0 + 38, 242, "left", {
+  drawAlignedText(ctx, docNo, MARGIN + CONTENT_W - 256, y0 + 38, 242, boxAlign, {
     weight: 700,
     size: 15,
     color: "#0F172A",
@@ -509,14 +515,14 @@ function drawTitleBlock(
     {
       label: biLabel("Revision / Issue Date", "ویرایش / تاریخ صدور", lang),
       value: `${opts.project.revision} · ${issueDate}`,
-      align: "left" as const,
+      align: boxAlign,
       code: true,
     },
     {
       label: biLabel("Language / Page", "زبان / صفحه", lang),
       value:
         lang === "fa"
-          ? `فارسی (RTL) · صفحه ${pageNum} از ${totalPages}`
+          ? `فارسی (RTL) · صفحه ${toPersianDigits(String(pageNum))} از ${toPersianDigits(String(totalPages))}`
           : lang === "both"
             ? `FA+EN · ${pageNum} / ${totalPages}`
             : `EN LTR · Page ${pageNum} of ${totalPages}`,
@@ -589,7 +595,8 @@ function drawSheetCard(
         ? " (cont. / ادامه)"
         : " (cont.)"
     : "";
-  const titleText = `${index + 1}. ${pickBiText(sheet.toolTitle, lang)}${contSuffix}`;
+  const titlePrefix = lang === "fa" ? toPersianDigits(String(index + 1)) : String(index + 1);
+  const titleText = `${titlePrefix}. ${pickBiText(sheet.toolTitle, lang)}${contSuffix}`;
   drawAlignedText(ctx, titleText, MARGIN + 16, y + 12, CONTENT_W - 32, boxAlign, {
     weight: 700,
     size: 17,
@@ -597,7 +604,7 @@ function drawSheetCard(
   });
 
   const stdText = sheet.standardRefs.map((r) => `${r.standard} (${r.edition})`).join(" · ");
-  drawAlignedText(ctx, stdText || "ISO 7200", MARGIN + 16, y + 36, CONTENT_W - 32, "left", {
+  drawAlignedText(ctx, stdText || "ISO 7200", MARGIN + 16, y + 36, CONTENT_W - 32, boxAlign, {
     weight: 500,
     size: 12,
     color: "#0052CC",
@@ -606,10 +613,15 @@ function drawSheetCard(
 
   // 2-column Inputs | Results tables (mirrored in FA RTL so Inputs sit on RIGHT, Results on LEFT)
   const ty = y + 58;
-  const halfW = (CONTENT_W - 24) / 2;
+  const COL_GAP = 24;
+  const halfW = (CONTENT_W - 24 - COL_GAP) / 2;
   const drawMiniTable = (tx: number, heading: string, fields: CalculationSheet["inputs"]) => {
+    const boxH = 28 + Math.max(fields.length, 1) * 30;
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(tx, ty + 8, halfW, boxH);
     ctx.fillStyle = "#F8FAFC";
-    ctx.fillRect(tx, ty + 8, halfW, 28);
+    ctx.fillRect(tx + 1, ty + 9, halfW - 2, 27);
     drawAlignedText(ctx, heading, tx + 10, ty + 14, halfW - 20, boxAlign, {
       weight: 700,
       size: 13,
@@ -621,7 +633,7 @@ function drawSheetCard(
       const ry = ty + 36 + r * 30;
       if (f.highlight) {
         ctx.fillStyle = "#EFF6FF";
-        ctx.fillRect(tx, ry, halfW, 28);
+        ctx.fillRect(tx + 1, ry, halfW - 2, 28);
       }
       ctx.strokeStyle = "#E2E8F0";
       ctx.lineWidth = 1;
@@ -669,8 +681,15 @@ function drawSheetCard(
     }
   };
 
-  const inputsX = isRtl ? MARGIN + 16 + halfW : MARGIN + 8;
-  const outputsX = isRtl ? MARGIN + 8 : MARGIN + 16 + halfW;
+  const inputsX = isRtl ? MARGIN + 12 + halfW + COL_GAP : MARGIN + 12;
+  const outputsX = isRtl ? MARGIN + 12 : MARGIN + 12 + halfW + COL_GAP;
+  const maxBoxH = 28 + Math.max(sheet.inputs.length, sheet.outputs.length, 1) * 30;
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(MARGIN + 12 + halfW + COL_GAP / 2, ty + 8);
+  ctx.lineTo(MARGIN + 12 + halfW + COL_GAP / 2, ty + 8 + maxBoxH);
+  ctx.stroke();
   drawMiniTable(inputsX, biLabel("Inputs", "ورودی‌ها", lang), sheet.inputs);
   drawMiniTable(outputsX, biLabel("Results", "نتایج محاسبه", lang), sheet.outputs);
 

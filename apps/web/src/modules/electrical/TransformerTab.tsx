@@ -12,7 +12,7 @@ import {
   evaluateTransformerParallel,
   type TransformerVectorGroup,
 } from "@metra/engineering-core/electrical";
-import { POWER_REF, VALIDATED_VECTOR_GROUPS } from "@metra/standards-data/electrical";
+import { TRANSFORMER_REF, VALIDATED_VECTOR_GROUPS } from "@metra/standards-data/electrical";
 import { useMemo } from "react";
 import { TransformerVectorClockSvg } from "./TransformerVectorClockSvg";
 
@@ -24,6 +24,20 @@ export interface TransformerTabProps {
 }
 
 type IndexedVg = TransformerVectorGroup & { readonly id: string };
+
+function formatClockShift(clockNumber: number, phaseShiftDeg: number, isRtl: boolean): string {
+  if (clockNumber === 0) {
+    return isRtl ? "0h (0° هم‌فاز)" : "0h (0° in-phase)";
+  }
+  if (clockNumber === 11) {
+    return isRtl
+      ? `11h (${phaseShiftDeg}° تأخر / +30° تقدم)`
+      : `11h (${phaseShiftDeg}° lag / +30° lead)`;
+  }
+  return isRtl
+    ? `${clockNumber}h (${phaseShiftDeg}° تأخر)`
+    : `${clockNumber}h (${phaseShiftDeg}° lag)`;
+}
 
 export function TransformerTab({
   selectedCode,
@@ -67,13 +81,14 @@ export function TransformerTab({
         header: isRtl ? "ساعت" : "Clock",
         align: "center",
         nowrap: true,
-        render: (r) => (
-          <TechValue>
-            {r.clockNumber === 11
-              ? `${r.clockNumber}h (${r.phaseShiftDeg}° / +30° lead)`
-              : `${r.clockNumber}h (${r.phaseShiftDeg}°)`}
-          </TechValue>
-        ),
+        render: (r) =>
+          isRtl ? (
+            <span className="tabular-nums text-xs">
+              {renderBidiProse(formatClockShift(r.clockNumber, r.phaseShiftDeg, true), true)}
+            </span>
+          ) : (
+            <TechValue>{formatClockShift(r.clockNumber, r.phaseShiftDeg, false)}</TechValue>
+          ),
       },
       {
         id: "group",
@@ -116,7 +131,7 @@ export function TransformerTab({
             ? "بررسی زاویه اختلاف فاز و سازگاری اتصال موازی (Parallel Operation)"
             : "Inspect angular phase displacement and parallel-operation group compatibility"
         }
-        headerAction={<StandardBadge refData={POWER_REF} />}
+        headerAction={<StandardBadge refData={TRANSFORMER_REF} />}
       >
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 items-center">
           <div className="flex flex-col gap-4">
@@ -223,7 +238,7 @@ export function TransformerTab({
         title={
           isRtl ? "فهرست گروه‌های برداری استاندارد IEC 60076-1" : "IEC 60076-1 Vector Group Matrix"
         }
-        headerAction={<StandardBadge refData={POWER_REF} />}
+        headerAction={<StandardBadge refData={TRANSFORMER_REF} />}
       >
         <EngineeringTable
           rows={rows}
@@ -231,7 +246,6 @@ export function TransformerTab({
           searchTextForRow={(r) =>
             `${r.code} ${r.parallelGroup} ${r.application.en} ${r.application.fa}`
           }
-          standardRef={POWER_REF}
         />
       </SurfaceCard>
     </div>

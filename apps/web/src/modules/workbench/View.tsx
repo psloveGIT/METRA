@@ -54,11 +54,6 @@ export default function WorkbenchModuleView() {
           title={t(WORKBENCH_COPY.header.title)}
           subtitle={t(WORKBENCH_COPY.header.subtitle)}
           calibrationTicks
-          headerAction={
-            <span className="metra-border rounded-md border-border bg-surface-elevated px-2.5 py-1 text-[11px] font-semibold tracking-wider text-ink-muted">
-              {t(WORKBENCH_COPY.header.badge)}
-            </span>
-          }
         >
           <div
             className="flex flex-wrap items-center gap-2"
@@ -70,6 +65,7 @@ export default function WorkbenchModuleView() {
 
         <SegmentedControl
           ariaLabel="MOD-08 Workbench"
+          gridClassName="grid-cols-2 sm:grid-cols-4"
           value={activeTab}
           onChange={(v) => setActiveTab(v as WorkbenchTabId)}
           options={VALID_TABS.map((id) => ({

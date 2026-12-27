@@ -5,15 +5,44 @@ import type {
   NemaIpCrossRef,
 } from "@metra/engineering-core/instrumentation";
 
-export const STANDARD_REF = defineStandardRef({
-  standard: "IEC 60529 / IEC 62262 / NEMA 250",
-  edition: "2013 / 2021 / 2020",
+export const IP_REF = defineStandardRef({
+  standard: "IEC 60529",
+  edition: "2013",
   publisher: "IEC",
-  clause: "Degrees of Protection (IP00–IP69K), IK00–IK10 & NEMA 250 Matrix",
+  clause: "Degrees of Protection Provided by Enclosures (IP00–IP69K)",
+  clauseFa: "درجه حفاظت محفظه‌ها در برابر اجسام جامد و آب (IP00 تا IP69K)",
   notes:
-    "Full IEC 60529 solid/liquid/letter codes, IEC 62262 mechanical impact ratings, and approximate NEMA 250 cross-reference with explicit non-equivalence disclaimer.",
+    "Full IEC 60529 solid-object, water-ingress, additional access letter (A–D), and supplementary letter (H/M/S/W) codes.",
+  notesFa:
+    "کدهای کامل IEC 60529 شامل رقم اجسام جامد، رقم نفوذ آب، حروف اضافی (A–D) و حروف تکمیلی (H/M/S/W).",
   verifiedByTest: true,
 });
+
+export const IK_REF = defineStandardRef({
+  standard: "IEC 62262",
+  edition: "2021",
+  publisher: "IEC",
+  clause: "Degrees of Protection Against External Mechanical Impacts (IK00–IK10)",
+  clauseFa: "درجه حفاظت محفظه در برابر ضربات مکانیکی خارجی (IK00 تا IK10)",
+  notes: "Defines impact energy (0–20 J), striker mass, and drop height test requirements.",
+  notesFa: "تعریف انرژی ضربه (۰ تا ۲۰ ژول)، جرم چکش و ارتفاع سقوط در آزمون مقاومت مکانیکی.",
+  verifiedByTest: true,
+});
+
+export const NEMA_250_REF = defineStandardRef({
+  standard: "NEMA 250",
+  edition: "2020",
+  publisher: "NEMA",
+  clause: "Enclosures for Electrical Equipment — Approximate NEMA → IP Cross-Reference",
+  clauseFa: "محفظه‌های تجهیزات الکتریکی — مقایسه تقریبی NEMA به IP",
+  notes:
+    "Approximate one-way NEMA → IP reference. NEMA 250 additionally covers corrosion, icing, oil/coolant seepage, and gasket aging.",
+  notesFa:
+    "مقایسه تقریبی یک‌طرفه از NEMA به IP؛ استاندارد NEMA 250 موارد خوردگی، یخ‌زدگی خارجی و نفوذ روغن را نیز پوشش می‌دهد.",
+  verifiedByTest: true,
+});
+
+export const STANDARD_REF = IP_REF;
 
 export const NEMA_DISCLAIMER = {
   en: "NEMA 250 tests additional factors not covered by IEC 60529 (corrosion resistance, external icing, oil/coolant seepage, gasket aging, and constructional strength). Conversion is approximate NEMA → IP only, never strictly IP → NEMA.",

@@ -6,15 +6,46 @@ import type {
   SilLevelSpec,
 } from "@metra/engineering-core/instrumentation";
 
-export const STANDARD_REF = defineStandardRef({
-  standard: "ISA-5.1 / VGB-B 105 (KKS) / IEC 61508 / IEC 61511",
-  edition: "2009 / 2009 / 2010 / 2016",
+export const ISA51_REF = defineStandardRef({
+  standard: "ISA-5.1",
+  edition: "2022",
   publisher: "ISA",
-  clause: "Table 4.1, Power-Plant System/Equipment Keys & SIL 1–4",
+  clause: "Instrumentation Symbols and Identification — Table 4.1",
+  clauseFa: "علائم و حروف شناسایی ابزار دقیق روی نقشه‌های P&ID — جدول 4.1",
   notes:
-    "ISA-5.1 P&ID identification letters, curated VGB KKS power-plant system/equipment keys, and IEC 61508/61511 SIL low/high demand reliability targets.",
+    "ISA-5.1 P&ID identification letters for measured variables, modifiers, readout/passive functions, and active/output functions.",
+  notesFa:
+    "حروف شناسایی تگ‌های ابزار دقیق مطابق ISA-5.1 شامل متغیر فرآیند، اصلاح‌گرها، توابع نمایش/پاسیو و توابع خروجی/اکتیو.",
   verifiedByTest: true,
 });
+
+export const KKS_REF = defineStandardRef({
+  standard: "VGB-B 105 (KKS)",
+  edition: "2009",
+  publisher: "VGB",
+  clause: "Identification System for Power Stations — System & Equipment Keys",
+  clauseFa: "سامانه کدگذاری نیروگاهی KKS — کلید سیستم و تجهیزات",
+  notes:
+    "Curated VGB KKS power-plant function, system (e.g. LBA, LAC), and equipment (e.g. AA, AP, CT) identification keys.",
+  notesFa:
+    "کلیدهای منتخب سیستم‌های فرآیندی (مانند LBA و LAC) و تجهیزات (مانند AA، AP و CT) در سامانه کدگذاری نیروگاهی VGB KKS.",
+  verifiedByTest: true,
+});
+
+export const SIL_REF = defineStandardRef({
+  standard: "IEC 61508 / IEC 61511",
+  edition: "2010 / 2016",
+  publisher: "IEC",
+  clause: "Safety Integrity Levels (SIL 1–4) — PFD_avg, RRF & PFH Targets",
+  clauseFa: "سطوح یکپارچگی ایمنی (SIL 1–4) — اهداف PFD_avg، RRF و PFH",
+  notes:
+    "Low-demand (PFD_avg / RRF) and high-demand/continuous (PFH) reliability targets for safety instrumented functions.",
+  notesFa:
+    "اهداف قابلیت اطمینان در حالت تقاضای کم (PFD_avg / RRF) و تقاضای زیاد/پیوسته (PFH) برای سیستم‌های ابزار دقیق ایمنی (SIS).",
+  verifiedByTest: true,
+});
+
+export const STANDARD_REF = ISA51_REF;
 
 export const ISA51_LETTERS: readonly IsaLetterSpec[] = [
   {

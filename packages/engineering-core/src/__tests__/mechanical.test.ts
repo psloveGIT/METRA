@@ -8,10 +8,14 @@ import {
   calculateIso286Fit,
   calculateSaturatedSteam,
   calculateValveCvKv,
+  DARCY_STANDARD_REF,
   derivePipeGeometry,
+  IMPERIAL_TORQUE_STANDARD_REF,
+  METRIC_TORQUE_STANDARD_REF,
   parseIso286Query,
   resolveMetricProofStress,
   type SteamTableRow,
+  VALVE_CV_STANDARD_REF,
 } from "../calculators/mechanical/index.js";
 import { dec } from "../math/decimal.js";
 
@@ -239,6 +243,28 @@ describe("MOD-03 mechanical engineering calculators", () => {
       expect(oor215.validRangeLabel).toBe(oor250.validRangeLabel);
     }
     expect(calculateSaturatedSteam("temperature", "400", MINI_STEAM_ROWS).ok).toBe(false);
+
+    // QA-52: Simultaneous invalid T/P + invalid dryness fraction x reports BOTH independently
+    const dualErr = calculateSaturatedSteam("temperature", "10415", MINI_STEAM_ROWS, "14111");
+    expect(dualErr.ok).toBe(false);
+    if (!dualErr.ok) {
+      expect(dualErr.valueError).toBe("out-of-range");
+      expect(dualErr.qualityError).toBe("invalid-quality");
+    }
+
+    // QA-44: Split standardRefs are test-verified with exact publishers
+    for (const ref of [
+      DARCY_STANDARD_REF,
+      VALVE_CV_STANDARD_REF,
+      METRIC_TORQUE_STANDARD_REF,
+      IMPERIAL_TORQUE_STANDARD_REF,
+    ]) {
+      expect(ref.verifiedByTest).toBe(true);
+    }
+    expect(DARCY_STANDARD_REF.publisher).toBe("CRANE");
+    expect(VALVE_CV_STANDARD_REF.publisher).toBe("IEC");
+    expect(METRIC_TORQUE_STANDARD_REF.publisher).toBe("ISO");
+    expect(IMPERIAL_TORQUE_STANDARD_REF.publisher).toBe("ASME");
   });
 
   it("calculates VDI 2230 / ISO 898-1 bolt preload and torque including Class 8.8 > M16 step-up", () => {

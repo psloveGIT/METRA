@@ -57,39 +57,78 @@ test.describe("Phase 5 — MOD-06 Coatings & MOD-07 Reference Wiki", () => {
     expect(/[\u0600-\u06FF]/.test((await drawer.innerText()).trim())).toBe(false);
     await page.keyboard.press("Escape");
 
-    // DFT/WFT + Dew Point tab
+    // Switch back to FA to verify QA-89, QA-90, QA-92, QA-93, QA-94 & Companion #17/#18 in RTL
+    await page.getByTestId("locale-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+
+    // DFT/WFT + Dew Point tab (QA-89, QA-90, split ISO 2808 / ASTM D4414 badges)
     await page.getByTestId("coatings-tabs").getByRole("button", { name: /DFT/i }).click();
+    await expect(page.getByText("ضخامت خشک (DFT)").first()).toBeVisible();
+    await expect(page.getByText("ضخامت تر (WFT)").first()).toBeVisible();
+    await expect(page.getByText("ضریب اتلاف (%)")).toBeVisible();
+    await expect(page.getByRole("button", { name: /ASTM D4414/ }).first()).toBeVisible();
     await expect(page.getByTestId("dft-readout-wft")).toContainText("166.7");
     await expect(page.getByTestId("dft-readout-paint")).toContainText("100.00");
     await expect(page.getByTestId("dew-readout-dp")).toContainText("16.70");
-    await expect(page.getByTestId("dew-verdict-badge")).toContainText(/PASS/i);
+    await expect(page.getByTestId("dew-verdict-badge")).toContainText(/مجاز برای رنگ‌آمیزی/);
+    // QA-89: Dew Point verdict card matches adjacent ReadoutDisplay height
+    const dpBox = await page.getByTestId("dew-readout-dp").boundingBox();
+    const dewVerdictBox = await page.getByTestId("dew-verdict-badge").boundingBox();
+    expect(Math.abs((dewVerdictBox?.height ?? 0) - (dpBox?.height ?? 0))).toBeLessThanOrEqual(4);
+
+    // Toggle direction swaps DFT/WFT labels
+    await page.getByTestId("dft-mode-toggle").getByRole("button", { name: "WFT → DFT" }).click();
+    await expect(page.locator("label").filter({ hasText: "ضخامت تر (WFT)" }).first()).toBeVisible();
+    await page.getByTestId("dft-mode-toggle").getByRole("button", { name: "DFT → WFT" }).click();
 
     await page.getByTestId("dew-steel-input").fill("18");
-    await expect(page.getByTestId("dew-verdict-badge")).toContainText(/DO NOT COAT/i);
+    await expect(page.getByTestId("dew-verdict-badge")).toContainText(/غیرمجاز/);
 
     // Neutral empty input
     await page.getByTestId("dft-thickness-input").fill("");
     await expect(page.getByTestId("dft-readout-wft")).toContainText("—");
     await expect(page.locator('[role="alert"]')).toHaveCount(0);
 
-    // Surface Prep & Galvanic Checker
-    await page.getByTestId("coatings-tabs").getByRole("button", { name: /Prep/i }).click();
+    // Surface Prep & Galvanic Checker (QA-89, QA-92, QA-93, ISO 12944-2/5/9 · 2018)
+    await page
+      .getByTestId("coatings-tabs")
+      .getByRole("button", { name: /سطح و خوردگی|Prep/i })
+      .click();
     await expect(page.getByText("SSPC-SP 10").first()).toBeVisible();
     await expect(page.getByText("C5").first()).toBeVisible();
+    const prepMainText = await page.locator("main").innerText();
+    expect(prepMainText).not.toContain("Low / N/A");
+    expect(prepMainText).not.toContain("Pre-clean");
+    expect(prepMainText).toContain("کم / تعریف‌نشده");
+    expect(prepMainText).toContain("پیش‌تمیزکاری");
+    await expect(page.getByRole("button", { name: /ISO 12944-2\/5\/9 · 2018/ })).toBeVisible();
+    await expect(page.getByTestId("save-calc-galvanic")).toBeVisible();
     await expect(page.getByTestId("galvanic-delta-readout")).toContainText("0.63");
+    const galvReadoutBox = await page.getByTestId("galvanic-delta-readout").boundingBox();
+    const galvVerdictBox = await page.getByTestId("galvanic-verdict-badge").boundingBox();
+    expect(
+      Math.abs((galvVerdictBox?.height ?? 0) - (galvReadoutBox?.height ?? 0)),
+    ).toBeLessThanOrEqual(4);
 
-    // Pipe Marking SVG (ASME & DIN)
-    await page.getByTestId("coatings-tabs").getByRole("button", { name: /Pipe/i }).click();
+    // Pipe Marking SVG (ASME & DIN) + contrast ring on black swatch
+    await page
+      .getByTestId("coatings-tabs")
+      .getByRole("button", { name: /رنگ‌بندی لوله|Pipe/i })
+      .click();
     await expect(page.getByTestId("pipe-band-svg")).toBeVisible();
+    await expect(page.getByTestId("pipe-swatch-asme-user-black")).toHaveClass(/ring-1/);
     await page.getByTestId("pipe-marking-toggle").getByRole("button", { name: /DIN/i }).click();
     await expect(page.getByTestId("pipe-band-svg")).toBeVisible();
 
-    // Preservation
+    // Preservation (QA-94 inspection chip in header & full-width detail list)
     await page
       .getByTestId("coatings-tabs")
-      .getByRole("button", { name: /Preservation/i })
+      .getByRole("button", { name: /انبارداری|Preservation/i })
       .click();
     await expect(page.getByText("Class A").first()).toBeVisible();
+    await expect(page.getByTestId("pres-inspection-chip")).toContainText("دوره بازرسی:");
+    await expect(page.getByTestId("pres-detail-list")).toBeVisible();
+    await expect(page.getByRole("button", { name: /ASTM D3951/ }).first()).toBeVisible();
 
     await assertNoMonoPersian(page);
     await assertNoRawSubscripts(page);
@@ -113,7 +152,7 @@ test.describe("Phase 5 — MOD-06 Coatings & MOD-07 Reference Wiki", () => {
     await page.getByRole("searchbox").first().fill("PWHT");
     await expect(page.getByText("PWHT").first()).toBeVisible();
 
-    // Welding AWS decoder
+    // Welding AWS decoder (QA-95 DCEP polarity alignment + QA-98 split badges)
     await page
       .getByTestId("wiki-tabs")
       .getByRole("button", { name: /Welding|جوشکاری/i })
@@ -121,10 +160,16 @@ test.describe("Phase 5 — MOD-06 Coatings & MOD-07 Reference Wiki", () => {
     await expect(page.getByTestId("weld-readout-tensile")).toContainText("482.6");
     await page.getByTestId("weld-electrode-input").fill("E9018-B3");
     await expect(page.getByTestId("weld-readout-tensile")).toContainText("620.5");
+    await expect(page.getByTestId("weld-readout-polarity")).toContainText(/^.*DCEP.*$/);
+    await expect(page.getByTestId("weld-readout-polarity")).not.toContainText("AC /");
+    await expect(page.getByRole("button", { name: /AWS A2\.4/ }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /ISO 2553/ }).first()).toBeVisible();
 
-    // GD&T 14 SVGs + Feature Control Frame SVG across 4 styles & Outdoor AAA
+    // GD&T 14 SVGs + localized Feature Control Frame SVG (QA-99) across 4 styles & Outdoor AAA
     await page.getByTestId("wiki-tabs").getByRole("button", { name: /GD&T/i }).click();
     await expect(page.getByTestId("gdt-fcf-svg")).toBeVisible();
+    await expect(page.getByTestId("gdt-fcf-svg")).toContainText("مبنای ۱");
+    await assertNoMonoPersian(page);
     const gdtSvgs = await page.locator('[data-testid^="gdt-symbol-"]').count();
     expect(gdtSvgs).toBe(14);
     for (const style of ["swiss-precision", "blueprint-cad", "anodized-panel", "prism-glass"]) {
@@ -150,10 +195,13 @@ test.describe("Phase 5 — MOD-06 Coatings & MOD-07 Reference Wiki", () => {
     expect(/[\u0600-\u06FF]/.test((await drawer.innerText()).trim())).toBe(false);
     await page.keyboard.press("Escape");
 
-    // Workshop Tap Drills
+    // Workshop Tap Drills (QA-100: 6 columns in Metric, 7 in UNC)
     await page.getByTestId("wiki-tabs").getByRole("button", { name: /Tap/i }).click();
     await expect(page.getByTestId("tap-readout-drill")).toContainText("8.54");
     await expect(page.getByText("M10 × 1.5").first()).toBeVisible();
+    expect(await page.locator("table thead th").count()).toBe(6);
+    await page.getByTestId("workshop-system-toggle").getByRole("button", { name: /UNC/i }).click();
+    expect(await page.locator("table thead th").count()).toBe(7);
 
     await assertNoMonoPersian(page);
     await assertNoRawSubscripts(page);
@@ -163,7 +211,7 @@ test.describe("Phase 5 — MOD-06 Coatings & MOD-07 Reference Wiki", () => {
     page,
   }) => {
     await page.goto("./");
-    await expect(page.getByText("9/9")).toBeVisible();
+    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
     const dialog = page.getByRole("dialog");
 
     for (const [query, expected] of [

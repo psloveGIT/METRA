@@ -1,26 +1,37 @@
+import { useI18n } from "@core/i18n/useI18n";
+
 export function FeatureControlFrameSvg() {
+  const { isRtl } = useI18n();
   const cells = [
-    { x: 30, w: 58, kind: "position", text: "", label: "Symbol" },
-    { x: 88, w: 96, kind: "tol-mmc", text: "Ø0.10", label: "Tol + Mod" },
-    { x: 184, w: 52, kind: "datum", text: "A", label: "Primary" },
-    { x: 236, w: 52, kind: "datum", text: "B", label: "Secondary" },
-    { x: 288, w: 52, kind: "datum", text: "C", label: "Tertiary" },
+    { x: 24, w: 62, kind: "position", text: "", label: isRtl ? "نماد" : "Symbol" },
+    { x: 86, w: 106, kind: "tol-mmc", text: "Ø0.10", label: isRtl ? "تلرانس + قید" : "Tol + Mod" },
+    { x: 192, w: 68, kind: "datum", text: "A", label: isRtl ? "مبنای ۱" : "Primary" },
+    { x: 260, w: 68, kind: "datum", text: "B", label: isRtl ? "مبنای ۲" : "Secondary" },
+    { x: 328, w: 68, kind: "datum", text: "C", label: isRtl ? "مبنای ۳" : "Tertiary" },
   ] as const;
 
   return (
     <div dir="ltr" className="flex flex-col items-center">
       <svg
-        viewBox="0 0 370 112"
-        className="h-28 w-full max-w-[440px]"
+        viewBox="0 0 420 116"
+        className="h-28 w-full max-w-[480px]"
         role="img"
-        aria-label="ASME Y14.5 Feature Control Frame anatomy diagram"
+        aria-label={
+          isRtl
+            ? "دیاگرام آناتومی کادر کنترل مشخصه ASME Y14.5"
+            : "ASME Y14.5 Feature Control Frame anatomy diagram"
+        }
         data-testid="gdt-fcf-svg"
       >
-        <title>ASME Y14.5 Feature Control Frame Anatomy</title>
+        <title>
+          {isRtl
+            ? "آناتومی کادر کنترل مشخصه ASME Y14.5"
+            : "ASME Y14.5 Feature Control Frame Anatomy"}
+        </title>
         <rect
-          x="30"
+          x="24"
           y="22"
-          width="310"
+          width="372"
           height="46"
           className="metra-svg-frame"
           style={{
@@ -29,7 +40,7 @@ export function FeatureControlFrameSvg() {
           }}
         />
         {cells.map((c, idx) => (
-          <g key={c.label}>
+          <g key={`${c.kind}-${c.x}`}>
             {idx > 0 ? (
               <line
                 x1={c.x}
@@ -42,14 +53,14 @@ export function FeatureControlFrameSvg() {
             ) : null}
             {c.kind === "position" ? (
               <g fill="none" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round">
-                <circle cx="59" cy="45" r="7.5" />
-                <line x1="48" y1="45" x2="70" y2="45" />
-                <line x1="59" y1="34" x2="59" y2="56" />
+                <circle cx="55" cy="45" r="7.5" />
+                <line x1="44" y1="45" x2="66" y2="45" />
+                <line x1="55" y1="34" x2="55" y2="56" />
               </g>
             ) : c.kind === "tol-mmc" ? (
               <g>
                 <text
-                  x="123"
+                  x="124"
                   y="50.5"
                   textAnchor="middle"
                   fill="var(--color-accent)"
@@ -60,7 +71,7 @@ export function FeatureControlFrameSvg() {
                   {c.text}
                 </text>
                 <circle
-                  cx="164"
+                  cx="170"
                   cy="45"
                   r="9"
                   fill="none"
@@ -68,7 +79,7 @@ export function FeatureControlFrameSvg() {
                   strokeWidth="1.8"
                 />
                 <text
-                  x="164"
+                  x="170"
                   y="49"
                   textAnchor="middle"
                   fill="var(--color-accent)"
@@ -103,11 +114,11 @@ export function FeatureControlFrameSvg() {
             />
             <text
               x={c.x + c.w / 2}
-              y="98"
+              y="100"
               textAnchor="middle"
               fill="var(--color-ink-muted)"
-              fontFamily="var(--font-mono)"
-              fontSize="9.5"
+              fontFamily={isRtl ? "var(--font-sans)" : "var(--font-mono)"}
+              fontSize={isRtl ? "10.5" : "9.5"}
               fontWeight="600"
             >
               {c.label}

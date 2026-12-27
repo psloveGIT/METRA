@@ -38,6 +38,8 @@ export function StandardBadge({ refData, compact = false, className = "" }: Stan
   const [guideLoading, setGuideLoading] = useState(false);
   const helpContentId = useId();
   const verified = isVerifiedStandardRef(refData);
+  const displayClause = isRtl && refData.clauseFa ? refData.clauseFa : refData.clause;
+  const displayNotes = isRtl && refData.notesFa ? refData.notesFa : refData.notes;
 
   useEffect(() => {
     if (!open) {
@@ -112,9 +114,7 @@ export function StandardBadge({ refData, compact = false, className = "" }: Stan
               }
             />
           </div>
-          <div
-            className={`grid grid-cols-2 gap-2 ${refData.clause ? "sm:grid-cols-3" : ""}`.trim()}
-          >
+          <div className={`grid grid-cols-2 gap-2 ${displayClause ? "sm:grid-cols-3" : ""}`.trim()}>
             <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2.5 py-2">
               <dt className="text-[11px] text-ink-muted">{t(dict.standardModal.publisher)}</dt>
               <dd className="mt-0.5 font-medium text-ink">
@@ -127,25 +127,32 @@ export function StandardBadge({ refData, compact = false, className = "" }: Stan
                 <TechValue>{refData.edition}</TechValue>
               </dd>
             </div>
-            {refData.clause ? (
+            {displayClause ? (
               <div className="col-span-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2.5 py-2 sm:col-span-1">
                 <dt className="text-[11px] text-ink-muted">{t(dict.standardModal.clause)}</dt>
-                <dd className="mt-0.5 font-medium text-ink">
-                  <TechValue>{refData.clause}</TechValue>
+                <dd className="mt-0.5 font-medium text-ink text-start">
+                  {hasPersianOrArabic(displayClause) ? (
+                    renderBidiProse(displayClause, isRtl)
+                  ) : (
+                    <TechValue className="inline-block text-start">
+                      {renderScientificSymbol(displayClause)}
+                    </TechValue>
+                  )}
                 </dd>
               </div>
             ) : null}
           </div>
-          {refData.notes ? (
+          {displayNotes ? (
             <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2.5 py-2">
               <dt className="text-[11px] text-ink-muted">{t(dict.standardModal.notes)}</dt>
-              <dd
-                dir={hasPersianOrArabic(refData.notes) ? undefined : "ltr"}
-                className={`mt-0.5 text-xs leading-relaxed text-ink ${
-                  hasPersianOrArabic(refData.notes) ? "" : "text-left"
-                }`.trim()}
-              >
-                {refData.notes}
+              <dd className="mt-0.5 text-xs leading-relaxed text-ink text-start">
+                {hasPersianOrArabic(displayNotes) ? (
+                  renderBidiProse(displayNotes, isRtl)
+                ) : (
+                  <bdi dir="ltr" className="inline-block text-start">
+                    {renderScientificSymbol(displayNotes)}
+                  </bdi>
+                )}
               </dd>
             </div>
           ) : null}

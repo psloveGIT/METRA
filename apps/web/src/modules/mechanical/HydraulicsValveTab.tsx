@@ -8,13 +8,14 @@ import {
   UnitInput,
 } from "@core/ui";
 import { SaveToProjectButton } from "@core/workbench";
-import { formatEngineering } from "@metra/engineering-core";
+import { dec, formatEngineering, normalizeNumericInput, tryDec } from "@metra/engineering-core";
 import {
   CV_PER_KV,
   calculateDarcyWeisbach,
   calculateValveCvKv,
-  HYDRAULICS_STANDARD_REF,
+  DARCY_STANDARD_REF,
   PIPE_ROUGHNESS_PRESETS,
+  VALVE_CV_STANDARD_REF,
   type ValveSolveMode,
 } from "@metra/engineering-core/mechanical";
 import { useMemo } from "react";
@@ -145,7 +146,7 @@ export function HydraulicsValveTab({
           }
           headerAction={
             <div className="flex flex-wrap items-center gap-2">
-              <StandardBadge refData={HYDRAULICS_STANDARD_REF} />
+              <StandardBadge refData={DARCY_STANDARD_REF} />
               <SaveToProjectButton
                 dataTestId="save-calc-hydraulics"
                 disabled={!darcyResult?.ok}
@@ -158,7 +159,7 @@ export function HydraulicsValveTab({
                       en: "Darcy–Weisbach Pressure Drop (Crane TP-410)",
                     },
                     route: "/mechanical?tab=hydraulics&sub=darcy",
-                    standardRefs: [HYDRAULICS_STANDARD_REF],
+                    standardRefs: [DARCY_STANDARD_REF],
                     inputs: [
                       {
                         label: { fa: "دبی (Q)", en: "Flow (Q)" },
@@ -226,81 +227,95 @@ export function HydraulicsValveTab({
           }
         >
           <div className="mb-3 flex flex-wrap items-center gap-1.5">
-            {PIPE_ROUGHNESS_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => onDarcyChange({ ...darcy, roughnessMm: preset.roughnessMm })}
-                className="metra-control-border border-border bg-surface-recessed hover:border-accent rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] font-medium metra-transition"
-              >
-                {renderBidiProse(
-                  `${isRtl ? preset.labelFa : preset.labelEn} (${preset.roughnessMm} mm)`,
-                  isRtl,
-                )}
-              </button>
-            ))}
+            {PIPE_ROUGHNESS_PRESETS.map((preset) => {
+              const parsedRoughness = tryDec(normalizeNumericInput(darcy.roughnessMm));
+              const isActive = Boolean(parsedRoughness?.eq(dec(preset.roughnessMm)));
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  data-testid={`roughness-preset-${preset.id}`}
+                  aria-pressed={isActive}
+                  onClick={() => onDarcyChange({ ...darcy, roughnessMm: preset.roughnessMm })}
+                  className={`metra-control-border rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] font-medium metra-transition cursor-pointer ${
+                    isActive
+                      ? "bg-accent text-accent-fg border-accent"
+                      : "border-border bg-surface-recessed text-ink hover:border-accent"
+                  }`.trim()}
+                >
+                  {renderBidiProse(
+                    `${isRtl ? preset.labelFa : preset.labelEn} (${preset.roughnessMm} mm)`,
+                    isRtl,
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 md:items-start">
-            <UnitInput
-              label={isRtl ? "دبی حجمی (Q)" : "Volumetric Flow (Q)"}
-              value={darcy.flowM3PerH}
-              onChange={(raw) => onDarcyChange({ ...darcy, flowM3PerH: raw })}
-              unit="m³/h"
-              placeholder="50"
-              inputTestId="hyd-flow-input"
-              hasError={Boolean(darcyError)}
-            />
-            <UnitInput
-              label={isRtl ? "قطر داخلی لوله (ID)" : "Internal Diameter (ID)"}
-              value={darcy.idMm}
-              onChange={(raw) => onDarcyChange({ ...darcy, idMm: raw, preloadedLabel: "" })}
-              unit="mm"
-              placeholder="102.26"
-              inputTestId="hyd-id-input"
-              hasError={Boolean(darcyError)}
-            />
-            <UnitInput
-              label={isRtl ? "طول معادل لوله (L)" : "Pipe Length (L)"}
-              value={darcy.lengthM}
-              onChange={(raw) => onDarcyChange({ ...darcy, lengthM: raw })}
-              unit="m"
-              placeholder="100"
-              inputTestId="hyd-length-input"
-              hasError={Boolean(darcyError)}
-            />
-            <UnitInput
-              label={isRtl ? "زبری مطلق (ε)" : "Roughness (ε)"}
-              value={darcy.roughnessMm}
-              onChange={(raw) => onDarcyChange({ ...darcy, roughnessMm: raw })}
-              unit="mm"
-              placeholder="0.045"
-              hasError={Boolean(darcyError)}
-            />
-            <UnitInput
-              label={isRtl ? "چگالی سیال (ρ)" : "Fluid Density (ρ)"}
-              value={darcy.densityKgM3}
-              onChange={(raw) => onDarcyChange({ ...darcy, densityKgM3: raw })}
-              unit="kg/m³"
-              placeholder="998.2"
-              hasError={Boolean(darcyError)}
-            />
-            <UnitInput
-              label={isRtl ? "ویسکوزیته دینامیکی (µ)" : "Dynamic Viscosity (µ)"}
-              value={darcy.viscosityCp}
-              onChange={(raw) => onDarcyChange({ ...darcy, viscosityCp: raw })}
-              unit="cP"
-              placeholder="1.002"
-              hasError={Boolean(darcyError)}
-            />
-            <UnitInput
-              label={isRtl ? "افت موضعی (ΣK، اختیاری)" : "Minor Loss (ΣK, optional)"}
-              value={darcy.minorLossK}
-              onChange={(raw) => onDarcyChange({ ...darcy, minorLossK: raw })}
-              placeholder="0"
-              inputTestId="hyd-k-input"
-              hasError={Boolean(darcyError)}
-            />
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 md:items-start">
+              <UnitInput
+                label={isRtl ? "دبی حجمی (Q)" : "Volumetric Flow (Q)"}
+                value={darcy.flowM3PerH}
+                onChange={(raw) => onDarcyChange({ ...darcy, flowM3PerH: raw })}
+                unit="m³/h"
+                placeholder="50"
+                inputTestId="hyd-flow-input"
+                hasError={Boolean(darcyError)}
+              />
+              <UnitInput
+                label={isRtl ? "قطر داخلی لوله (ID)" : "Internal Diameter (ID)"}
+                value={darcy.idMm}
+                onChange={(raw) => onDarcyChange({ ...darcy, idMm: raw, preloadedLabel: "" })}
+                unit="mm"
+                placeholder="102.26"
+                inputTestId="hyd-id-input"
+                hasError={Boolean(darcyError)}
+              />
+              <UnitInput
+                label={isRtl ? "طول معادل لوله (L)" : "Pipe Length (L)"}
+                value={darcy.lengthM}
+                onChange={(raw) => onDarcyChange({ ...darcy, lengthM: raw })}
+                unit="m"
+                placeholder="100"
+                inputTestId="hyd-length-input"
+                hasError={Boolean(darcyError)}
+              />
+              <UnitInput
+                label={isRtl ? "زبری مطلق (ε)" : "Roughness (ε)"}
+                value={darcy.roughnessMm}
+                onChange={(raw) => onDarcyChange({ ...darcy, roughnessMm: raw })}
+                unit="mm"
+                placeholder="0.045"
+                hasError={Boolean(darcyError)}
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-start">
+              <UnitInput
+                label={isRtl ? "چگالی سیال (ρ)" : "Fluid Density (ρ)"}
+                value={darcy.densityKgM3}
+                onChange={(raw) => onDarcyChange({ ...darcy, densityKgM3: raw })}
+                unit="kg/m³"
+                placeholder="998.2"
+                hasError={Boolean(darcyError)}
+              />
+              <UnitInput
+                label={isRtl ? "ویسکوزیته دینامیکی (µ)" : "Dynamic Viscosity (µ)"}
+                value={darcy.viscosityCp}
+                onChange={(raw) => onDarcyChange({ ...darcy, viscosityCp: raw })}
+                unit="cP"
+                placeholder="1.002"
+                hasError={Boolean(darcyError)}
+              />
+              <UnitInput
+                label={isRtl ? "افت موضعی (ΣK، اختیاری)" : "Minor Loss (ΣK, optional)"}
+                value={darcy.minorLossK}
+                onChange={(raw) => onDarcyChange({ ...darcy, minorLossK: raw })}
+                placeholder="0"
+                inputTestId="hyd-k-input"
+                hasError={Boolean(darcyError)}
+              />
+            </div>
           </div>
 
           {darcyError ? (
@@ -387,7 +402,7 @@ export function HydraulicsValveTab({
           }
           headerAction={
             <div className="flex flex-wrap items-center gap-2">
-              <StandardBadge refData={HYDRAULICS_STANDARD_REF} />
+              <StandardBadge refData={VALVE_CV_STANDARD_REF} />
               <SaveToProjectButton
                 dataTestId="save-calc-cv"
                 disabled={!valveResult?.ok}
@@ -400,7 +415,7 @@ export function HydraulicsValveTab({
                       en: "Control Valve Sizing (C_v / K_v)",
                     },
                     route: "/mechanical?tab=hydraulics&sub=valve",
-                    standardRefs: [HYDRAULICS_STANDARD_REF],
+                    standardRefs: [VALVE_CV_STANDARD_REF],
                     inputs: [
                       {
                         label: { fa: "حالت محاسبه", en: "Solve Mode" },
@@ -418,26 +433,28 @@ export function HydraulicsValveTab({
                         label: { fa: "K_v", en: "K_v" },
                         value: valveResult.kvFormatted,
                         unit: "m³/h",
-                        highlight: true,
+                        highlight: valve.mode === "cv-kv",
                         isCode: true,
                       },
                       {
                         label: { fa: "C_v", en: "C_v" },
                         value: valveResult.cvFormatted,
                         unit: "US gpm",
-                        highlight: true,
+                        highlight: valve.mode === "cv-kv",
                         isCode: true,
                       },
                       {
                         label: { fa: "دبی (Q)", en: "Flow (Q)" },
                         value: valveResult.flowM3PerHFormatted,
                         unit: "m³/h",
+                        highlight: valve.mode === "flow",
                         isCode: true,
                       },
                       {
                         label: { fa: "افت فشار (ΔP)", en: "ΔP" },
                         value: valveResult.deltaPBarFormatted,
                         unit: "bar",
+                        highlight: valve.mode === "delta-p",
                         isCode: true,
                       },
                     ],
@@ -516,29 +533,41 @@ export function HydraulicsValveTab({
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <ReadoutDisplay
-              label="K_v (m³/h)"
+              dataTestId="valve-readout-kv"
+              label="K_v"
               value={valveResult?.ok ? valveResult.kvFormatted : "—"}
-              status={valveResult?.ok ? "nominal" : "idle"}
+              unit="m³/h"
+              status={valveResult?.ok && valve.mode === "cv-kv" ? "nominal" : "idle"}
+              className={valveResult?.ok && valve.mode === "cv-kv" ? "border-accent" : ""}
               size="sm"
             />
             <ReadoutDisplay
-              label="C_v (US gpm)"
+              dataTestId="valve-readout-cv"
+              label="C_v"
               value={valveResult?.ok ? valveResult.cvFormatted : "—"}
-              status={valveResult?.ok ? "nominal" : "idle"}
+              unit="US gpm"
+              status={valveResult?.ok && valve.mode === "cv-kv" ? "nominal" : "idle"}
+              className={valveResult?.ok && valve.mode === "cv-kv" ? "border-accent" : ""}
               size="sm"
             />
             <ReadoutDisplay
-              label={isRtl ? "دبی (Flow)" : "Flow Rate"}
+              dataTestId="valve-readout-flow"
+              label={isRtl ? "دبی (Q)" : "Flow Rate (Q)"}
               value={valveResult?.ok ? valveResult.flowM3PerHFormatted : "—"}
               unit="m³/h"
               caption={valveResult?.ok ? `${valveResult.flowGpmFormatted} US gpm` : undefined}
+              status={valveResult?.ok && valve.mode === "flow" ? "nominal" : "idle"}
+              className={valveResult?.ok && valve.mode === "flow" ? "border-accent" : ""}
               size="sm"
             />
             <ReadoutDisplay
-              label={isRtl ? "افت فشار (ΔP)" : "Differential Pressure"}
+              dataTestId="valve-readout-dp"
+              label={isRtl ? "افت فشار (ΔP)" : "Differential Pressure (ΔP)"}
               value={valveResult?.ok ? valveResult.deltaPBarFormatted : "—"}
               unit="bar"
               caption={valveResult?.ok ? `${valveResult.deltaPPsiFormatted} psi` : undefined}
+              status={valveResult?.ok && valve.mode === "delta-p" ? "nominal" : "idle"}
+              className={valveResult?.ok && valve.mode === "delta-p" ? "border-accent" : ""}
               size="sm"
             />
           </div>

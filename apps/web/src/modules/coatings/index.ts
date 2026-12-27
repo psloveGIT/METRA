@@ -5,7 +5,7 @@ import { lazy } from "react";
 
 const STANDARDS = [
   defineStandardRef({
-    standard: "RAL Classic Registry (Industrial Palette)",
+    standard: "RAL Classic Registry",
     edition: "RAL gGmbH Classic",
     publisher: "RAL gGmbH",
     clause: "72 Core Industrial, Safety & Piping Shades",
@@ -61,8 +61,8 @@ const SEARCH_ENTRIES: readonly SearchEntry[] = [
       en: "Coatings, RAL Palette & Corrosion",
     },
     subtitle: {
-      fa: "فاز ۵ • DFT/WFT / ISO 8502-4 / RAL / ISO 8501 / ASTM G82",
-      en: "Phase 5 • DFT/WFT / ISO 8502-4 / RAL / ISO 8501 / ASTM G82",
+      fa: "DFT/WFT / ISO 8502-4 / RAL / ISO 8501 / ASTM G82",
+      en: "DFT/WFT / ISO 8502-4 / RAL / ISO 8501 / ASTM G82",
     },
     keywords: [
       "ral",

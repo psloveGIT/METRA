@@ -6,8 +6,11 @@ export const STANDARD_REF = defineStandardRef({
   edition: "RAL gGmbH Classic",
   publisher: "RAL gGmbH",
   clause: "72 Core Industrial, Safety, Switchgear & Piping Shades (of 213 Classic Colors)",
+  clauseFa: "۷۲ رنگ پرکاربرد صنعتی، ایمنی، تابلو برق و لوله‌کشی (از ۲۱۳ رنگ کلاسیک)",
   notes:
     "Official RAL Classic code designations with approximate sRGB conversions for screen preview. Always verify procurement shades against an official physical RAL K7/K5 fan deck.",
+  notesFa:
+    "کدهای رسمی RAL Classic همراه با معادل تقریبی sRGB برای نمایشگر. برای خرید و کنترل کیفیت حتماً از کالیته فیزیکی RAL K7/K5 استفاده کنید.",
   verifiedByTest: true,
 });
 

@@ -118,6 +118,10 @@ export const MATERIALS_COPY = {
       fa: "در این سطح سختی تعریف نشده است",
       en: "Outside scale domain at this level",
     },
+    utsNotPublishedAustenitic: {
+      fa: "برای فولاد آستنیتی منتشر نشده است (جداول ۲ و ۳ ASTM E140)",
+      en: "Not published for austenitic stainless (ASTM E140 Tables 2 & 3)",
+    },
     readoutLabels: {
       HRC: { fa: "راکول C", en: "Rockwell C" },
       HRB: { fa: "راکول B", en: "Rockwell B" },
@@ -145,6 +149,11 @@ export const MATERIALS_COPY = {
       en: "Typical nominal midpoint preset — enter actual MTC or spec min/max values for qualification.",
     },
     selectGradePlaceholder: { fa: "انتخاب گرید...", en: "Select a grade..." },
+    customGradeOption: { fa: "ترکیب سفارشی (دستی)", en: "Custom composition (manual)" },
+    prenBandsTitle: {
+      fa: "رده‌های مرجع خوردگی حفره‌ای (PREN)",
+      en: "PREN Pitting Resistance Reference Bands",
+    },
     formulaLabel: { fa: "رابطه استاندارد", en: "Standard Formula" },
     invalidChemistry: {
       fa: "مقادیر درصدی نامعتبر یا منفی هستند (مجموع نباید از 100% بیشتر شود).",

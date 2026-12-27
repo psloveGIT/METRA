@@ -5,9 +5,24 @@ export const STANDARD_REF = defineStandardRef({
   standard: "IEC 60062",
   edition: "2016",
   publisher: "IEC",
-  clause: "Tables 3, 4 & EIA-96 1% SMD Marking Codes",
+  clause: "Tables 3 & 4 — Resistor Color Bands & SMD Marking Codes",
+  clauseFa: "جداول 3 و 4 — کد رنگی مقاومت و نشانه‌گذاری SMD",
   notes:
-    "Official resistor band color digits, multipliers, tolerances, TCR values, and full 96-entry E96 SMD marking table.",
+    "Official resistor band color digits, multipliers, tolerances, and TCR values per IEC 60062:2016.",
+  notesFa: "ارقام، ضرایب، تلرانس‌ها و ضریب دمایی (TCR) نوارهای رنگی مقاومت مطابق IEC 60062:2016.",
+  verifiedByTest: true,
+});
+
+export const EIA96_REF = defineStandardRef({
+  standard: "EIA-96",
+  edition: "1998",
+  publisher: "EIA",
+  clause: "Complete 96-Entry E96 Base Value & Multiplier Code Table",
+  clauseFa: "جدول کامل ۹۶ تایی مقادیر پایه و حروف ضریب سری E96 (دقت ۱٪)",
+  notes:
+    "Full 96-entry E96 1% SMD base code lookup (01–96) paired with decade multiplier letters (Z, Y/R, X/S, A–F).",
+  notesFa:
+    "جدول کامل ۹۶ مقدار پایه سری E96 با تلرانس ۱٪ (کدهای 01 تا 96) همراه با حروف ضریب ده‌دهی (Z تا F).",
   verifiedByTest: true,
 });
 

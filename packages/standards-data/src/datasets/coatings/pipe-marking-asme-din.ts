@@ -10,7 +10,10 @@ export const STANDARD_REF = defineStandardRef({
   edition: "2020",
   publisher: "ASME",
   clause: "Scheme for the Identification of Piping Systems (Tables 1, 2 & 3)",
+  clauseFa: "سامانه شناسایی و رنگ‌بندی خطوط لوله (جداول 1، 2 و 3)",
   notes: "Color schemes (incl. 2020 oxidizing yellow/black) and OD-based label sizing rules.",
+  notesFa:
+    "الگوهای رنگ سیالات (شامل سیالات اکسیدکننده زرد/مشکی در ویرایش 2020) و جدول ابعاد برچسب و ارتفاع حروف.",
   verifiedByTest: true,
 });
 
@@ -19,7 +22,9 @@ export const DIN_PIPE_REF = defineStandardRef({
   edition: "2018",
   publisher: "DIN",
   clause: "Identification of Pipelines According to the Fluid Conveyed",
+  clauseFa: "شناسایی خطوط لوله بر اساس سیال عبوری (گروه‌های 0 تا 9)",
   notes: "German/European RAL Classic color group coding for industrial plant pipelines.",
+  notesFa: "کدگذاری رنگ مبتنی بر RAL Classic برای شناسایی خطوط لوله در تأسیسات صنعتی اروپا.",
   verifiedByTest: true,
 });
 

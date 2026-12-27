@@ -23,38 +23,51 @@ const VALID_CATS: readonly GdtCategory[] = ["form", "profile", "orientation", "l
 
 const HEADER_STANDARDS = [
   defineStandardRef({
-    standard: "ISO/IEC Directives, Part 2",
+    standard: "ISO/IEC Dir. 2",
     edition: "9th Ed. (2021)",
     publisher: "ISO",
-    clause: "35-Body Encyclopedia & Glossary",
+    clause: "37-Body Encyclopedia & Glossary",
+    clauseFa: "دانشنامه ۳۷ نهاد استاندارد و واژه‌نامه مهندسی",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "AWS D1.1 / A5.1 / ISO 2553",
-    edition: "2020 / 2012 / 2019",
+    standard: "AWS D1.1",
+    edition: "2020",
     publisher: "AWS",
     clause: "Welding Symbols & Electrodes",
+    clauseFa: "علائم جوشکاری و الکترودهای روکش‌دار",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "ASME Y14.5 / ISO 1101",
-    edition: "2018 / 2017",
+    standard: "ASME Y14.5",
+    edition: "2018",
     publisher: "ASME",
     clause: "14 GD&T Characteristics",
+    clauseFa: "۱۴ مشخصه تلرانس هندسی GD&T",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "ISO 9712 / ASME Sec. V",
-    edition: "2022 / 2023",
+    standard: "ISO 9712",
+    edition: "2022",
     publisher: "ISO",
-    clause: "NDT Methods & Levels",
+    clause: "NDT Methods & Levels 1–3",
+    clauseFa: "روش‌ها و سطوح گواهینامه آزمون غیرمخرب",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "ISO 261 / ISO 273 / ASME B1.1",
-    edition: "1998 / 1979 / 2019",
+    standard: "ISO 261",
+    edition: "1998",
     publisher: "ISO",
-    clause: "Tap Drills & Clearance Holes",
+    clause: "Metric Threads & Tap Drills",
+    clauseFa: "رزوه‌های متریک و مته قلاویز",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "ASME B1.1",
+    edition: "2019",
+    publisher: "ASME",
+    clause: "Unified Inch Screw Threads (UNC)",
+    clauseFa: "رزوه‌های اینچی یکپارچه (UNC)",
     verifiedByTest: true,
   }),
 ] as const;
@@ -130,9 +143,9 @@ export default function ReferenceWikiView() {
         subtitle={t(WIKI_COPY.header.subtitle)}
         calibrationTicks
       >
-        <div className="flex flex-wrap items-center gap-2" data-testid="wiki-standards-strip">
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="wiki-standards-strip">
           {HEADER_STANDARDS.map((ref) => (
-            <StandardBadge key={ref.standard} refData={ref} />
+            <StandardBadge key={ref.standard} refData={ref} compact />
           ))}
         </div>
       </SurfaceCard>

@@ -248,8 +248,8 @@ export const TRANSLATIONS: TranslationDictionary = {
   },
   dashboard: {
     heroEyebrow: {
-      fa: "فاز ۶ · نسخه ۱.۰ — هر ۹ ماژول فعال: هسته، مبدل، مواد، مکانیک، ابزار دقیق، برق، پوشش/RAL، دانشنامه، تجهیزات نیروگاهی و میزکار PDF",
-      en: "PHASE 6 · v1.0 — ALL 9 MODULES ACTIVE: CORE, CONVERTER, MATERIALS, MECHANICAL, E&I, COATINGS/RAL, WIKI, PLANT EQUIPMENT & PDF WORKBENCH",
+      fa: "نسخه ۱.۰ · ۹/۹ ماژول فعال",
+      en: "v1.0 · 9/9 Modules Active",
     },
     heroTitle: {
       fa: "میزکار مهندسی مبتنی بر استانداردهای معتبر و محاسبات دقیق",
@@ -261,7 +261,7 @@ export const TRANSLATIONS: TranslationDictionary = {
     },
     quickStyleSwitch: { fa: "تغییر آنی سبک بصری", en: "Live Style Switcher" },
     kpiModules: { fa: "ماژول‌های ثبت‌شده", en: "Registered Modules" },
-    kpiDatasets: { fa: "دیتاست استاندارد", en: "Verified Datasets" },
+    kpiDatasets: { fa: "استاندارد تاییدشده", en: "Verified Standards" },
     kpiStyles: { fa: "سبک‌های بصری", en: "Signature Styles" },
     kpiExternal: { fa: "درخواست خارجی CDN", en: "External Requests" },
     moduleGridTitle: {

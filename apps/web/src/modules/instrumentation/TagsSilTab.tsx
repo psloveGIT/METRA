@@ -19,7 +19,9 @@ import {
   findIsaLetter,
   findKksEquipment,
   findKksSystem,
-  TAGS_REF,
+  ISA51_REF,
+  KKS_REF,
+  SIL_REF,
   VALIDATED_ISA51_LETTERS,
   VALIDATED_SIL_LEVELS,
 } from "@metra/standards-data/instrumentation";
@@ -37,6 +39,23 @@ export interface TagsSilTabProps {
 }
 
 type IndexedIsa = IsaLetterSpec & { readonly id: string };
+
+function renderLocalizedRange(rangeText: string, isRtl: boolean) {
+  if (!isRtl) {
+    return <TechValue>{rangeText}</TechValue>;
+  }
+  const parts = rangeText.split(/\s+to\s+/);
+  if (parts.length !== 2 || !parts[0] || !parts[1]) {
+    return <TechValue>{rangeText}</TechValue>;
+  }
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+      <TechValue>{parts[0]}</TechValue>
+      <span className="text-ink-muted">تا</span>
+      <TechValue>{parts[1]}</TechValue>
+    </span>
+  );
+}
 
 export function TagsSilTab({ form, onChange }: TagsSilTabProps) {
   const { t, isRtl } = useI18n();
@@ -62,17 +81,20 @@ export function TagsSilTab({ form, onChange }: TagsSilTabProps) {
         id: "letter",
         header: isRtl ? "حرف" : "Letter",
         nowrap: true,
+        widthClass: "w-[10%]",
         sortValue: (r) => r.letter,
         render: (r) => <TechValue className="font-bold text-accent">{r.letter}</TechValue>,
       },
       {
         id: "first",
         header: isRtl ? "حرف اول (متغیر)" : "1st Letter (Variable)",
+        widthClass: "w-[30%]",
         render: (r) => <span>{renderBidiProse(t(r.firstMeaning), isRtl)}</span>,
       },
       {
         id: "readout",
         header: isRtl ? "تابع نمایش/پاسیو" : "Readout / Passive",
+        widthClass: "w-[30%]",
         render: (r) => (
           <span className="text-ink-muted">
             {r.readoutFunction ? renderBidiProse(t(r.readoutFunction), isRtl) : "—"}
@@ -82,6 +104,7 @@ export function TagsSilTab({ form, onChange }: TagsSilTabProps) {
       {
         id: "output",
         header: isRtl ? "تابع خروجی/اکتیو" : "Output / Active",
+        widthClass: "w-[30%]",
         render: (r) => (
           <span className="text-ink-muted">
             {r.outputFunction ? renderBidiProse(t(r.outputFunction), isRtl) : "—"}
@@ -101,7 +124,7 @@ export function TagsSilTab({ form, onChange }: TagsSilTabProps) {
         <SurfaceCard
           code="ISA-5.1"
           title={t(copy.isaTitle)}
-          headerAction={<StandardBadge refData={TAGS_REF} />}
+          headerAction={<StandardBadge refData={ISA51_REF} />}
         >
           <UnitInput
             inputTestId="inst-isa-input"
@@ -183,7 +206,7 @@ export function TagsSilTab({ form, onChange }: TagsSilTabProps) {
         <SurfaceCard
           code="KKS"
           title={t(copy.kksTitle)}
-          headerAction={<StandardBadge refData={TAGS_REF} />}
+          headerAction={<StandardBadge refData={KKS_REF} />}
         >
           <UnitInput
             inputTestId="inst-kks-input"
@@ -231,21 +254,21 @@ export function TagsSilTab({ form, onChange }: TagsSilTabProps) {
       <SurfaceCard
         code="IEC 61508"
         title={t(copy.silTitle)}
-        headerAction={<StandardBadge refData={TAGS_REF} />}
+        headerAction={<StandardBadge refData={SIL_REF} />}
       >
         <div className="overflow-x-auto metra-scrollbar rounded-[var(--radius-control)] metra-border border-border">
-          <table className="w-full min-w-[560px] text-xs">
+          <table className="w-full min-w-[560px] table-fixed text-xs">
             <thead className="bg-surface-recessed text-ink-muted metra-border-b border-border">
               <tr>
-                <th className="px-3 py-2 text-start font-medium">SIL</th>
-                <th className="px-3 py-2 text-start font-medium">
+                <th className="w-[10%] px-3 py-2 text-start font-medium">SIL</th>
+                <th className="w-[18%] px-3 py-2 text-start font-medium">
                   {renderBidiProse(isRtl ? "میانگین PFD_avg" : "PFD_avg (Low Demand)", isRtl)}
                 </th>
-                <th className="px-3 py-2 text-start font-medium">RRF</th>
-                <th className="px-3 py-2 text-start font-medium">
+                <th className="w-[16%] px-3 py-2 text-start font-medium">RRF</th>
+                <th className="w-[20%] px-3 py-2 text-start font-medium">
                   {renderBidiProse(isRtl ? "نرخ PFH (1/h)" : "PFH (High Demand, 1/h)", isRtl)}
                 </th>
-                <th className="px-3 py-2 text-start font-medium">
+                <th className="w-[36%] px-3 py-2 text-start font-medium">
                   {isRtl ? "معماری متداول" : "Typical Architecture"}
                 </th>
               </tr>
@@ -256,15 +279,9 @@ export function TagsSilTab({ form, onChange }: TagsSilTabProps) {
                   <td className="px-3 py-2">
                     <TechValue className="font-bold text-accent">{row.sil}</TechValue>
                   </td>
-                  <td className="px-3 py-2">
-                    <TechValue>{row.pfdAvgRange}</TechValue>
-                  </td>
-                  <td className="px-3 py-2">
-                    <TechValue>{row.rrfRange}</TechValue>
-                  </td>
-                  <td className="px-3 py-2">
-                    <TechValue>{row.pfhRange}</TechValue>
-                  </td>
+                  <td className="px-3 py-2">{renderLocalizedRange(row.pfdAvgRange, isRtl)}</td>
+                  <td className="px-3 py-2">{renderLocalizedRange(row.rrfRange, isRtl)}</td>
+                  <td className="px-3 py-2">{renderLocalizedRange(row.pfhRange, isRtl)}</td>
                   <td className="px-3 py-2 text-ink-muted">
                     {renderBidiProse(t(row.architectureNote), isRtl)}
                   </td>
@@ -278,7 +295,7 @@ export function TagsSilTab({ form, onChange }: TagsSilTabProps) {
       <SurfaceCard
         code="ISA-TBL"
         title={t(copy.isaTableTitle)}
-        headerAction={<StandardBadge refData={TAGS_REF} />}
+        headerAction={<StandardBadge refData={ISA51_REF} />}
       >
         <EngineeringTable
           rows={isaRows}
@@ -286,7 +303,6 @@ export function TagsSilTab({ form, onChange }: TagsSilTabProps) {
           searchTextForRow={(r) =>
             `${r.letter} ${r.firstMeaning.en} ${r.firstMeaning.fa} ${r.readoutFunction?.en ?? ""} ${r.outputFunction?.en ?? ""}`
           }
-          standardRef={TAGS_REF}
         />
       </SurfaceCard>
     </div>

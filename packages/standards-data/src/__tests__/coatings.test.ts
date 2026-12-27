@@ -1,12 +1,14 @@
 import { LAZY_DATASET_IDS } from "@metra/standards-data";
 import {
   ASME_PIPE_REF,
+  ASTM_D3951_REF,
   CORROSION_REF,
   DIN_PIPE_REF,
   findRalColor,
   GALVANIC_REF,
   PRESERVATION_REF,
   RAL_REF,
+  SSPC_NACE_PREP_REF,
   SURFACE_PREP_REF,
   VALIDATED_ASME_PIPE_MARKING,
   VALIDATED_ASME_PIPE_SIZES,
@@ -26,9 +28,11 @@ describe("MOD-06 Coatings Lazy Datasets", () => {
     for (const ref of [
       RAL_REF,
       SURFACE_PREP_REF,
+      SSPC_NACE_PREP_REF,
       CORROSION_REF,
       GALVANIC_REF,
       PRESERVATION_REF,
+      ASTM_D3951_REF,
       ASME_PIPE_REF,
       DIN_PIPE_REF,
     ]) {
@@ -87,8 +91,20 @@ describe("MOD-06 Coatings Lazy Datasets", () => {
     expect(grp9?.ralCode).toBe("RAL 9005");
     expect(grp9?.bgHex).toBe("#0A0A0A");
 
-    expect(PRESERVATION_REF.standard).toContain("IPS-G-GN-200");
-    expect(CORROSION_REF.standard).toContain("12944-9");
+    expect(PRESERVATION_REF.standard).toBe("IPS-G-GN-200");
+    expect(ASTM_D3951_REF.standard).toBe("ASTM D3951");
+    expect(SURFACE_PREP_REF.standard).toBe("ISO 8501-1");
+    expect(SSPC_NACE_PREP_REF.publisher).toBe("SSPC");
+    expect(CORROSION_REF.standard).toBe("ISO 12944-2/5/9");
+    expect(CORROSION_REF.edition).toBe("2018");
+    expect(CORROSION_REF.notes).toContain("Part 9 (2018)");
+
+    const st3 = VALIDATED_SURFACE_PREP.find((g) => g.id === "prep-st3");
+    const st2 = VALIDATED_SURFACE_PREP.find((g) => g.id === "prep-st2");
+    const sp1 = VALIDATED_SURFACE_PREP.find((g) => g.id === "prep-sp1");
+    expect(st3?.profileRzLabel?.fa).toBe("کم / تعریف‌نشده");
+    expect(st2?.profileRzLabel?.fa).toBe("کم / تعریف‌نشده");
+    expect(sp1?.iso8501Label?.fa).toBe("— (پیش‌تمیزکاری)");
 
     const im4 = VALIDATED_CORROSIVITY.find((c) => c.code === "Im4");
     expect(im4?.level.en.toLowerCase()).not.toContain("soil");

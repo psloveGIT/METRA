@@ -258,6 +258,20 @@ export function DashboardView() {
     };
   }, [operandA, operandB, op, locale, t, dict]);
 
+  const verifiedStandardsCount = useMemo(() => {
+    const unique = new Set<string>();
+    for (const mod of MODULE_REGISTRY) {
+      for (const ref of mod.standards) {
+        unique.add(`${ref.standard}|${ref.edition}`);
+      }
+    }
+    for (const ds of STANDARD_DATASETS) {
+      unique.add(`${ds.standardRef.standard}|${ds.standardRef.edition}`);
+    }
+    return unique.size;
+  }, []);
+  const totalDatasetsCount = STANDARD_DATASETS.length + LAZY_DATASET_IDS.length;
+
   return (
     <div className="flex flex-col gap-6">
       {/* Hero Instrument Card */}
@@ -273,7 +287,11 @@ export function DashboardView() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <ReadoutDisplay
             label={t(dict.dashboard.kpiModules)}
-            value={`${activeModulesCount}/${MODULE_REGISTRY.length}`}
+            value={
+              isRtl
+                ? `${toPersianDigits(String(activeModulesCount))}/${toPersianDigits(String(MODULE_REGISTRY.length))}`
+                : `${activeModulesCount}/${MODULE_REGISTRY.length}`
+            }
             caption={
               isRtl
                 ? `${toPersianDigits(String(activeModulesCount))} ${t(dict.dashboard.phaseBadgeActive)}`
@@ -284,19 +302,30 @@ export function DashboardView() {
           />
           <ReadoutDisplay
             label={t(dict.dashboard.kpiDatasets)}
-            value={String(STANDARD_DATASETS.length + LAZY_DATASET_IDS.length)}
+            value={
+              isRtl
+                ? toPersianDigits(String(verifiedStandardsCount))
+                : String(verifiedStandardsCount)
+            }
+            caption={
+              isRtl
+                ? `${toPersianDigits(String(totalDatasetsCount))} دیتاست آفلاین`
+                : `${totalDatasetsCount} offline datasets`
+            }
             status="nominal"
             size="sm"
           />
           <ReadoutDisplay
             label={t(dict.dashboard.kpiStyles)}
-            value={String(VALID_STYLES.length)}
+            value={
+              isRtl ? toPersianDigits(String(VALID_STYLES.length)) : String(VALID_STYLES.length)
+            }
             status="nominal"
             size="sm"
           />
           <ReadoutDisplay
             label={t(dict.dashboard.kpiExternal)}
-            value="0"
+            value={isRtl ? toPersianDigits("0") : "0"}
             status="nominal"
             size="sm"
           />
@@ -343,7 +372,7 @@ export function DashboardView() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filteredModules.map((mod) => {
             const Icon = mod.icon;
             const primaryStandard = mod.standards[0];
@@ -572,7 +601,7 @@ export function DashboardView() {
           </span>
         }
       >
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-start">
           <div className="md:col-span-3">
             <UnitInput
               label={t(dict.dashboard.operandA)}
@@ -581,7 +610,7 @@ export function DashboardView() {
             />
           </div>
           <div className="md:col-span-3 flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-ink-muted">
+            <span className="text-xs leading-4 font-medium text-ink-muted">
               {t(dict.dashboard.operatorLabel)}
             </span>
             <SegmentedControl
@@ -589,6 +618,7 @@ export function DashboardView() {
               value={op}
               onChange={setOp}
               fullWidth
+              className="h-[38px]"
               options={[
                 { value: "add", label: "+" },
                 { value: "sub", label: "−" },

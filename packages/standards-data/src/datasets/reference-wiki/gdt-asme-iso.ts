@@ -9,8 +9,34 @@ export const STANDARD_REF = defineStandardRef({
   edition: "2018 / 2017",
   publisher: "ASME",
   clause: "Geometric Dimensioning & Tolerancing (14 Characteristics & Modifiers)",
+  clauseFa: "اندازه‌گذاری و تلرانس‌دهی هندسی (۱۴ مشخصه و اصلاح‌گرهای MMC/LMC/RFS)",
   notes:
     "Includes ASME Y14.5-2018 update notes on Concentricity and Symmetry (retained in ISO 1101:2017).",
+  notesFa: "شامل یادداشت حذف هم‌مرکزی و تقارن در ASME Y14.5-2018 (حفظ‌شده در ISO 1101:2017).",
+  verifiedByTest: true,
+});
+
+export const GDT_ASME_REF = defineStandardRef({
+  standard: "ASME Y14.5",
+  edition: "2018",
+  publisher: "ASME",
+  clause: "Dimensioning and Tolerancing — Feature Control Frames & Modifiers",
+  clauseFa: "اندازه‌گذاری و تلرانس‌دهی هندسی — کادر کنترل مشخصه و اصلاح‌گرها",
+  notes:
+    "Rule #2 (RFS default) and 2018 removal of Concentricity & Symmetry in favor of Position/Profile.",
+  notesFa:
+    "قانون شماره ۲ (پیش‌فرض RFS) و جایگزینی هم‌مرکزی و تقارن با Position/Profile در ویرایش ۲۰۱۸.",
+  verifiedByTest: true,
+});
+
+export const GDT_ISO_REF = defineStandardRef({
+  standard: "ISO 1101",
+  edition: "2017",
+  publisher: "ISO",
+  clause: "Geometrical Product Specifications (GPS) — Geometrical Tolerancing",
+  clauseFa: "مشخصات هندسی محصول (GPS) — تلرانس‌دهی هندسی",
+  notes: "Retains Concentricity/Coaxiality and Symmetry alongside all 14 GPS symbols.",
+  notesFa: "تمام ۱۴ نماد هندسی از جمله هم‌محوری و تقارن در ISO 1101:2017 حفظ شده‌اند.",
   verifiedByTest: true,
 });
 

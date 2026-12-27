@@ -1,4 +1,6 @@
 import {
+  ASTM_D4414_REF,
+  COATINGS_CALC_REF,
   calculateDewPoint,
   calculateFilmThickness,
   evaluateGalvanicPair,
@@ -195,5 +197,11 @@ describe("MOD-06 Coatings Calculators", () => {
     };
     expect(evaluateGalvanicPair(cs, ci).rangesOverlap).toBe(true);
     expect(evaluateGalvanicPair(cs, cs).rangesOverlap).toBe(false);
+
+    expect(COATINGS_CALC_REF.standard).toBe("ISO 2808");
+    expect(COATINGS_CALC_REF.standard).not.toContain("8502-4");
+    expect(COATINGS_CALC_REF.standard).not.toContain("G82");
+    expect(ASTM_D4414_REF.standard).toBe("ASTM D4414");
+    expect(ASTM_D4414_REF.publisher).toBe("ASTM");
   });
 });

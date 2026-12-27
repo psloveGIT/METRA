@@ -1,6 +1,7 @@
 import type Decimal from "decimal.js";
 import { EngineeringDecimal, normalizeZero, tryDec } from "../../math/decimal.js";
 import { defineStandardRef } from "../../standards.js";
+import type { BilingualText } from "../../types.js";
 
 export const VIB_BEARING_RIGGING_REF = defineStandardRef({
   standard: "ISO 20816-3 / ISO 15 / ASME B30.9",
@@ -155,6 +156,197 @@ const KNOWN_SUFFIXES: readonly string[] = [
   "N",
   "X",
 ];
+
+export const BEARING_SUFFIX_MEANINGS: Readonly<Record<string, BilingualText>> = {
+  "2RSH": {
+    en: "Contact NBR rubber seal on both sides (enhanced sealing)",
+    fa: "آب‌بند تماسی لاستیکی NBR دوطرفه (آب‌بندی تقویت‌شده)",
+  },
+  "2RS1": {
+    en: "Contact NBR rubber seal on both sides (SKF)",
+    fa: "آب‌بند تماسی لاستیکی NBR دوطرفه (SKF)",
+  },
+  "2RSR": {
+    en: "Contact NBR lip seal on both sides (Schaeffler/FAG)",
+    fa: "آب‌بند تماسی دوطرفه NBR (FAG)",
+  },
+  "2RSL": {
+    en: "Low-friction rubber seal on both sides",
+    fa: "آب‌بند لاستیکی کم‌اصطکاک دوطرفه",
+  },
+  "2RZ": {
+    en: "Non-contact low-friction rubber seal on both sides",
+    fa: "آب‌بند غیرتماسی کم‌اصطکاک دوطرفه",
+  },
+  "2RS": {
+    en: "Contact rubber seal on both sides",
+    fa: "آب‌بند تماسی لاستیکی دوطرفه",
+  },
+  "2Z": {
+    en: "Pressed steel shield on both sides",
+    fa: "کاسه‌نمد / شیلد فلزی دوطرفه",
+  },
+  ZZ: {
+    en: "Pressed steel shield on both sides",
+    fa: "شیلد فلزی ضدگردوغبار دوطرفه",
+  },
+  RS1: {
+    en: "Contact NBR rubber seal on one side",
+    fa: "آب‌بند تماسی لاستیکی NBR یک‌طرفه",
+  },
+  RSH: {
+    en: "Contact NBR rubber seal on one side (enhanced)",
+    fa: "آب‌بند تماسی لاستیکی NBR یک‌طرفه (تقویت‌شده)",
+  },
+  RSR: {
+    en: "Contact NBR lip seal on one side",
+    fa: "آب‌بند تماسی یک‌طرفه NBR",
+  },
+  RS: {
+    en: "Contact rubber seal on one side",
+    fa: "آب‌بند تماسی لاستیکی یک‌طرفه",
+  },
+  Z: {
+    en: "Pressed steel shield on one side",
+    fa: "شیلد فلزی یک‌طرفه",
+  },
+  W33: {
+    en: "Annular lubrication groove & three holes in outer ring",
+    fa: "شیار محیطی و سه سوراخ روان‌کاری روی رینگ خارجی",
+  },
+  ECP: {
+    en: "Optimized internal design with glass-fiber reinforced PA66 cage",
+    fa: "طراحی داخلی بهینه با قفسه پلی‌آمید تقویت‌شده (PA66)",
+  },
+  ECM: {
+    en: "Optimized internal design with machined brass cage",
+    fa: "طراحی داخلی بهینه با قفسه برنجی ماشین‌کاری‌شده",
+  },
+  ECJ: {
+    en: "Optimized internal design with stamped steel cage",
+    fa: "طراحی داخلی بهینه با قفسه فولادی پرسی",
+  },
+  EC: {
+    en: "Optimized internal geometry for higher load capacity",
+    fa: "هندسه داخلی بهینه برای ظرفیت بار بیشتر",
+  },
+  EM: {
+    en: "Reinforced internal design with machined brass cage",
+    fa: "طراحی داخلی تقویت‌شده با قفسه برنجی ماشین‌کاری‌شده",
+  },
+  TN9: {
+    en: "Glass-fiber reinforced polyamide 66 (PA66) cage",
+    fa: "قفسه پلی‌آمید ۶۶ تقویت‌شده با الیاف شیشه",
+  },
+  K30: {
+    en: "Tapered bore, taper 1:30",
+    fa: "سوراخ داخلی مخروطی با شیب 1:30",
+  },
+  C2: {
+    en: "Radial internal clearance less than Normal",
+    fa: "لقی داخلی شعاعی کمتر از استاندارد (CN)",
+  },
+  C3: {
+    en: "Radial internal clearance greater than Normal",
+    fa: "لقی داخلی شعاعی بیشتر از استاندارد (مناسب دمای بالا)",
+  },
+  C4: {
+    en: "Radial internal clearance greater than C3",
+    fa: "لقی داخلی شعاعی بیشتر از C3",
+  },
+  C5: {
+    en: "Radial internal clearance greater than C4",
+    fa: "لقی داخلی شعاعی بیشتر از C4",
+  },
+  P4: {
+    en: "ISO tolerance class 4 (ultra-precision)",
+    fa: "کلاس دقت ابعادی P4 (فوق‌دقیق)",
+  },
+  P5: {
+    en: "ISO tolerance class 5 (high precision)",
+    fa: "کلاس دقت ابعادی P5 (دقت بالا)",
+  },
+  P6: {
+    en: "ISO tolerance class 6 (better than normal)",
+    fa: "کلاس دقت ابعادی P6 (دقیق‌تر از نرمال)",
+  },
+  NR: {
+    en: "Snap ring groove in outer ring with snap ring",
+    fa: "شیار رینگ خار روی رینگ خارجی همراه با خار",
+  },
+  MA: {
+    en: "Machined brass cage, outer-ring centered",
+    fa: "قفسه برنجی ماشین‌کاری‌شده با راهنمای رینگ خارجی",
+  },
+  MB: {
+    en: "Machined brass cage, inner-ring centered",
+    fa: "قفسه برنجی ماشین‌کاری‌شده با راهنمای رینگ داخلی",
+  },
+  CA: {
+    en: "Retaining flanges on inner ring + machined brass cage (spherical roller)",
+    fa: "رینگ داخلی لبه‌دار با قفسه برنجی ماشین‌کاری‌شده",
+  },
+  CB: {
+    en: "Normal axial internal clearance (angular contact universal pair)",
+    fa: "لقی داخلی محوری نرمال (جفت‌شدن همه‌کاره)",
+  },
+  CC: {
+    en: "Symmetric spherical rollers with stamped steel window cage",
+    fa: "غلتک‌های متقارن با قفسه فولادی پرسی",
+  },
+  GA: {
+    en: "Light axial preload (universal matching pair)",
+    fa: "پیش‌بار محوری سبک (جفت‌شدن همه‌کاره)",
+  },
+  GB: {
+    en: "Moderate axial preload (universal matching pair)",
+    fa: "پیش‌بار محوری متوسط (جفت‌شدن همه‌کاره)",
+  },
+  DB: {
+    en: "Back-to-back matched pair arrangement",
+    fa: "آرایش جفت پشت‌به‌پشت (DB)",
+  },
+  DF: {
+    en: "Face-to-face matched pair arrangement",
+    fa: "آرایش جفت رو‌به‌رو (DF)",
+  },
+  DT: {
+    en: "Tandem matched pair arrangement",
+    fa: "آرایش جفت پشت‌سرهم / تاندم (DT)",
+  },
+  E: {
+    en: "Optimized internal design (increased load rating)",
+    fa: "طراحی داخلی بهینه با ظرفیت بار بالاتر",
+  },
+  K: {
+    en: "Tapered bore, taper 1:12",
+    fa: "سوراخ داخلی مخروطی با شیب 1:12",
+  },
+  M: {
+    en: "Machined brass cage",
+    fa: "قفسه برنجی ماشین‌کاری‌شده",
+  },
+  J: {
+    en: "Stamped steel cage",
+    fa: "قفسه فولادی پرسی",
+  },
+  B: {
+    en: "40° contact angle (angular contact ball bearing)",
+    fa: "زاویه تماس 40° (بلبرینگ تماس زاویه‌ای)",
+  },
+  N: {
+    en: "Snap ring groove in outer ring",
+    fa: "شیار رینگ خار روی رینگ خارجی",
+  },
+  X: {
+    en: "Boundary dimensions altered to ISO standards (tapered roller)",
+    fa: "ابعاد بیرونی مطابق استاندارد ISO (رولبرینگ مخروطی)",
+  },
+};
+
+export function describeBearingSuffix(token: string): BilingualText | null {
+  return BEARING_SUFFIX_MEANINGS[token.trim().toUpperCase()] ?? null;
+}
 
 function tokenizeBearingSuffix(rawSuffix: string): {
   tokens: string[];

@@ -12,14 +12,18 @@ import {
   UnitInput,
 } from "@core/ui";
 import { SaveToProjectButton } from "@core/workbench";
-import { tryDec } from "@metra/engineering-core";
+import { dec, formatEngineering, tryDec } from "@metra/engineering-core";
 import type { ThermocoupleSpec, ThermocoupleType } from "@metra/engineering-core/instrumentation";
 import {
   THERMOCOUPLE_STANDARD_REF,
   thermocoupleMvToTemp,
   thermocoupleTempToMv,
 } from "@metra/engineering-core/instrumentation";
-import { TC_REF, VALIDATED_THERMOCOUPLES } from "@metra/standards-data/instrumentation";
+import {
+  ASTM_E230_REF,
+  TC_REF,
+  VALIDATED_THERMOCOUPLES,
+} from "@metra/standards-data/instrumentation";
 import { useMemo } from "react";
 import { INSTRUMENTATION_COPY } from "./copy";
 
@@ -53,14 +57,12 @@ function buildTcCompareItem(spec: IndexedTcSpec): ComparisonCandidate {
       {
         key: "rangeC",
         label: { fa: "بازه دما (°C)", en: "Temp Range (°C)" },
-        value: `${spec.minC} to ${spec.maxC} °C`,
-        isCode: true,
+        value: { fa: `${spec.minC} تا ${spec.maxC} °C`, en: `${spec.minC} to ${spec.maxC} °C` },
       },
       {
         key: "rangeMv",
         label: { fa: "بازه ولتاژ (mV)", en: "EMF Range (mV)" },
-        value: `${spec.minMv} to ${spec.maxMv} mV`,
-        isCode: true,
+        value: { fa: `${spec.minMv} تا ${spec.maxMv} mV`, en: `${spec.minMv} to ${spec.maxMv} mV` },
       },
       {
         key: "posLeg",
@@ -89,6 +91,23 @@ function buildTcCompareItem(spec: IndexedTcSpec): ComparisonCandidate {
       },
     ],
   };
+}
+
+function renderToleranceCell(text: string, isRtl: boolean) {
+  const match = /^(.*?)\s*(\([^()]*°C\))\s*$/.exec(text);
+  if (!match?.[1] || !match[2]) {
+    return <span className="text-[11px] text-ink-muted">{renderBidiProse(text, isRtl)}</span>;
+  }
+  return (
+    <div className="min-w-[160px] text-[11px] leading-snug">
+      <span className="block whitespace-nowrap text-ink">
+        {renderBidiProse(match[1].trim(), isRtl)}
+      </span>
+      <span className="mt-0.5 block whitespace-nowrap text-[10px] text-ink-subtle">
+        {renderBidiProse(match[2].trim(), isRtl)}
+      </span>
+    </div>
+  );
 }
 
 export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
@@ -120,9 +139,58 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
       ? calc.res.error === "type-b-low-temp"
         ? t(errs.typeBLowTemp)
         : calc.res.error === "out-of-range"
-          ? `${t(errs.outOfRange)} ${calc.res.validRangeLabel}`
+          ? `${t(errs.outOfRange)} ${isRtl ? calc.res.validRangeLabel.replace(/\bto\b/g, "تا") : calc.res.validRangeLabel}`
           : t(errs.invalidNumber)
       : undefined;
+
+  const handleModeChange = (nextMode: "t2mv" | "mv2t") => {
+    if (nextMode === form.mode) return;
+    if (!calc.idle && calc.res.ok) {
+      const transferred =
+        nextMode === "mv2t"
+          ? calc.res.measuredMvFormatted
+          : formatEngineering(calc.res.hotTempC, { decimalPlaces: 3, trimTrailingZeros: true });
+      onChange({ mode: nextMode, inputValue: transferred });
+      return;
+    }
+    onChange({ mode: nextMode });
+  };
+
+  const handleTypeChange = (nextType: ThermocoupleType) => {
+    if (nextType === form.type) return;
+    const nextSpec = VALIDATED_THERMOCOUPLES.find((s) => s.type === nextType);
+    if (!nextSpec || form.mode !== "mv2t" || form.inputValue.trim() === "") {
+      onChange({ type: nextType });
+      return;
+    }
+    const cjcParsed = tryDec(form.cjcC.trim() === "" ? "0" : form.cjcC);
+    const nextCjcStr =
+      nextType === "B" && cjcParsed && cjcParsed.lt(0)
+        ? "0"
+        : form.cjcC.trim() === ""
+          ? "0"
+          : form.cjcC;
+    const check = thermocoupleMvToTemp(nextSpec, form.inputValue, nextCjcStr);
+    if (check.ok) {
+      onChange({ type: nextType, cjcC: nextCjcStr });
+      return;
+    }
+    const minValidTemp = dec(nextSpec.type === "B" ? "600" : nextSpec.minC);
+    const maxValidTemp = dec(nextSpec.maxC);
+    const fallbackTemp =
+      !calc.idle && calc.res.ok ? calc.res.hotTempC : dec(nextSpec.type === "B" ? "600" : "200");
+    const clampedTemp = fallbackTemp.lt(minValidTemp)
+      ? minValidTemp
+      : fallbackTemp.gt(maxValidTemp)
+        ? maxValidTemp
+        : fallbackTemp;
+    const remapped = thermocoupleTempToMv(nextSpec, clampedTemp, nextCjcStr);
+    if (remapped.ok) {
+      onChange({ type: nextType, inputValue: remapped.measuredMvFormatted, cjcC: nextCjcStr });
+      return;
+    }
+    onChange({ type: nextType, cjcC: nextCjcStr });
+  };
 
   const catalogRows: readonly IndexedTcSpec[] = useMemo(
     () => VALIDATED_THERMOCOUPLES.map((s) => ({ ...s, id: `tc-${s.type}` })),
@@ -135,6 +203,7 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
         id: "type",
         header: isRtl ? "تیپ" : "Type",
         nowrap: true,
+        widthClass: "w-14",
         sortValue: (r) => r.type,
         render: (r) => <TechValue className="font-semibold text-accent">{r.type}</TechValue>,
       },
@@ -143,13 +212,31 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
         header: isRtl ? "بازه دما (°C)" : "Temp Range (°C)",
         nowrap: true,
         sortValue: (r) => r.maxC,
-        render: (r) => <TechValue>{`${r.minC} to ${r.maxC}`}</TechValue>,
+        render: (r) =>
+          isRtl ? (
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              <TechValue>{r.minC}</TechValue>
+              <span className="text-ink-muted">تا</span>
+              <TechValue>{r.maxC}</TechValue>
+            </span>
+          ) : (
+            <TechValue>{`${r.minC} to ${r.maxC}`}</TechValue>
+          ),
       },
       {
         id: "rangeMv",
         header: isRtl ? "بازه EMF (mV)" : "EMF Range (mV)",
         nowrap: true,
-        render: (r) => <TechValue>{`${r.minMv} to ${r.maxMv}`}</TechValue>,
+        render: (r) =>
+          isRtl ? (
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              <TechValue>{r.minMv}</TechValue>
+              <span className="text-ink-muted">تا</span>
+              <TechValue>{r.maxMv}</TechValue>
+            </span>
+          ) : (
+            <TechValue>{`${r.minMv} to ${r.maxMv}`}</TechValue>
+          ),
       },
       {
         id: "legs",
@@ -164,10 +251,11 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
         id: "iec",
         header: isRtl ? "روکش IEC" : "IEC Jacket",
         nowrap: true,
+        widthClass: "w-24",
         render: (r) => (
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="h-3 w-3 rounded-full metra-border border-border-strong shrink-0"
+              className="h-3 w-3 rounded-full ring-1 ring-ink/45 shrink-0"
               style={{ backgroundColor: r.iecColor.jacketHex }}
               aria-hidden="true"
             />
@@ -179,10 +267,11 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
         id: "ansi",
         header: isRtl ? "روکش ANSI" : "ANSI Jacket",
         nowrap: true,
+        widthClass: "w-24",
         render: (r) => (
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="h-3 w-3 rounded-full metra-border border-border-strong shrink-0"
+              className="h-3 w-3 rounded-full ring-1 ring-ink/45 shrink-0"
               style={{ backgroundColor: r.ansiColor.jacketHex }}
               aria-hidden="true"
             />
@@ -193,20 +282,14 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
       {
         id: "class1",
         header: isRtl ? "تلرانس کلاس 1" : "Class 1 Tol.",
-        render: (r) => (
-          <span className="text-[11px] text-ink-muted">
-            {renderBidiProse(t(r.toleranceClass1), isRtl)}
-          </span>
-        ),
+        widthClass: "min-w-[175px]",
+        render: (r) => renderToleranceCell(t(r.toleranceClass1), isRtl),
       },
       {
         id: "class2",
         header: isRtl ? "تلرانس کلاس 2" : "Class 2 Tol.",
-        render: (r) => (
-          <span className="text-[11px] text-ink-muted">
-            {renderBidiProse(t(r.toleranceClass2), isRtl)}
-          </span>
-        ),
+        widthClass: "min-w-[175px]",
+        render: (r) => renderToleranceCell(t(r.toleranceClass2), isRtl),
       },
     ],
     [isRtl, t],
@@ -278,7 +361,7 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
             size="sm"
             gridClassName="grid-cols-4 sm:grid-cols-8"
             value={form.type}
-            onChange={(v) => onChange({ type: v })}
+            onChange={handleTypeChange}
             options={VALIDATED_THERMOCOUPLES.map((s) => ({
               value: s.type,
               label: s.type,
@@ -295,7 +378,7 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
               size="sm"
               fullWidth
               value={form.mode}
-              onChange={(v) => onChange({ mode: v })}
+              onChange={handleModeChange}
               options={[
                 { value: "t2mv", label: t(copy.tToMv) },
                 { value: "mv2t", label: t(copy.mvToT) },
@@ -379,24 +462,34 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {(
                 [
-                  { label: "IEC 60584-3", scheme: activeSpec.iecColor },
-                  { label: "ANSI / ASTM E230", scheme: activeSpec.ansiColor },
+                  { label: "IEC 60584-3", scheme: activeSpec.iecColor, showRange: true },
+                  { label: "ANSI / ASTM E230", scheme: activeSpec.ansiColor, showRange: false },
                 ] as const
-              ).map(({ label, scheme }) => (
+              ).map(({ label, scheme, showRange }) => (
                 <div
                   key={label}
                   className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3 text-xs"
                 >
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <TechValue className="font-semibold text-ink">{label}</TechValue>
-                    <TechValue className="text-[11px] text-ink-muted">
-                      {`${activeSpec.minC} to ${activeSpec.maxC} °C`}
-                    </TechValue>
+                    {showRange ? (
+                      isRtl ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
+                          <TechValue>{activeSpec.minC}</TechValue>
+                          <span>تا</span>
+                          <TechValue>{`${activeSpec.maxC} °C`}</TechValue>
+                        </span>
+                      ) : (
+                        <TechValue className="text-[11px] text-ink-muted">
+                          {`${activeSpec.minC} to ${activeSpec.maxC} °C`}
+                        </TechValue>
+                      )
+                    ) : null}
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="inline-flex items-center gap-1.5">
                       <span
-                        className="h-3.5 w-3.5 rounded metra-border border-border-strong"
+                        className="h-3.5 w-3.5 rounded ring-1 ring-ink/45"
                         style={{ backgroundColor: scheme.jacketHex }}
                         aria-hidden="true"
                       />
@@ -405,7 +498,7 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span
-                        className="h-3 w-3 rounded-full metra-border border-border-strong"
+                        className="h-3 w-3 rounded-full ring-1 ring-ink/45"
                         style={{ backgroundColor: scheme.posHex }}
                         aria-hidden="true"
                       />
@@ -414,7 +507,7 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span
-                        className="h-3 w-3 rounded-full metra-border border-border-strong"
+                        className="h-3 w-3 rounded-full ring-1 ring-ink/45"
                         style={{ backgroundColor: scheme.negHex }}
                         aria-hidden="true"
                       />
@@ -432,7 +525,12 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
       <SurfaceCard
         code="TC-8"
         title={t(copy.catalogTitle)}
-        headerAction={<StandardBadge refData={TC_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={TC_REF} />
+            <StandardBadge refData={ASTM_E230_REF} />
+          </div>
+        }
       >
         <EngineeringTable
           rows={catalogRows}
@@ -442,7 +540,6 @@ export function ThermocoupleTab({ form, onChange }: ThermocoupleTabProps) {
           searchTextForRow={(r) =>
             `${r.type} ${r.name.en} ${r.name.fa} ${r.positiveLeg.en} ${r.negativeLeg.en} ${r.iecColor.jacketName.en} ${r.ansiColor.jacketName.en}`
           }
-          standardRef={TC_REF}
         />
       </SurfaceCard>
     </div>

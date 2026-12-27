@@ -59,6 +59,7 @@ export function UnitInput({
     ? "border-status-danger"
     : "border-border focus-within:border-accent";
   const hasPersianDigits = hasPersianOrArabic(value);
+  const hasPersianUnitOption = Boolean(units?.some((u) => hasPersianOrArabic(u.label ?? u.symbol)));
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`.trim()}>
@@ -67,7 +68,7 @@ export function UnitInput({
       </label>
       <div
         dir="ltr"
-        className={`metra-transition metra-control-border ${borderClass} bg-surface-recessed flex h-[38px] items-stretch overflow-hidden rounded-[var(--radius-control)]`}
+        className={`metra-transition metra-control-border ${borderClass} bg-surface-recessed flex h-[38px] items-stretch overflow-hidden rounded-[var(--radius-control)] ${disabled ? "opacity-60 cursor-not-allowed" : ""}`.trim()}
       >
         <input
           id={inputId}
@@ -84,21 +85,22 @@ export function UnitInput({
             const raw = e.target.value;
             onChange(raw, normalizeNumericInput(raw));
           }}
-          className={`${hasPersianDigits ? "" : "font-mono"} tabular-nums min-w-0 flex-1 bg-transparent px-3 py-2 text-left text-sm text-ink outline-none placeholder:text-ink-subtle disabled:opacity-50`.trim()}
+          className={`${hasPersianDigits ? "" : "font-mono"} tabular-nums min-w-0 flex-1 bg-transparent px-3 py-2 ${isRtl ? "text-right" : "text-left"} text-sm text-ink outline-none placeholder:text-ink-subtle disabled:cursor-not-allowed disabled:text-ink-subtle disabled:opacity-75`.trim()}
         />
         {units && units.length > 0 && onUnitChange ? (
           <select
             id={unitSelectId}
             data-testid={selectTestId}
             aria-label={selectAriaLabel ?? label}
+            dir={isRtl && hasPersianUnitOption ? "rtl" : "ltr"}
             value={selectedUnitId}
             disabled={disabled}
             onChange={(e) => onUnitChange(e.target.value)}
-            className="font-mono metra-border-s border-border bg-surface max-w-[9.5rem] shrink-0 px-2.5 py-2 text-xs font-medium text-ink outline-none cursor-pointer"
+            className={`${hasPersianUnitOption ? "" : "font-mono"} metra-border-s border-border bg-surface max-w-[10.5rem] sm:max-w-[11.5rem] truncate shrink-0 px-2.5 py-2 text-xs font-medium text-ink outline-none cursor-pointer`.trim()}
           >
             {units.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.symbol}
+                {u.label ? `\u2066${u.symbol}\u2069 — ${u.label}` : u.symbol}
               </option>
             ))}
           </select>

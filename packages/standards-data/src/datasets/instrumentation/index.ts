@@ -20,10 +20,13 @@ import { z } from "zod";
 import {
   STANDARD_REF as ENCLOSURE_REF,
   IK_RATINGS,
+  IK_REF,
   IP_ADDITIONAL_LETTERS,
   IP_FIRST_DIGITS,
+  IP_REF,
   IP_SECOND_DIGITS,
   IP_SUPPLEMENTARY_LETTERS,
+  NEMA_250_REF,
   NEMA_DISCLAIMER,
   NEMA_IP_CROSS_REF,
 } from "./enclosure-ip-ik-nema.js";
@@ -43,12 +46,15 @@ import {
 } from "./rtd-iec60751.js";
 import {
   ISA51_LETTERS,
+  ISA51_REF,
   KKS_EQUIPMENT,
+  KKS_REF,
   KKS_SYSTEMS,
   SIL_LEVELS,
+  SIL_REF,
   STANDARD_REF as TAGS_REF,
 } from "./tags-isa51-kks-sil.js";
-import { STANDARD_REF as TC_REF, THERMOCOUPLE_SPECS } from "./thermocouple-its90.js";
+import { ASTM_E230_REF, STANDARD_REF as TC_REF, THERMOCOUPLE_SPECS } from "./thermocouple-its90.js";
 
 export const STANDARD_REF = defineStandardRef({
   standard: "IEC 60751 / NIST ITS-90 / IEC 60529 / IEC 60079 / ISA-5.1 / IEC 61508",
@@ -83,12 +89,19 @@ export const VALIDATED_KKS_EQUIPMENT = z.array(KksEquipmentSpecSchema).parse(KKS
 export const VALIDATED_SIL_LEVELS = z.array(SilLevelSpecSchema).parse(SIL_LEVELS);
 
 export {
+  ASTM_E230_REF,
   ATEX_REF,
   ENCLOSURE_REF,
   HAZLOC_REF,
+  IK_REF,
+  IP_REF,
+  ISA51_REF,
+  KKS_REF,
+  NEMA_250_REF,
   NEMA_DISCLAIMER,
   RTD_CONSTANTS,
   RTD_REF,
+  SIL_REF,
   TAGS_REF,
   TC_REF,
 };

@@ -12,8 +12,11 @@ export const STANDARD_REF = defineStandardRef({
   edition: "2020 / 46th Ed.",
   publisher: "AWS",
   clause: "Annex H & Annex B (CE_IIW, Pcm)",
+  clauseFa: "پیوست H و پیوست B (CE_IIW و Pcm)",
   notes:
     "IIW Carbon Equivalent (CE_IIW) and Ito-Bessyo weld cracking parameter (Pcm) for carbon, structural, and HSLA line-pipe steels.",
+  notesFa:
+    "معادل کربن IIW (CE_IIW) و پارامتر ترک‌خوردگی جوش ایتو-بسیو (Pcm) برای فولادهای کربنی، ساختمانی و خط لوله HSLA.",
   verifiedByTest: true,
 });
 

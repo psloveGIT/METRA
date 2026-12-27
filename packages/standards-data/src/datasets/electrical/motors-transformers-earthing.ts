@@ -6,13 +6,67 @@ import type {
   TransformerVectorGroup,
 } from "@metra/engineering-core/electrical";
 
+export const MOTOR_REF = defineStandardRef({
+  standard: "IEC 60034-1",
+  edition: "2022",
+  publisher: "IEC",
+  clause: "4-Pole 400 V / 50 Hz IE3 Induction Motor FLC Reference",
+  clauseFa: "مرجع جریان نامی موتورهای ۴ پل 400 V / 50 Hz (IE3)",
+  notes:
+    "Typical 400 V / 50 Hz 4-pole IE3 motor frame size, efficiency, power factor, and full-load current reference table.",
+  notesFa:
+    "جدول مرجع فریم، راندمان، ضریب قدرت و جریان نامی (FLC) موتورهای سه‌فاز ۴ پل 400 V / 50 Hz کلاس IE3.",
+  verifiedByTest: true,
+});
+
+export const TRANSFORMER_REF = defineStandardRef({
+  standard: "IEC 60076-1",
+  edition: "2011",
+  publisher: "IEC",
+  clause: "Power Transformers — Vector Groups & Parallel Operation",
+  clauseFa: "ترانسفورماتورهای قدرت — گروه‌بندی برداری و اتصال موازی",
+  notes:
+    "Standardized three-phase transformer winding connections, clock-hour phase displacements, and parallel-operation group rules.",
+  notesFa:
+    "اتصالات استاندارد سیم‌پیچ ترانسفورماتورهای سه‌فاز، زاویه اختلاف فاز ساعتی و قوانین اتصال موازی (پارالل).",
+  verifiedByTest: true,
+});
+
 export const STANDARD_REF = defineStandardRef({
   standard: "IEC 60034-1 / IEC 60076-1 / IEC 60364-5-54",
   edition: "2022 / 2011 / 2011",
   publisher: "IEC",
   clause: "Motors, Vector Groups & PE Adiabatic k-Factors",
+  clauseFa: "موتورها، گروه‌های برداری و ضرایب آدیاباتیک PE",
   notes:
     "Typical 400 V / 50 Hz 4-pole IE3 motor FLC reference values, transformer vector groups, and protective conductor k-factors.",
+  notesFa:
+    "مقادیر مرجع جریان نامی موتورهای IE3، گروه‌های برداری ترانسفورماتور و ضرایب k هادی حفاظتی ارت.",
+  verifiedByTest: true,
+});
+
+export const GLAND_METRIC_REF = defineStandardRef({
+  standard: "EN 62444",
+  edition: "2013",
+  publisher: "EN",
+  clause: "Metric (M) Cable Glands for Electrical Installations",
+  clauseFa: "گلندهای کابل متریک (M) برای تأسیسات الکتریکی",
+  notes:
+    "Nominal metric thread OD, pitch, panel clearance hole, wrench across-flats, and typical cable OD clamping ranges.",
+  notesFa:
+    "قطر خارجی رزوه متریک، گام، سوراخ پنل، سایز آچار و بازه قطر کابل مجاز برای گلندهای سری M.",
+  verifiedByTest: true,
+});
+
+export const GLAND_PG_REF = defineStandardRef({
+  standard: "DIN 40430",
+  edition: "1971",
+  publisher: "DIN",
+  clause: "Steel Conduit Thread (PG) Cable Glands",
+  clauseFa: "گلندهای کابل با رزوه لوله‌فولادی زرهی (PG)",
+  notes:
+    "Legacy German PG thread nominal dimensions, panel clearance holes, wrench sizes, and cable OD clamping ranges.",
+  notesFa: "ابعاد اسمی رزوه PG آلمانی، سوراخ پنل، سایز آچار و بازه قطر کابل مجاز در تجهیزات صنعتی.",
   verifiedByTest: true,
 });
 
@@ -21,8 +75,10 @@ export const GLAND_REF = defineStandardRef({
   edition: "2013 / 1971",
   publisher: "EN",
   clause: "Metric (M) & Armored Conduit (PG) Cable Glands",
+  clauseFa: "گلندهای کابل متریک (M) و رزوه PG",
   notes:
     "Nominal thread OD, pitch, panel clearance hole, wrench across-flats, and typical cable OD clamping ranges.",
+  notesFa: "ابعاد اسمی رزوه، سوراخ پنل، سایز آچار و بازه قطر کابل گلندهای سری M و PG.",
   verifiedByTest: true,
 });
 

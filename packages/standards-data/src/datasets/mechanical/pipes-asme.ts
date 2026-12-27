@@ -21,6 +21,19 @@ export const ASME_B3619_REF = defineStandardRef({
   verifiedByTest: true,
 });
 
+export const TUBE_GAUGES_REF = defineStandardRef({
+  standard: "TEMA / ASTM A179 / BS 3737",
+  edition: "10th Ed. / 2019",
+  publisher: "TEMA",
+  clause: "BWG (Stubs) & Imperial SWG Tube Wall Gauges 8–22",
+  clauseFa: "گیج‌های ضخامت تیوب مبدل حرارتی BWG و SWG (۸ تا ۲۲)",
+  notes:
+    "Standard Birmingham Wire Gauge (BWG / Stubs) and Imperial Standard Wire Gauge (SWG) wall thicknesses for shell-and-tube heat-exchanger and boiler tubing.",
+  notesFa:
+    "ضخامت جداره استاندارد تیوب‌های مبدل حرارتی و بویلر بر اساس گیج‌های BWG (Stubs) و SWG (اعداد ۸ تا ۲۲).",
+  verifiedByTest: true,
+});
+
 export const PIPES_ASME: readonly PipeEntry[] = [
   {
     id: "nps-0.5",

@@ -7,12 +7,15 @@ import type {
 } from "@metra/engineering-core/instrumentation";
 
 export const STANDARD_REF = defineStandardRef({
-  standard: "IEC 60079 Series / Directive 2014/34/EU",
-  edition: "2020 / 2014",
+  standard: "IEC 60079 Series",
+  edition: "2020 (Ed. 7.0)",
   publisher: "IEC",
   clause: "Equipment Groups, EPLs, Protection Concepts, Gas Groups & T-Classes",
+  clauseFa: "گروه‌های تجهیز، سطوح EPL، روش‌های حفاظت، گروه‌های گاز/غبار و کلاس دمایی",
   notes:
-    "ATEX and IECEx hazardous-area classification, zone-to-EPL mapping, Ex protection methods, representative gas/dust groups, and maximum surface temperature classes T1–T6.",
+    "IECEx hazardous-area classification, zone-to-EPL mapping, Ex protection methods, representative gas/dust groups, and maximum surface temperature classes T1–T6.",
+  notesFa:
+    "طبقه‌بندی نواحی خطرناک IECEx، نگاشت Zone به EPL، روش‌های حفاظت Ex، گروه‌های گاز/غبار و کلاس‌های دمای سطح T1 تا T6.",
   verifiedByTest: true,
 });
 
@@ -21,7 +24,9 @@ export const ATEX_REF = defineStandardRef({
   edition: "2014",
   publisher: "EU",
   clause: "Annex I & II Equipment Categories",
+  clauseFa: "پیوست‌های I و II — دسته‌بندی تجهیزات (1G–3G / 1D–3D)",
   notes: "European directive governing equipment intended for potentially explosive atmospheres.",
+  notesFa: "دستورالعمل اتحادیه اروپا برای تجهیزات مورد استفاده در اتمسفرهای مستعد انفجار.",
   verifiedByTest: true,
 });
 
@@ -92,7 +97,10 @@ export const ATEX_PROTECTIONS: readonly AtexProtectionSpec[] = [
   {
     code: "d",
     standard: "IEC 60079-1",
-    title: { en: "Flameproof Enclosure (db/dc)", fa: "ضدانفجار شعله‌پذیر (db/dc)" },
+    title: {
+      en: "Flameproof Enclosure (db/dc)",
+      fa: "محفظه ضدانفجار / ضدشعله (Flameproof)",
+    },
     principle: {
       en: "Contains internal explosion & cools escaping flame",
       fa: "مهار انفجار داخلی و خنک‌کردن شعله خروجی",

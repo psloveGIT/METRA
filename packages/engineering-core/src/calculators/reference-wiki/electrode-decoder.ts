@@ -8,10 +8,23 @@ export const STANDARD_REF = defineStandardRef({
   edition: "2012 / 2014",
   publisher: "AWS",
   clause: "Carbon & Low-Alloy Steel Covered Electrodes for SMAW",
+  clauseFa: "الکترودهای روکش‌دار فولاد کربنی و کم‌آلیاژ برای جوشکاری SMAW",
   notes:
     "Deterministic parser for covered SMAW electrode classifications (E60xx–E120xx) with exact ksi-to-MPa conversion (6.894757293168361 MPa/ksi).",
+  notesFa: "رمزگشای قطعی کد الکترودهای SMAW (E60xx تا E120xx) با تبدیل دقیق ksi به MPa.",
   verifiedByTest: true,
 });
+
+const AWS_A55_DCEP_ONLY_SUFFIXES: ReadonlySet<string> = new Set([
+  "B2",
+  "B2L",
+  "B3",
+  "B3L",
+  "B6",
+  "B8",
+  "B9",
+  "B91",
+]);
 
 const KSI_TO_MPA = dec("6.894757293168361");
 
@@ -277,6 +290,10 @@ export function decodeAwsElectrode(
   }
 
   const suffixTokens = parseSuffixTokens(rawSuffix);
+  const currentPolarity =
+    coatDigit === "8" && suffixTokens.some((tok) => AWS_A55_DCEP_ONLY_SUFFIXES.has(tok))
+      ? "DCEP"
+      : coatingInfo.current;
   const suffixes = suffixTokens.map((token) => ({
     token,
     meaning: SUFFIX_DICT[token] ?? {
@@ -294,7 +311,7 @@ export function decodeAwsElectrode(
     position,
     coatingDigit: coatDigit,
     coating: coatingInfo.coating,
-    currentPolarity: coatingInfo.current,
+    currentPolarity,
     suffixes,
   };
 }

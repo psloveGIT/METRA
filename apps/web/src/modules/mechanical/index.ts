@@ -61,8 +61,8 @@ const SEARCH_ENTRIES: readonly SearchEntry[] = [
       en: "Mechanical, Piping, Valves & Fluids",
     },
     subtitle: {
-      fa: "فاز ۳ • ASME B36.10 / B16.5 / ISO 286 / IAPWS-IF97",
-      en: "Phase 3 • ASME B36.10 / B16.5 / ISO 286 / IAPWS-IF97",
+      fa: "ASME B36.10 / B16.5 / ISO 286 / IAPWS-IF97",
+      en: "ASME B36.10 / B16.5 / ISO 286 / IAPWS-IF97",
     },
     keywords: [
       "pipe",

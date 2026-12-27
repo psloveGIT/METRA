@@ -9,6 +9,7 @@ export interface SurfaceCardProps {
   readonly subtitle?: string;
   readonly code?: string;
   readonly headerAction?: ReactNode;
+  readonly stackHeader?: boolean;
   readonly variant?: "default" | "elevated" | "flat" | "interactive";
   readonly calibrationTicks?: boolean;
   readonly glass?: boolean;
@@ -22,6 +23,7 @@ export function SurfaceCard({
   subtitle,
   code,
   headerAction,
+  stackHeader = false,
   variant = "default",
   calibrationTicks = false,
   glass = true,
@@ -65,8 +67,19 @@ export function SurfaceCard({
         }`.trim()}
       >
         {hasHeader && (
-          <header className="mb-3 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-            <div data-surface-card-heading="" className="w-full min-w-0 md:flex-1">
+          <header
+            className={
+              stackHeader
+                ? "mb-3 flex flex-col gap-2.5"
+                : "mb-3 flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-start md:justify-between"
+            }
+          >
+            <div
+              data-surface-card-heading=""
+              className={
+                stackHeader ? "w-full min-w-0" : "w-full min-w-[160px] md:min-w-[180px] md:flex-1"
+              }
+            >
               <div className="flex flex-wrap items-center gap-2">
                 {code ? (
                   <span
@@ -90,9 +103,9 @@ export function SurfaceCard({
             </div>
             {headerAction ? (
               <div
-                className={`w-full min-w-0 max-w-full md:w-auto md:shrink-0 ${
-                  onClick ? "pointer-events-auto" : ""
-                }`.trim()}
+                className={`w-full min-w-0 max-w-full ${
+                  stackHeader ? "" : "md:w-auto md:shrink-0"
+                } ${onClick ? "pointer-events-auto" : ""}`.trim()}
               >
                 {headerAction}
               </div>

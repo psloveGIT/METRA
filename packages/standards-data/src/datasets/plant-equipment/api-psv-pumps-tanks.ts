@@ -32,8 +32,36 @@ export const API_650_ASME_REF = defineStandardRef({
   edition: "13th Ed. (2020) / 2023",
   publisher: "API",
   clause: "API 650 Tables 5.2a & 5.6.1.1; ASME VIII UW-12 & II-D Table 1A",
+  clauseFa: "جداول 5.2a و 5.6.1.1 استاندارد API 650؛ بند UW-12 و جدول تنش مجاز ASME II-D",
   notes:
     "SI allowable stresses for welded atmospheric tanks (API 650 1-Foot method) and ambient allowable stresses / UW-12 joint efficiencies for pressure vessels.",
+  notesFa:
+    "تنش‌های مجاز SI برای مخازن ذخیره اتمسفریک (روش ۱ فوت API 650) و مخازن تحت فشار (ASME VIII Div. 1).",
+  verifiedByTest: true,
+});
+
+export const ASME_VIII_REF = defineStandardRef({
+  standard: "ASME BPVC Sec. VIII Div. 1",
+  edition: "2023",
+  publisher: "ASME",
+  clause: "UG-27, UG-32, UW-12 & Sec. II-D Table 1A",
+  clauseFa: "بندهای UG-27، UG-32، UW-12 و جدول تنش مجاز II-D Table 1A",
+  notes:
+    "Minimum required thickness and MAWP formulas for cylindrical shells, 2:1 ellipsoidal heads, and hemispherical heads.",
+  notesFa:
+    "روابط حداقل ضخامت و فشار مجاز کاری (MAWP) برای پوسته استوانه‌ای، عدسی بیضوی ۲:۱ و عدسی نیم‌کره.",
+  verifiedByTest: true,
+});
+
+export const API_650_REF = defineStandardRef({
+  standard: "API 650",
+  edition: "13th Ed. (2020)",
+  publisher: "API",
+  clause: "Section 5.6.3 (1-Foot Method), Tables 5.2a & 5.6.1.1",
+  clauseFa: "بخش 5.6.3 (روش ۱ فوت) و جداول 5.2a و 5.6.1.1",
+  notes:
+    "Welded atmospheric storage tanks — SI allowable stresses (S_d/S_t) and nominal minimum shell plate thicknesses.",
+  notesFa: "مخازن ذخیره اتمسفریک جوشی — تنش‌های مجاز طراحی/هیدروتست و حداقل ضخامت اسمی ورق پوسته.",
   verifiedByTest: true,
 });
 

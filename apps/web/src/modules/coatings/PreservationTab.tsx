@@ -1,6 +1,10 @@
 import { useI18n } from "@core/i18n/useI18n";
 import { renderBidiProse, StandardBadge, SurfaceCard, TechValue } from "@core/ui";
-import { PRESERVATION_REF, VALIDATED_PRESERVATION_CLASSES } from "@metra/standards-data/coatings";
+import {
+  ASTM_D3951_REF,
+  PRESERVATION_REF,
+  VALIDATED_PRESERVATION_CLASSES,
+} from "@metra/standards-data/coatings";
 import { useState } from "react";
 
 export function PreservationTab() {
@@ -24,7 +28,12 @@ export function PreservationTab() {
           ? "دستورالعمل‌های کلاس A تا D برای حفاظت از الکتروموتورها، شیرآلات، ابزار دقیق و مبدل‌های حرارتی"
           : "Classes A–D preservation guidelines for motors, valves, instruments, and heat exchangers"
       }
-      headerAction={<StandardBadge refData={PRESERVATION_REF} />}
+      headerAction={
+        <div className="flex flex-wrap items-center gap-1.5">
+          <StandardBadge refData={PRESERVATION_REF} />
+          <StandardBadge refData={ASTM_D3951_REF} />
+        </div>
+      }
     >
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {VALIDATED_PRESERVATION_CLASSES.map((cls) => {
@@ -56,17 +65,28 @@ export function PreservationTab() {
             <h3 className="text-sm font-semibold text-ink">
               {renderBidiProse(t(active.title), isRtl)}
             </h3>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <TechValue className="rounded metra-border border-border bg-surface px-2 py-0.5 text-[11px] text-accent">
                 {active.rhLimit}
               </TechValue>
               <TechValue className="rounded metra-border border-border bg-surface px-2 py-0.5 text-[11px] text-ink-muted">
                 {active.tempRange}
               </TechValue>
+              <span
+                data-testid="pres-inspection-chip"
+                className="rounded metra-border border-accent/40 bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-ink"
+              >
+                {renderBidiProse(
+                  isRtl
+                    ? `دوره بازرسی: ${t(active.inspectionInterval)}`
+                    : `Inspection: ${t(active.inspectionInterval)}`,
+                  isRtl,
+                )}
+              </span>
             </div>
           </div>
 
-          <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <dl data-testid="pres-detail-list" className="mt-3 flex flex-col gap-3">
             <div>
               <dt className="text-[11px] font-semibold text-ink-subtle">
                 {isRtl ? "شرایط محیط انبار" : "Storage Environment"}
@@ -75,15 +95,7 @@ export function PreservationTab() {
                 {renderBidiProse(t(active.storageConditions), isRtl)}
               </dd>
             </div>
-            <div>
-              <dt className="text-[11px] font-semibold text-ink-subtle">
-                {isRtl ? "دوره بازرسی" : "Inspection Interval"}
-              </dt>
-              <dd className="mt-1 font-medium text-accent">
-                {renderBidiProse(t(active.inspectionInterval), isRtl)}
-              </dd>
-            </div>
-            <div className="sm:col-span-2">
+            <div className="pt-2.5 metra-border-t border-border">
               <dt className="text-[11px] font-semibold text-ink-subtle">
                 {isRtl ? "روش‌های حفاظت و نگهداری" : "Preservation Methods"}
               </dt>
@@ -91,7 +103,7 @@ export function PreservationTab() {
                 {renderBidiProse(t(active.methods), isRtl)}
               </dd>
             </div>
-            <div className="sm:col-span-2">
+            <div className="pt-2.5 metra-border-t border-border">
               <dt className="text-[11px] font-semibold text-ink-subtle">
                 {isRtl ? "تجهیزات نمونه" : "Typical Equipment"}
               </dt>

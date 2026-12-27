@@ -16,6 +16,32 @@ export const STANDARD_REF = defineStandardRef({
   verifiedByTest: true,
 });
 
+export const METRIC_FASTENERS_REF = defineStandardRef({
+  standard: "ISO 261 / ISO 4014",
+  edition: "1998 / 2022",
+  publisher: "ISO",
+  clause: "Metric Coarse Thread Stress Areas (M6–M48) & Hex Across-Flats",
+  clauseFa: "سطح مقطع تنش رزوه‌های متریک درشت (M6–M48) و آچارخور شش‌گوش",
+  notes:
+    "General-purpose ISO metric coarse screw thread pitch, tensile stress area (As), and ISO 4014 hexagon head width across flats (s).",
+  notesFa:
+    "گام، سطح مقطع تنش کششی (As) رزوه‌های متریک درشت M6–M48 و ابعاد آچارخور سر شش‌گوش مطابق ISO 4014.",
+  verifiedByTest: true,
+});
+
+export const IMPERIAL_STUDS_REF = defineStandardRef({
+  standard: "ASME B1.1",
+  edition: "2019",
+  publisher: "ASME",
+  clause: "Unified Inch Screw Threads (UNC & 8-UN Stud Bolts)",
+  clauseFa: "رزوه‌های اینچی یکپارچه (استادبولت‌های UNC و 8-UN)",
+  notes:
+    'Unified inch thread series used on ASME B16.5 flanges: UNC for 1/2"–1" and 8-UN constant-pitch series for > 1" through 2" studs.',
+  notesFa:
+    "سری‌های رزوه اینچی مورد استفاده در فلنج‌های ASME B16.5: رزوه UNC برای سایزهای 1/2 تا 1 اینچ و سری 8-UN برای سایزهای بالای 1 تا 2 اینچ.",
+  verifiedByTest: true,
+});
+
 export const METRIC_FASTENERS: readonly MetricFastener[] = [
   { size: "M6", diameterMm: "6", pitchMm: "1.0", stressAreaMm2: "20.1", acrossFlatsMm: "10" },
   { size: "M8", diameterMm: "8", pitchMm: "1.25", stressAreaMm2: "36.6", acrossFlatsMm: "13" },

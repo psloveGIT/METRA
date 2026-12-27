@@ -1,4 +1,5 @@
 export {
+  ASTM_D4414_REF,
   calculateDewPoint,
   calculateFilmThickness,
   DEW_POINT_STANDARD_REF,

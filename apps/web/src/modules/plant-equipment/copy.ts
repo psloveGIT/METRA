@@ -9,12 +9,8 @@ export const PLANT_COPY = {
       en: "Process, Power-Plant & Factory Equipment",
     },
     subtitle: {
-      fa: "فاز ۵.۵ — مبدل حرارتی TEMA، شیر اطمینان API 520/526، پمپ API 610، مخازن ASME VIII / API 650، ارتعاش ISO 20816-3، بلبرینگ ISO 15 و باربرداری ASME B30.9",
-      en: "PHASE 5.5 — TEMA exchangers, API 520/526 PSV, API 610 pumps, ASME VIII / API 650 vessels, ISO 20816-3 vibration, ISO 15 bearings & ASME B30.9 rigging",
-    },
-    phaseBadge: {
-      fa: "فاز ۵.۵",
-      en: "PHASE 5.5",
+      fa: "مبدل حرارتی TEMA، شیر اطمینان API 520/526، پمپ API 610، مخازن ASME VIII / API 650، ارتعاش ISO 20816-3، بلبرینگ ISO 15 و باربرداری ASME B30.9",
+      en: "TEMA exchangers, API 520/526 PSV, API 610 pumps, ASME VIII / API 650 vessels, ISO 20816-3 vibration, ISO 15 bearings & ASME B30.9 rigging",
     },
   },
   tabs: {
@@ -137,12 +133,12 @@ export const PLANT_COPY = {
   },
   vessels: {
     title: {
-      fa: "مخازن تحت فشار ASME VIII Div. 1 و مخازن ذخیره API 650",
-      en: "ASME VIII Div. 1 Vessels & API 650 Storage Tanks",
+      fa: "مخازن تحت فشار (ASME VIII Div. 1)",
+      en: "Pressure Vessels (ASME VIII Div. 1)",
     },
     subtitle: {
-      fa: "محاسبه ضخامت پوسته و عدسی (UG-27/UG-32)، MAWP و روش ۱ فوت API 650",
-      en: "Shell/head minimum thickness (UG-27/UG-32), MAWP & API 650 1-Foot method",
+      fa: "محاسبه حداقل ضخامت پوسته و عدسی (UG-27 / UG-32) و فشار مجاز کاری (MAWP)",
+      en: "Minimum shell & head thickness (UG-27 / UG-32) and MAWP",
     },
     steamCrossLink: {
       fa: "برای فشار اشباع بخار آب به جدول IAPWS-IF97 در ماژول مکانیک (MOD-03) مراجعه کنید.",

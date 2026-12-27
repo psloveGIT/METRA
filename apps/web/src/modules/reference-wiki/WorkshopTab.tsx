@@ -17,7 +17,8 @@ import {
   type TapDrillRowEntry,
 } from "@metra/engineering-core/reference-wiki";
 import {
-  DRILL_REF,
+  METRIC_DRILL_REF,
+  UNC_DRILL_REF,
   VALIDATED_METRIC_DRILLS,
   VALIDATED_UNC_DRILLS,
 } from "@metra/standards-data/reference-wiki";
@@ -64,8 +65,8 @@ export function WorkshopTab({ form, onChange, initialQuery }: WorkshopTabProps) 
             : t(errs.invalidNumber)
       : undefined;
 
-  const columns: readonly EngineeringTableColumn<TapDrillRowEntry>[] = useMemo(
-    () => [
+  const columns: readonly EngineeringTableColumn<TapDrillRowEntry>[] = useMemo(() => {
+    const base: EngineeringTableColumn<TapDrillRowEntry>[] = [
       {
         id: "desig",
         header: isRtl ? "رزوه" : "Thread",
@@ -74,46 +75,50 @@ export function WorkshopTab({ form, onChange, initialQuery }: WorkshopTabProps) 
       },
       {
         id: "pitch",
-        header: isRtl ? "گام / TPI" : "Pitch / TPI",
+        header: system === "metric" ? (isRtl ? "گام (mm)" : "Pitch (mm)") : "TPI",
         nowrap: true,
-        render: (r) => <TechValue>{r.pitchOrTpi}</TechValue>,
+        render: (r) => <TechValue>{r.pitchOrTpi.replace(/\s*(?:mm|TPI)$/i, "")}</TechValue>,
       },
       {
         id: "tap",
-        header: isRtl ? "مته قلاویز (75%)" : "Tap Drill (~75%)",
+        header: isRtl ? "مته قلاویز ~75% (mm)" : "Tap Drill ~75% (mm)",
         nowrap: true,
-        render: (r) => <TechValue className="font-semibold">{`${r.tapDrillMm} mm`}</TechValue>,
+        render: (r) => <TechValue className="font-semibold">{r.tapDrillMm}</TechValue>,
       },
-      {
+    ];
+    if (system === "unc") {
+      base.push({
         id: "note",
-        header: isRtl ? "سایز مته استاندارد" : "Standard Drill",
+        header: isRtl ? "مته اینچی استاندارد" : "Standard Imperial Drill",
         nowrap: true,
         render: (r) => <TechValue>{r.tapDrillNote}</TechValue>,
-      },
+      });
+    }
+    base.push(
       {
         id: "close",
-        header: isRtl ? "آزاد دقیق" : "Close (mm)",
+        header: isRtl ? "آزاد دقیق (mm)" : "Close (mm)",
         align: "end",
         nowrap: true,
         render: (r) => <TechValue>{r.clearanceCloseMm}</TechValue>,
       },
       {
         id: "med",
-        header: isRtl ? "آزاد متوسط" : "Medium (mm)",
+        header: isRtl ? "آزاد متوسط (mm)" : "Medium (mm)",
         align: "end",
         nowrap: true,
         render: (r) => <TechValue>{r.clearanceMediumMm}</TechValue>,
       },
       {
         id: "free",
-        header: isRtl ? "آزاد گشاد" : "Free (mm)",
+        header: isRtl ? "آزاد گشاد (mm)" : "Free (mm)",
         align: "end",
         nowrap: true,
         render: (r) => <TechValue>{r.clearanceFreeMm}</TechValue>,
       },
-    ],
-    [isRtl],
-  );
+    );
+    return base;
+  }, [isRtl, system]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -246,7 +251,9 @@ export function WorkshopTab({ form, onChange, initialQuery }: WorkshopTabProps) 
             ? "جدول مته قلاویز و سوراخ‌های آزاد (متریک / UNC)"
             : "Tap Drill & Clearance Hole Tables"
         }
-        headerAction={<StandardBadge refData={DRILL_REF} />}
+        headerAction={
+          <StandardBadge refData={system === "metric" ? METRIC_DRILL_REF : UNC_DRILL_REF} />
+        }
       >
         <div className="mb-4 max-w-sm">
           <SegmentedControl
@@ -256,8 +263,8 @@ export function WorkshopTab({ form, onChange, initialQuery }: WorkshopTabProps) 
             value={system}
             onChange={(v) => onChange({ system: v })}
             options={[
-              { value: "metric", label: "Metric (M3–M36)" },
-              { value: "unc", label: 'Imperial UNC (#6–1")' },
+              { value: "metric", label: isRtl ? "متریک (M3–M36)" : "Metric (M3–M36)" },
+              { value: "unc", label: isRtl ? 'اینچی UNC (#6–1")' : 'Imperial UNC (#6–1")' },
             ]}
             dataTestId="workshop-system-toggle"
           />
@@ -268,7 +275,6 @@ export function WorkshopTab({ form, onChange, initialQuery }: WorkshopTabProps) 
           columns={columns}
           initialQuery={initialQuery}
           searchTextForRow={(r) => `${r.designation} ${r.tapDrillMm} ${r.tapDrillNote}`}
-          standardRef={DRILL_REF}
         />
       </SurfaceCard>
     </div>

@@ -54,10 +54,12 @@ export type RalColorEntry = z.infer<typeof RalColorSchema>;
 export const SurfacePrepGradeSchema = z.object({
   id: z.string().trim().min(2),
   iso8501: z.string().trim().min(2),
+  iso8501Label: BilingualTextSchema.optional(),
   sspc: z.string().trim().min(2),
   nace: z.string().trim().min(1),
   title: BilingualTextSchema,
   profileRzUm: z.string().trim().min(1),
+  profileRzLabel: BilingualTextSchema.optional(),
   description: BilingualTextSchema,
   typicalCoatings: BilingualTextSchema,
 });

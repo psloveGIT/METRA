@@ -5,15 +5,15 @@ import { lazy } from "react";
 
 const STANDARDS = [
   defineStandardRef({
-    standard: "IEC 60364-5-52 / IEC 60228",
-    edition: "2009 / 2004",
+    standard: "IEC 60364-5-52",
+    edition: "2009",
     publisher: "IEC",
     clause: "Cable Sizing, Derating & Voltage Drop",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "ISIRI 607 / ISIRI 3569",
-    edition: "1395 / 1396",
+    standard: "ISIRI 3569",
+    edition: "1396",
     publisher: "ISIRI",
     clause: "LV Building & Power Cable Cross-Ref",
     verifiedByTest: true,
@@ -26,15 +26,15 @@ const STANDARDS = [
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "IEC 60034-1 / IEC 60076-1",
-    edition: "2022 / 2011",
+    standard: "IEC 60034-1",
+    edition: "2022",
     publisher: "IEC",
-    clause: "Motors, Power Triangle & Vector Groups",
+    clause: "Motors & Power Triangle",
     verifiedByTest: true,
   }),
   defineStandardRef({
-    standard: "IEC 60062 / EIA-96",
-    edition: "2016 / 1998",
+    standard: "IEC 60062",
+    edition: "2016",
     publisher: "IEC",
     clause: "Resistor Color Bands & SMD Codes",
     verifiedByTest: true,
@@ -61,8 +61,8 @@ const SEARCH_ENTRIES: readonly SearchEntry[] = [
       en: "Electrical, Power & Industrial Cabling",
     },
     subtitle: {
-      fa: "فاز ۴ • IEC 60364 / ISIRI / NEC / ترانس / IEC 60062",
-      en: "Phase 4 • IEC 60364 / ISIRI / NEC / Transformers / IEC 60062",
+      fa: "IEC 60364 / ISIRI / NEC / ترانس / IEC 60062",
+      en: "IEC 60364 / ISIRI / NEC / Transformers / IEC 60062",
     },
     keywords: [
       "cable",

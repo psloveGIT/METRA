@@ -204,11 +204,6 @@ export default function PlantEquipmentView() {
         title={t(PLANT_COPY.header.title)}
         subtitle={t(PLANT_COPY.header.subtitle)}
         calibrationTicks
-        headerAction={
-          <span className="metra-border rounded-md border-border bg-surface-elevated px-2.5 py-1 text-[11px] font-semibold tracking-wider text-ink-muted">
-            {t(PLANT_COPY.header.phaseBadge)}
-          </span>
-        }
       >
         <div className="flex flex-wrap items-center gap-2" data-testid="plant-standards-strip">
           {HEADER_STANDARDS.map((ref) => (
@@ -219,12 +214,14 @@ export default function PlantEquipmentView() {
 
       <SegmentedControl
         ariaLabel="MOD-09 Workspace"
+        gridClassName="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
         value={activeTab}
         onChange={(v) => setActiveTab(v as PlantTabId)}
         options={VALID_TABS.map((id) => ({
           value: id,
           label: t(PLANT_COPY.tabs[id]),
         }))}
+        dataTestId="plant-tabs"
       />
 
       {activeTab === "tema" && <TemaExchangerTab form={temaForm} onChange={setTemaForm} />}

@@ -1,3 +1,5 @@
+import { useI18n } from "@core/i18n/useI18n";
+
 export interface SlingAngleSvgProps {
   readonly angleDeg: number;
   readonly multiplier: string;
@@ -13,6 +15,7 @@ export function SlingAngleSvg({
   isVertical,
   status,
 }: SlingAngleSvgProps) {
+  const { isRtl } = useI18n();
   const clampedAngle = isVertical ? 90 : Math.max(12, Math.min(90, angleDeg));
   const rad = (clampedAngle * Math.PI) / 180;
   const cx = 240;
@@ -42,10 +45,18 @@ export function SlingAngleSvg({
         viewBox="0 0 480 250"
         className="mx-auto h-auto w-full max-w-xl"
         role="img"
-        aria-label={`ASME B30.9 sling angle ${clampedAngle} degrees`}
+        aria-label={
+          isRtl
+            ? `دیاگرام زاویه اسلینگ ASME B30.9 در زاویه ${clampedAngle} درجه`
+            : `ASME B30.9 sling angle ${clampedAngle} degrees`
+        }
         data-testid="sling-angle-svg"
       >
-        <title>{`ASME B30.9 Sling Angle Diagram (${clampedAngle}°)`}</title>
+        <title>
+          {isRtl
+            ? `دیاگرام زاویه اسلینگ ASME B30.9 (${clampedAngle}°)`
+            : `ASME B30.9 Sling Angle Diagram (${clampedAngle}°)`}
+        </title>
         <rect x="8" y="8" width="464" height="234" rx="10" className="metra-svg-frame" />
 
         {/* Hook point */}
@@ -106,7 +117,7 @@ export function SlingAngleSvg({
         )}
 
         {/* Load block */}
-        <rect x={cx - 135} y={loadY} width="270" height="36" rx="4" className="metra-svg-band" />
+        <rect x={cx - 160} y={loadY} width="320" height="36" rx="4" className="metra-svg-band" />
         <text
           x={cx}
           y={loadY + 23}
@@ -114,9 +125,12 @@ export function SlingAngleSvg({
           fontSize="12"
           fontWeight="700"
           fill="var(--metra-ink)"
-          className="font-mono"
+          className={isRtl ? undefined : "font-mono"}
+          style={isRtl ? { fontFamily: "var(--font-sans)" } : undefined}
         >
-          {`LOAD • T/leg = ${tensionLabel} (${multiplier}×)`}
+          {isRtl
+            ? `بار · کشش هر رشته: \u2066${tensionLabel} (${multiplier}×)\u2069`
+            : `LOAD • T/leg = ${tensionLabel} (${multiplier}×)`}
         </text>
       </svg>
     </div>

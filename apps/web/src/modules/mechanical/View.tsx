@@ -1,6 +1,7 @@
 import { useI18n } from "@core/i18n/useI18n";
 import { useHashRoute } from "@core/router/useHashRoute";
-import { SegmentedControl } from "@core/ui";
+import { SegmentedControl, StandardBadge, SurfaceCard } from "@core/ui";
+import { defineStandardRef } from "@metra/engineering-core";
 import {
   type FlangeClass,
   HOLE_ZONES,
@@ -24,6 +25,51 @@ import { Iso286FitsTab } from "./Iso286FitsTab";
 import { type PipeSubTab, PipesFlangesTab } from "./PipesFlangesTab";
 import { type SteamSubTab, SteamValvesTab } from "./SteamValvesTab";
 import { StructuralProfilesTab } from "./StructuralProfilesTab";
+
+const HEADER_STANDARDS = [
+  defineStandardRef({
+    standard: "ASME B36.10M / B36.19M",
+    edition: "2022",
+    publisher: "ASME",
+    clause: "Nominal Pipe Schedules & BWG/SWG",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "ASME B16.5 / B16.9 / B16.20",
+    edition: "2020 / 2018 / 2017",
+    publisher: "ASME",
+    clause: "Flanges, Fittings, Gaskets & MSS SP-97",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "ISO 286-1 / ISO 286-2",
+    edition: "2010",
+    publisher: "ISO",
+    clause: "Shaft/Hole Limits & Fits (IT5–IT11)",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "Crane TP-410 / IEC 60534-2-1",
+    edition: "2018 / 2011",
+    publisher: "CRANE",
+    clause: "Darcy–Weisbach, Colebrook–White & Cv/Kv",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "IAPWS-IF97",
+    edition: "2007 (Rev.)",
+    publisher: "IAPWS",
+    clause: "Region 4 Saturated Steam",
+    verifiedByTest: true,
+  }),
+  defineStandardRef({
+    standard: "API 598 / EN 10365 / ISO 898-1",
+    edition: "2016 / 2017 / 2013",
+    publisher: "API",
+    clause: "Valves, Profiles & Fasteners",
+    verifiedByTest: true,
+  }),
+] as const;
 
 const VALID_TABS: readonly MechanicalTabId[] = [
   "pipes",
@@ -217,6 +263,19 @@ export default function MechanicalView() {
 
   return (
     <div className="flex flex-col gap-5" data-testid="mechanical-module-view">
+      <SurfaceCard
+        code="MOD-03"
+        title={t(MECHANICAL_COPY.header.title)}
+        subtitle={t(MECHANICAL_COPY.header.subtitle)}
+        calibrationTicks
+      >
+        <div className="flex flex-wrap items-center gap-2" data-testid="mech-standards-strip">
+          {HEADER_STANDARDS.map((ref) => (
+            <StandardBadge key={ref.standard} refData={ref} />
+          ))}
+        </div>
+      </SurfaceCard>
+
       <SegmentedControl<MechanicalTabId>
         ariaLabel={isRtl ? "بخش‌های ماژول مکانیک و پایپینگ" : "Mechanical module sections"}
         dataTestId="mechanical-tabs"

@@ -44,7 +44,7 @@ function spreadLabelPair(
  * and adapts cleanly to all 4 Visual Styles + Outdoor High-Contrast (2px WCAG AAA strokes).
  */
 export function Iso286DiagramSvg({ fit }: Iso286DiagramSvgProps) {
-  const { t, isRtl } = useI18n();
+  const { t } = useI18n();
   const hUp = Number(fit.hole.upperUm.toString());
   const hLo = Number(fit.hole.lowerUm.toString());
   const sUp = Number(fit.shaft.upperUm.toString());
@@ -56,9 +56,9 @@ export function Iso286DiagramSvg({ fit }: Iso286DiagramSvgProps) {
   const span = Math.max(padMax - padMin, 20);
 
   const svgWidth = 520;
-  const svgHeight = 236;
-  const plotTop = 32;
-  const plotBottom = 194;
+  const svgHeight = 208;
+  const plotTop = 28;
+  const plotBottom = 188;
   const plotHeight = plotBottom - plotTop;
 
   const yOf = (um: number) => plotTop + ((padMax - um) / span) * plotHeight;
@@ -95,12 +95,6 @@ export function Iso286DiagramSvg({ fit }: Iso286DiagramSvgProps) {
 
   const accentStroke = "var(--metra-accent)";
   const holeStroke = "var(--metra-accent-secondary)";
-  const statusStroke =
-    fit.classification === "clearance"
-      ? "var(--metra-status-ok)"
-      : fit.classification === "interference"
-        ? "var(--metra-status-danger)"
-        : "var(--metra-status-warn)";
   const statusBadgeClass =
     fit.classification === "clearance"
       ? "border-status-ok text-status-ok"
@@ -111,17 +105,18 @@ export function Iso286DiagramSvg({ fit }: Iso286DiagramSvgProps) {
   return (
     <div
       data-testid="iso286-svg-diagram"
-      className="metra-readout overflow-x-auto metra-scrollbar p-3 flex flex-col gap-2"
+      className="metra-readout mx-auto w-full max-w-[760px] overflow-x-auto metra-scrollbar p-3.5 flex flex-col gap-2.5"
     >
-      {/* Localized HTML classification header (keeps Persian out of JetBrains Mono SVG) */}
+      {/* Single concise localized HTML classification & fit summary header */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span
           className={`inline-flex items-center rounded-[var(--radius-control)] border px-2 py-0.5 font-semibold ${statusBadgeClass}`}
         >
           {t(MECHANICAL_COPY.classification[fit.classification])}
         </span>
-        <TechValue className="text-[11px] text-readout-muted">
-          Ø{fit.nominalFormatted} mm · {fit.hole.zone}/{fit.shaft.zone} · {fit.stepLabel}
+        <TechValue className="text-[11px] font-medium text-readout-muted">
+          Ø{fit.nominalFormatted} mm · {fit.hole.zone}/{fit.shaft.zone} · {fit.stepLabel} · Min{" "}
+          {fit.minClearanceFormatted} / Max {fit.maxClearanceFormatted} µm
         </TechValue>
       </div>
 
@@ -130,7 +125,7 @@ export function Iso286DiagramSvg({ fit }: Iso286DiagramSvgProps) {
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
           role="img"
           aria-label={`ISO 286 tolerance zone diagram for Ø${fit.nominalFormatted} mm ${fit.hole.zone}/${fit.shaft.zone}`}
-          className="w-full h-auto max-w-[560px] mx-auto block"
+          className="w-full h-auto max-w-[700px] mx-auto block"
         >
           <title>
             {`ISO 286 Ø${fit.nominalFormatted} mm ${fit.hole.zone}/${fit.shaft.zone} (${fit.classification})`}
@@ -275,31 +270,6 @@ export function Iso286DiagramSvg({ fit }: Iso286DiagramSvgProps) {
             fontFamily="JetBrains Mono, monospace"
           >
             ei {fit.shaft.lowerUmFormatted}
-          </text>
-
-          {/* Footer Technical Readout Strip (LTR) */}
-          <rect
-            x="28"
-            y={svgHeight - 29}
-            width={svgWidth - 56}
-            height="21"
-            rx="3"
-            fill="var(--metra-surface)"
-            stroke={statusStroke}
-            strokeWidth="var(--metra-border-width, 1.5)"
-          />
-          <text
-            x={svgWidth / 2}
-            y={svgHeight - 14.5}
-            textAnchor="middle"
-            fill="var(--metra-ink)"
-            fontSize="10.5"
-            fontFamily="JetBrains Mono, monospace"
-            fontWeight="600"
-          >
-            {isRtl
-              ? `${fit.hole.zone}/${fit.shaft.zone}  |  Min: ${fit.minClearanceFormatted} µm  |  Max: ${fit.maxClearanceFormatted} µm`
-              : `${fit.hole.zone}/${fit.shaft.zone}  |  ${fit.classification.toUpperCase()}  |  Min: ${fit.minClearanceFormatted} µm  |  Max: ${fit.maxClearanceFormatted} µm`}
           </text>
         </svg>
       </div>

@@ -84,9 +84,11 @@ export {
   type VesselTankFailure,
 } from "./vessels-tanks.js";
 export {
+  BEARING_SUFFIX_MEANINGS,
   calculateSlingRigging,
   type DecodedBearingResult,
   decodeBearingCode,
+  describeBearingSuffix,
   evaluateIso20816Vibration,
   type Iso20816Foundation,
   type Iso20816Group,

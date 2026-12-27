@@ -62,6 +62,14 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
     await page.getByTestId("outdoor-contrast-toggle").click();
     await page.keyboard.press("Escape");
 
+    // QA-28: CommandPalette modal has comfortable desktop width (>= 640px)
+    await page.keyboard.press("Control+k");
+    const palettePanel = page.getByRole("dialog").locator(".metra-overlay-panel");
+    await expect(palettePanel).toBeVisible();
+    const paletteBox = await palettePanel.boundingBox();
+    expect(paletteBox?.width ?? 0).toBeGreaterThanOrEqual(640);
+    await page.keyboard.press("Escape");
+
     await page.getByTestId("locale-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
@@ -121,6 +129,12 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
       window.getComputedStyle(document.documentElement).getPropertyValue("--eyecare-alpha").trim(),
     );
     expect(Number(alpha)).toBeCloseTo(0.45, 2);
+
+    const eyeCareBlendMode = await page.evaluate(() => {
+      const overlay = document.getElementById("metra-eyecare-overlay");
+      return overlay ? window.getComputedStyle(overlay).mixBlendMode : "";
+    });
+    expect(eyeCareBlendMode).toBe("multiply");
 
     // Turn Glass OFF first to verify Outdoor High-Contrast is NOT overridden by prism-glass Glass OFF
     await page.getByTestId("glass-off-toggle").click();
@@ -239,6 +253,18 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
     }, PERSIAN_OR_ARABIC_RE.source);
 
     expect(leakedPersian).toEqual([]);
+
+    // Verify zero English sidebar module title truncation on desktop
+    const truncatedSidebarTitles = await page.evaluate(() => {
+      const bad: string[] = [];
+      for (const span of document.querySelectorAll<HTMLElement>("aside nav button span.truncate")) {
+        if (span.scrollWidth > span.clientWidth + 1) {
+          bad.push(`${span.textContent?.trim()} (${span.scrollWidth} > ${span.clientWidth})`);
+        }
+      }
+      return bad;
+    });
+    expect(truncatedSidebarTitles).toEqual([]);
   });
 
   test("supports Ctrl+K Command Palette, unknown route 404, table filter, cross-locale ComparisonDrawer, and Escape overlay stack", async ({

@@ -14,6 +14,7 @@ import {
 import { SaveToProjectButton } from "@core/workbench";
 import {
   decodeBearingCode,
+  describeBearingSuffix,
   evaluateIso20816Vibration,
   type Iso15BearingSeriesEntry,
   type Iso20816Foundation,
@@ -166,7 +167,7 @@ export function VibrationBearingsTab({ form, onChange }: VibrationBearingsTabPro
         }
       >
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
             <UnitInput
               inputTestId="vib-velocity"
               label={isRtl ? "سرعت ارتعاش RMS" : "RMS Velocity"}
@@ -183,27 +184,37 @@ export function VibrationBearingsTab({ form, onChange }: VibrationBearingsTabPro
                   : undefined
               }
             />
-            <SegmentedControl
-              ariaLabel={isRtl ? "گروه توان ماشین" : "Machine Power Group"}
-              value={form.group}
-              onChange={(v) => onChange({ ...form, group: v as Iso20816Group })}
-              options={[
-                { value: "group1", label: isRtl ? "گروه ۱ (> 300 kW)" : "Group 1 (> 300 kW)" },
-                { value: "group2", label: isRtl ? "گروه ۲ (15–300 kW)" : "Group 2 (15–300 kW)" },
-              ]}
-            />
-            <SegmentedControl
-              ariaLabel={isRtl ? "نوع فونداسیون" : "Support Flexibility"}
-              value={form.foundation}
-              onChange={(v) => onChange({ ...form, foundation: v as Iso20816Foundation })}
-              options={[
-                { value: "rigid", label: isRtl ? "صلب (Rigid)" : "Rigid" },
-                { value: "flexible", label: isRtl ? "انعطاف‌پذیر (Flex)" : "Flexible" },
-              ]}
-            />
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-ink-muted">
+                {isRtl ? "گروه توان ماشین" : "Machine Power Group"}
+              </span>
+              <SegmentedControl
+                ariaLabel={isRtl ? "گروه توان ماشین" : "Machine Power Group"}
+                value={form.group}
+                onChange={(v) => onChange({ ...form, group: v as Iso20816Group })}
+                options={[
+                  { value: "group1", label: isRtl ? "گروه ۱ (> 300 kW)" : "Group 1 (> 300 kW)" },
+                  { value: "group2", label: isRtl ? "گروه ۲ (15–300 kW)" : "Group 2 (15–300 kW)" },
+                ]}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-ink-muted">
+                {isRtl ? "نوع فونداسیون" : "Support Flexibility"}
+              </span>
+              <SegmentedControl
+                ariaLabel={isRtl ? "نوع فونداسیون" : "Support Flexibility"}
+                value={form.foundation}
+                onChange={(v) => onChange({ ...form, foundation: v as Iso20816Foundation })}
+                options={[
+                  { value: "rigid", label: isRtl ? "صلب (Rigid)" : "Rigid" },
+                  { value: "flexible", label: isRtl ? "انعطاف‌پذیر (Flex)" : "Flexible" },
+                ]}
+              />
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div data-testid="vib-status-bar" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <ReadoutDisplay
               label={isRtl ? "زون ارزیابی" : "Evaluation Zone"}
               value={vibRes?.ok ? `Zone ${vibRes.zone}` : "—"}
@@ -216,36 +227,69 @@ export function VibrationBearingsTab({ form, onChange }: VibrationBearingsTabPro
                       : "limit"
                   : "idle"
               }
-              size="md"
+              size="sm"
             />
-            {vibRes?.ok && (
-              <MicroLedStatus
-                status={
-                  vibRes.zone === "A" || vibRes.zone === "B"
+            <ReadoutDisplay
+              label={isRtl ? "آستانه زون فعال" : "Active Zone Threshold"}
+              value={
+                vibRes?.ok
+                  ? vibRes.zone === "A"
+                    ? `≤ ${vibRes.abLimitMmS}`
+                    : vibRes.zone === "B"
+                      ? `${vibRes.abLimitMmS}–${vibRes.bcLimitMmS}`
+                      : vibRes.zone === "C"
+                        ? `${vibRes.bcLimitMmS}–${vibRes.cdLimitMmS}`
+                        : `> ${vibRes.cdLimitMmS}`
+                  : "—"
+              }
+              unit={vibRes?.ok ? "mm/s" : undefined}
+              status={
+                vibRes?.ok
+                  ? vibRes.zone === "A" || vibRes.zone === "B"
                     ? "nominal"
                     : vibRes.zone === "C"
                       ? "warning"
                       : "limit"
-                }
-                label={
-                  vibRes.zone === "A"
-                    ? isRtl
-                      ? "عالی — ماشین تازه‌راه‌اندازی‌شده"
-                      : "Newly commissioned condition"
-                    : vibRes.zone === "B"
-                      ? isRtl
-                        ? "مجاز برای کار دائم نامحدود"
-                        : "Acceptable for unrestricted continuous operation"
+                  : "idle"
+              }
+              size="sm"
+            />
+            <div className="metra-readout px-3.5 py-2.5 flex flex-col justify-start gap-1.5">
+              <span className="text-[11px] font-medium text-readout-muted">
+                {isRtl ? "توصیه بهره‌برداری" : "Operational Guidance"}
+              </span>
+              {vibRes?.ok ? (
+                <MicroLedStatus
+                  status={
+                    vibRes.zone === "A" || vibRes.zone === "B"
+                      ? "nominal"
                       : vibRes.zone === "C"
+                        ? "warning"
+                        : "limit"
+                  }
+                  textClassName="text-readout-ink text-xs font-medium"
+                  label={
+                    vibRes.zone === "A"
+                      ? isRtl
+                        ? "عالی — ماشین تازه‌راه‌اندازی‌شده"
+                        : "Newly commissioned condition"
+                      : vibRes.zone === "B"
                         ? isRtl
-                          ? "هشدار — نیاز به پایش و برنامه‌ریزی تعمیر"
-                          : "Unsatisfactory — alarm / schedule maintenance"
-                        : isRtl
-                          ? "بحرانی (Trip) — خطر آسیب فوری"
-                          : "Danger — damage may occur"
-                }
-              />
-            )}
+                          ? "مجاز برای کار دائم نامحدود"
+                          : "Acceptable for unrestricted continuous operation"
+                        : vibRes.zone === "C"
+                          ? isRtl
+                            ? "هشدار — نیاز به پایش و برنامه‌ریزی تعمیر"
+                            : "Unsatisfactory — alarm / schedule maintenance"
+                          : isRtl
+                            ? "بحرانی (Trip) — خطر آسیب فوری"
+                            : "Danger — damage may occur"
+                  }
+                />
+              ) : (
+                <span className="text-sm text-readout-muted">—</span>
+              )}
+            </div>
           </div>
 
           {/* 4-row quick reference */}
@@ -299,16 +343,24 @@ export function VibrationBearingsTab({ form, onChange }: VibrationBearingsTabPro
               "62/28",
               "7308BECBM",
               "6310/25",
-            ].map((ex) => (
-              <button
-                key={ex}
-                type="button"
-                onClick={() => onChange({ ...form, bearingCode: ex })}
-                className="metra-border rounded-md border-border bg-surface-elevated px-2.5 py-1 text-xs text-ink hover:border-accent"
-              >
-                <TechValue>{ex}</TechValue>
-              </button>
-            ))}
+            ].map((ex) => {
+              const active = form.bearingCode.trim().toUpperCase() === ex.toUpperCase();
+              return (
+                <button
+                  key={ex}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onChange({ ...form, bearingCode: ex })}
+                  className={`metra-border rounded-md px-2.5 py-1 text-xs cursor-pointer ${
+                    active
+                      ? "border-accent bg-accent text-accent-fg"
+                      : "border-border bg-surface-elevated text-ink hover:border-accent"
+                  }`}
+                >
+                  <TechValue>{ex}</TechValue>
+                </button>
+              );
+            })}
           </div>
 
           <UnitInput
@@ -369,6 +421,36 @@ export function VibrationBearingsTab({ form, onChange }: VibrationBearingsTabPro
               size="sm"
             />
           </div>
+
+          {bearingRes?.ok && bearingRes.suffixTokens.length > 0 ? (
+            <div
+              data-testid="bearing-suffix-explanations"
+              className="flex flex-wrap gap-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-3 text-xs"
+            >
+              {bearingRes.suffixTokens.map((tok, i) => {
+                const meaning = describeBearingSuffix(tok);
+                return (
+                  <div
+                    key={`${tok}-${i === 0 ? "first" : tok}-${bearingRes.rawCode}`}
+                    className="rounded bg-surface px-2.5 py-1 metra-border border-border text-[11px]"
+                  >
+                    <TechValue className="font-semibold text-accent">{tok}</TechValue>
+                    <span className="mx-1.5 text-ink-subtle">·</span>
+                    <span className="text-ink-muted">
+                      {renderBidiProse(
+                        meaning
+                          ? t(meaning)
+                          : isRtl
+                            ? "پسوند اختصاصی سازنده (به کاتالوگ سازنده مراجعه شود)"
+                            : "Manufacturer-specific suffix (consult OEM catalog)",
+                        isRtl,
+                      )}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
 
           <EngineeringTable
             rows={VALIDATED_ISO_15_SERIES}

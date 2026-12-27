@@ -109,6 +109,7 @@ export function StructuralProfilesTab({ initialProfileQuery }: StructuralProfile
         id: "designation",
         header: isRtl ? "مقطع" : "Profile",
         nowrap: true,
+        widthClass: "min-w-[96px]",
         sortValue: (r) => r.designation,
         render: (r) => <TechValue className="font-semibold text-accent">{r.designation}</TechValue>,
       },
@@ -117,6 +118,7 @@ export function StructuralProfilesTab({ initialProfileQuery }: StructuralProfile
         header: "h (mm)",
         nowrap: true,
         align: "end",
+        widthClass: "w-[11%]",
         sortValue: (r) => r.hMm,
         render: (r) => <TechValue>{r.hMm}</TechValue>,
       },
@@ -125,6 +127,7 @@ export function StructuralProfilesTab({ initialProfileQuery }: StructuralProfile
         header: "b (mm)",
         nowrap: true,
         align: "end",
+        widthClass: "w-[11%]",
         sortValue: (r) => r.bMm,
         render: (r) => <TechValue>{r.bMm}</TechValue>,
       },
@@ -133,6 +136,7 @@ export function StructuralProfilesTab({ initialProfileQuery }: StructuralProfile
         header: "kg/m",
         nowrap: true,
         align: "end",
+        widthClass: "w-[11%]",
         sortValue: (r) => r.massKgPerM,
         render: (r) => <TechValue className="font-semibold">{r.massKgPerM}</TechValue>,
       },
@@ -141,6 +145,7 @@ export function StructuralProfilesTab({ initialProfileQuery }: StructuralProfile
         header: "A (cm²)",
         nowrap: true,
         align: "end",
+        widthClass: "w-[11%]",
         sortValue: (r) => r.areaCm2,
         render: (r) => <TechValue>{r.areaCm2}</TechValue>,
       },
@@ -149,6 +154,7 @@ export function StructuralProfilesTab({ initialProfileQuery }: StructuralProfile
         header: "I_y (cm⁴)",
         nowrap: true,
         align: "end",
+        widthClass: "w-[11%]",
         sortValue: (r) => r.iyCm4,
         render: (r) => <TechValue>{r.iyCm4}</TechValue>,
       },
@@ -157,14 +163,16 @@ export function StructuralProfilesTab({ initialProfileQuery }: StructuralProfile
         header: "W_y (cm³)",
         nowrap: true,
         align: "end",
+        widthClass: "w-[11%]",
         sortValue: (r) => r.wyCm3,
         render: (r) => <TechValue>{r.wyCm3}</TechValue>,
       },
       {
         id: "inspect",
-        header: isRtl ? "مقطع" : "Detail",
+        header: isRtl ? "شماتیک" : "Diagram",
         align: "center",
         nowrap: true,
+        widthClass: "w-[96px]",
         render: (r) => (
           <button
             type="button"
@@ -195,6 +203,7 @@ export function StructuralProfilesTab({ initialProfileQuery }: StructuralProfile
             ? "مقایسه دو‌به‌دو در کشوی مقایسه و مشاهده شماتیک مقطع"
             : "Compare profiles side-by-side in Comparison Drawer and inspect cross-section SVG"
         }
+        headerAction={<StandardBadge refData={PROFILES_REF} />}
       >
         <div className="mb-3 flex flex-wrap items-center gap-1.5">
           {(["all", "IPE", "HEA", "HEB", "UNP"] as const).map((fam) => {
@@ -220,7 +229,6 @@ export function StructuralProfilesTab({ initialProfileQuery }: StructuralProfile
         <EngineeringTable
           rows={filtered}
           columns={columns}
-          standardRef={PROFILES_REF}
           initialQuery={initialProfileQuery}
           searchPlaceholder={
             isRtl ? "جستجو (مثلاً IPE 200 یا HEB 240)..." : "Search (e.g. IPE 200, HEB 240)..."

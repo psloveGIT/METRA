@@ -4,12 +4,27 @@ import { defineStandardRef } from "../../standards.js";
 import type { GalvanicEntry } from "./schema.js";
 
 export const STANDARD_REF = defineStandardRef({
-  standard: "ISO 2808 / ASTM D4414 / ISO 8502-4 / ASTM G82",
-  edition: "2019 / 2021 / 2017 / 1998 (2021)",
+  standard: "ISO 2808",
+  edition: "2019",
   publisher: "ISO",
-  clause: "DFT/WFT Conversion, Spreading Rate, Dew Point Margin & Galvanic Compatibility",
+  clause: "Determination of Film Thickness (DFT / WFT & Spreading Rate)",
+  clauseFa: "تعیین ضخامت فیلم خشک و تر (DFT / WFT) و نرخ پوشش‌دهی",
   notes:
-    "Deterministic 40-digit EngineeringDecimal calculators for paint film thickness, Magnus dew point (a = 17.625, b = 243.04 °C), and SCE galvanic potential deltas.",
+    "Deterministic 40-digit EngineeringDecimal calculators for dry/wet film thickness conversion, theoretical/practical spreading rate, and paint/thinner volume.",
+  notesFa:
+    "محاسبات دقیق ۴۰ رقمی تبدیل ضخامت فیلم خشک و تر (DFT/WFT)، نرخ پوشش‌دهی تئوری و عملی و برآورد حجم رنگ و تینر.",
+  verifiedByTest: true,
+});
+
+export const ASTM_D4414_REF = defineStandardRef({
+  standard: "ASTM D4414",
+  edition: "2021",
+  publisher: "ASTM",
+  clause: "Measurement of Wet Film Thickness by Notch Gages",
+  clauseFa: "اندازه‌گیری ضخامت فیلم تر (WFT) با شانه‌های ضخامت‌سنج",
+  notes:
+    "Field measurement procedure for wet film thickness (WFT) using stepped notch gages during spray or brush application.",
+  notesFa: "روش اندازه‌گیری میدانی ضخامت فیلم تر (WFT) حین رنگ‌آمیزی با شانه ضخامت‌سنج پله‌ای.",
   verifiedByTest: true,
 });
 
@@ -18,8 +33,11 @@ export const DEW_POINT_STANDARD_REF = defineStandardRef({
   edition: "2017",
   publisher: "ISO",
   clause: "Guidance on Estimation of Probability of Condensation Prior to Paint Application",
+  clauseFa: "برآورد احتمال میعان روی سطح فولاد پیش از رنگ‌آمیزی",
   notes:
     "Magnus-Tetens formula with a = 17.625, b = 243.04 °C; steel temperature must be at least 3 °C above dew point and RH <= 85%.",
+  notesFa:
+    "فرمول مگنوس (a = 17.625 و b = 243.04 °C)؛ دمای فولاد باید حداقل 3 °C بالاتر از نقطه شبنم و رطوبت نسبی حداکثر 85% باشد.",
   verifiedByTest: true,
 });
 
@@ -28,8 +46,11 @@ export const GALVANIC_CALC_REF = defineStandardRef({
   edition: "1998 (R2021)",
   publisher: "ASTM",
   clause: "Development and Use of a Galvanic Series for Predicting Galvanic Corrosion",
+  clauseFa: "پیش‌بینی خوردگی گالوانیک با سری پتانسیل الکتروشیمیایی",
   notes:
     "Compatibility guidance based on midpoint SCE potential differences in flowing seawater (<= 0.15 V safe, <= 0.25 V mild/indoor caution, > 0.25 V isolate).",
+  notesFa:
+    "راهنمای سازگاری جفت‌فلز بر اساس اختلاف پتانسیل میانی در آب دریا (≤ 0.15 V سازگار، ≤ 0.25 V احتیاط، > 0.25 V نیاز به عایق‌کاری).",
   verifiedByTest: true,
 });
 

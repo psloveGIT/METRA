@@ -17,9 +17,11 @@ import {
 } from "@metra/engineering-core/instrumentation";
 import {
   ATEX_REF,
-  ENCLOSURE_REF,
   findAtexProtection,
   HAZLOC_REF,
+  IK_REF,
+  IP_REF,
+  NEMA_250_REF,
   NEMA_DISCLAIMER,
   VALIDATED_ATEX_CATEGORIES,
   VALIDATED_ATEX_GAS_GROUPS,
@@ -105,6 +107,7 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
         id: "type",
         header: "NEMA 250",
         nowrap: true,
+        widthClass: "w-[12%]",
         sortValue: (r) => r.nemaType,
         render: (r) => <TechValue className="font-semibold text-accent">{r.nemaType}</TechValue>,
       },
@@ -112,17 +115,20 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
         id: "approxIp",
         header: isRtl ? "معادل تقریبی IP" : "Approx. IP",
         nowrap: true,
+        widthClass: "w-[16%]",
         render: (r) => <TechValue>{r.approxIp}</TechValue>,
       },
       {
         id: "env",
         header: isRtl ? "محیط کاری" : "Environment",
         nowrap: true,
+        widthClass: "w-[18%]",
         render: (r) => <span>{t(r.environment)}</span>,
       },
       {
         id: "summary",
         header: isRtl ? "شرح حفاظت" : "Protection Summary",
+        widthClass: "w-[54%]",
         render: (r) => (
           <span className="text-ink-muted">{renderBidiProse(t(r.protectionSummary), isRtl)}</span>
         ),
@@ -142,30 +148,34 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
         id: "code",
         header: isRtl ? "کد حفاظت" : "Code",
         nowrap: true,
+        widthClass: "w-[10%]",
         sortValue: (r) => r.code,
         render: (r) => <TechValue className="font-semibold text-accent">{r.code}</TechValue>,
       },
       {
         id: "title",
         header: isRtl ? "عنوان" : "Concept",
-        nowrap: true,
-        render: (r) => <span>{t(r.title)}</span>,
+        widthClass: "w-[24%]",
+        render: (r) => <span>{renderBidiProse(t(r.title), isRtl)}</span>,
       },
       {
         id: "standard",
         header: isRtl ? "استاندارد" : "Standard",
         nowrap: true,
+        widthClass: "w-[14%]",
         render: (r) => <TechValue>{r.standard}</TechValue>,
       },
       {
         id: "zones",
         header: isRtl ? "مناطق معمول" : "Typical Zones",
         nowrap: true,
+        widthClass: "w-[14%]",
         render: (r) => <TechValue>{r.typicalZones}</TechValue>,
       },
       {
         id: "principle",
         header: isRtl ? "اصل عملکرد" : "Protection Principle",
+        widthClass: "w-[38%]",
         render: (r) => (
           <span className="text-ink-muted">{renderBidiProse(t(r.principle), isRtl)}</span>
         ),
@@ -179,7 +189,12 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
       <SurfaceCard
         code="IP / IK"
         title={t(copy.ipTitle)}
-        headerAction={<StandardBadge refData={ENCLOSURE_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={IP_REF} />
+            <StandardBadge refData={IK_REF} />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
@@ -283,7 +298,12 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
       <SurfaceCard
         code="ATEX"
         title={t(copy.atexTitle)}
-        headerAction={<StandardBadge refData={HAZLOC_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={HAZLOC_REF} />
+            <StandardBadge refData={ATEX_REF} />
+          </div>
+        }
       >
         <UnitInput
           inputTestId="inst-atex-input"
@@ -321,11 +341,12 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
         {atexParsed ? (
           <div
             data-testid="inst-atex-result"
-            className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs"
+            dir={isRtl ? "rtl" : "ltr"}
+            className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs text-start"
           >
-            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5">
+            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5 text-start">
               <div className="text-[11px] text-ink-subtle">
-                {isRtl ? "دسته‌بندی / ناحیه (Zone)" : "Category / Zone"}
+                {renderBidiProse(isRtl ? "دسته‌بندی / ناحیه (Zone)" : "Category / Zone", isRtl)}
               </div>
               <div className="mt-1 font-semibold text-accent">
                 <TechValue>
@@ -333,10 +354,10 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
                 </TechValue>
               </div>
               <div className="mt-0.5 text-[11px] text-ink-muted">
-                {atexCat ? atexCat.zone : "—"}
+                {atexCat ? <TechValue>{atexCat.zone}</TechValue> : "—"}
               </div>
             </div>
-            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5">
+            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5 text-start">
               <div className="text-[11px] text-ink-subtle">
                 {isRtl ? "روش حفاظت" : "Protection Concept"}
               </div>
@@ -344,10 +365,10 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
                 <TechValue>{atexParsed.protection ? `Ex ${atexParsed.protection}` : "—"}</TechValue>
               </div>
               <div className="mt-0.5 text-[11px] text-ink-muted">
-                {atexProt ? t(atexProt.title) : "—"}
+                {atexProt ? renderBidiProse(t(atexProt.title), isRtl) : "—"}
               </div>
             </div>
-            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5">
+            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5 text-start">
               <div className="text-[11px] text-ink-subtle">
                 {isRtl ? "گروه گاز / غبار" : "Gas / Dust Group"}
               </div>
@@ -355,10 +376,10 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
                 <TechValue>{atexParsed.gasGroup ?? "—"}</TechValue>
               </div>
               <div className="mt-0.5 text-[11px] text-ink-muted">
-                {atexGroup ? t(atexGroup.substances) : "—"}
+                {atexGroup ? renderBidiProse(t(atexGroup.substances), isRtl) : "—"}
               </div>
             </div>
-            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5">
+            <div className="rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5 text-start">
               <div className="text-[11px] text-ink-subtle">
                 {atexParsed.dustTempC && !atexTemp
                   ? isRtl
@@ -381,11 +402,14 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
               </div>
               <div className="mt-0.5 text-[11px] text-ink-muted">
                 {atexTemp
-                  ? t(atexTemp.exampleGas)
+                  ? renderBidiProse(t(atexTemp.exampleGas), isRtl)
                   : atexParsed.dustTempC
-                    ? isRtl
-                      ? "حد دمای سطح تجهیزات غبار گروه III"
-                      : "Group III dust surface temp limit"
+                    ? renderBidiProse(
+                        isRtl
+                          ? "حد دمای سطح تجهیزات غبار گروه III"
+                          : "Group III dust surface temp limit",
+                        isRtl,
+                      )
                     : "—"}
               </div>
             </div>
@@ -396,7 +420,7 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
       <SurfaceCard
         code="NEMA"
         title={t(copy.nemaTitle)}
-        headerAction={<StandardBadge refData={ENCLOSURE_REF} />}
+        headerAction={<StandardBadge refData={NEMA_250_REF} />}
       >
         <p className="mb-3 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed p-2.5 text-[11px] leading-relaxed text-ink-muted">
           {renderBidiProse(t(NEMA_DISCLAIMER), isRtl)}
@@ -407,14 +431,13 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
           searchTextForRow={(r) =>
             `${r.nemaType} ${r.approxIp} ${r.environment.en} ${r.protectionSummary.en}`
           }
-          standardRef={ENCLOSURE_REF}
         />
       </SurfaceCard>
 
       <SurfaceCard
         code="IEC 60079"
         title={t(copy.protTitle)}
-        headerAction={<StandardBadge refData={ATEX_REF} />}
+        headerAction={<StandardBadge refData={HAZLOC_REF} />}
       >
         <EngineeringTable
           rows={protRows}
@@ -422,7 +445,6 @@ export function EnclosureAtexTab({ form, onChange }: EnclosureAtexTabProps) {
           searchTextForRow={(r) =>
             `${r.code} ${r.title.en} ${r.title.fa} ${r.standard} ${r.typicalZones}`
           }
-          standardRef={HAZLOC_REF}
         />
       </SurfaceCard>
     </div>

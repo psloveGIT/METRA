@@ -95,7 +95,7 @@ test.describe("METRA Standards Expansion & Built-in Help E2E", () => {
     });
 
     await page.goto("./");
-    await expect(page.getByText("9/9")).toBeVisible();
+    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
 
     // Check module ordering in desktop sidebar: MOD-07 (P5) < MOD-09 (P5.5) < MOD-08 (P6)
     const navOrder = await page.evaluate(() => {
@@ -128,13 +128,13 @@ test.describe("METRA Standards Expansion & Built-in Help E2E", () => {
 
     await expect(page).toHaveURL(/#\/plant-equipment(\?.*)?$/);
     await expect(page.getByText("MOD-09")).toBeVisible();
-    await expect(page.getByText("فاز ۵.۵").first()).toBeVisible();
+    await expect(page.getByTestId("plant-standards-strip")).toBeVisible();
     await assertNoMonoPersian(page);
 
     // Switch to EN LTR and verify zero Persian leaked
     await page.getByTestId("locale-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-    await expect(page.getByText("PHASE 5.5", { exact: true })).toBeVisible();
+    await expect(page.getByText("Process, Power-Plant & Factory Equipment")).toBeVisible();
     await assertNoLeakedPersianInEn(page);
 
     expect(externalUrls).toEqual([]);
@@ -206,7 +206,23 @@ test.describe("METRA Standards Expansion & Built-in Help E2E", () => {
     await expect(atexModal.getByTestId("standard-help-panel")).toContainText("Ex db IIC T4 Gb");
     await page.keyboard.press("Escape");
 
+    // 3b. QA-34: MOD-02 PREN badge shows localized Persian notesFa and true subscripts (no raw PREN_W)
+    await page.goto("./#/materials");
+    await page.getByTestId("materials-tab-switcher").getByRole("button", { name: /PREN/ }).click();
+    await page
+      .getByRole("button", { name: /NACE MR0175/ })
+      .first()
+      .click();
+    const prenModal = page.getByRole("dialog");
+    await expect(prenModal).toBeVisible();
+    const prenModalText = await prenModal.innerText();
+    expect(prenModalText).not.toContain("PREN_W");
+    expect(prenModalText).toContain("مقاومت به خوردگی حفره‌ای");
+    await assertNoMonoPersian(page);
+    await page.keyboard.press("Escape");
+
     // 4. EN LTR mode on modal help panel: zero Persian text leaked
+    await page.goto("./#/instrumentation");
     await page.getByTestId("locale-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await page

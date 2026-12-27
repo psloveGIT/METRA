@@ -20,6 +20,7 @@ import {
 } from "./pipe-marking-asme-din.js";
 import { RAL_CLASSIC_INDUSTRIAL, STANDARD_REF as RAL_REF } from "./ral-classic.js";
 import {
+  ASTM_D3951_REF,
   COATING_SYSTEMS,
   CORROSION_REF,
   CORROSIVITY_CATEGORIES,
@@ -27,6 +28,7 @@ import {
   GALVANIC_SERIES,
   PRESERVATION_CLASSES,
   PRESERVATION_REF,
+  SSPC_NACE_PREP_REF,
   SURFACE_PREP_GRADES,
   STANDARD_REF as SURFACE_PREP_REF,
 } from "./surface-prep-corrosion.js";
@@ -59,10 +61,12 @@ export function findRalColor(raw: string): RalColorEntry | undefined {
 
 export {
   ASME_PIPE_REF,
+  ASTM_D3951_REF,
   CORROSION_REF,
   DIN_PIPE_REF,
   GALVANIC_REF,
   PRESERVATION_REF,
   RAL_REF,
+  SSPC_NACE_PREP_REF,
   SURFACE_PREP_REF,
 };

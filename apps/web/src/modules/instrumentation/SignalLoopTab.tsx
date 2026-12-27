@@ -11,14 +11,15 @@ import {
   UnitInput,
 } from "@core/ui";
 import { SaveToProjectButton } from "@core/workbench";
-import { tryDec } from "@metra/engineering-core";
+import { dec, formatEngineering, tryDec } from "@metra/engineering-core";
 import {
   ANALOG_SIGNAL_RANGES,
   type AnalogSignalType,
   calculateLoopLoadBudget,
   evaluateNamurNe43,
+  IEC_60381_STANDARD_REF,
+  NAMUR_NE43_STANDARD_REF,
   type NamurStatus,
-  SIGNAL_LOOP_STANDARD_REF,
   type SignalScalingMode,
   scaleProcessToSignal,
   scaleSignalToProcess,
@@ -107,6 +108,54 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
     return null;
   }, [scaling, form.signalType, form.direction, form.signalValue]);
 
+  const signalRangeState: "under" | "over" | "in-range" | null = useMemo(() => {
+    if (scaling.idle) return null;
+    if (scaling.res.ok) {
+      if (scaling.res.pctSignal.lt(0)) return "under";
+      if (scaling.res.pctSignal.gt(100)) return "over";
+      return "in-range";
+    }
+    if (form.direction === "sig2pv" && activeRange) {
+      const parsed = tryDec(form.signalValue);
+      if (!parsed) return null;
+      if (parsed.lt(activeRange.min)) return "under";
+      if (parsed.gt(activeRange.max)) return "over";
+      return "in-range";
+    }
+    return null;
+  }, [scaling, form.direction, form.signalValue, activeRange]);
+
+  const handleSignalTypeChange = (nextType: AnalogSignalType) => {
+    if (nextType === form.signalType) return;
+    if (form.direction !== "sig2pv" || form.signalValue.trim() === "") {
+      onChange({ signalType: nextType });
+      return;
+    }
+    const oldRange = ANALOG_SIGNAL_RANGES.find((r) => r.id === form.signalType);
+    const newRange = ANALOG_SIGNAL_RANGES.find((r) => r.id === nextType);
+    if (!oldRange || !newRange) {
+      onChange({ signalType: nextType });
+      return;
+    }
+    const newMin = dec(newRange.min);
+    const newSpan = dec(newRange.max).minus(newMin);
+    const parsed = tryDec(form.signalValue);
+    let nextFrac = dec("0.5");
+    if (parsed) {
+      const oldMin = dec(oldRange.min);
+      const oldSpan = dec(oldRange.max).minus(oldMin);
+      const frac = parsed.minus(oldMin).div(oldSpan);
+      if (frac.gte(0) && frac.lte(1)) {
+        nextFrac = frac;
+      }
+    }
+    const mapped = newMin.plus(nextFrac.times(newSpan));
+    onChange({
+      signalType: nextType,
+      signalValue: formatEngineering(mapped, { decimalPlaces: 3, trimTrailingZeros: true }),
+    });
+  };
+
   const scalingErrorMsg =
     !scaling.idle && !scaling.res.ok
       ? scaling.res.error === "zero-span"
@@ -137,7 +186,8 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
         subtitle={t(copy.subtitle)}
         headerAction={
           <div className="flex flex-wrap items-center gap-2">
-            <StandardBadge refData={SIGNAL_LOOP_STANDARD_REF} />
+            <StandardBadge refData={IEC_60381_STANDARD_REF} />
+            <StandardBadge refData={NAMUR_NE43_STANDARD_REF} />
             <SaveToProjectButton
               dataTestId="save-calc-signal"
               disabled={scaling.idle || !scaling.res.ok}
@@ -150,7 +200,7 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
                     en: `Signal Loop Scaling (${activeRange?.label ?? form.signalType})`,
                   },
                   route: `/instrumentation?tab=signal`,
-                  standardRefs: [SIGNAL_LOOP_STANDARD_REF],
+                  standardRefs: [IEC_60381_STANDARD_REF, NAMUR_NE43_STANDARD_REF],
                   inputs: [
                     {
                       label: { fa: "بازه (LRV–URV)", en: "Range (LRV–URV)" },
@@ -204,7 +254,7 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
               size="sm"
               gridClassName="grid-cols-2 sm:grid-cols-4"
               value={form.signalType}
-              onChange={(v) => onChange({ signalType: v })}
+              onChange={handleSignalTypeChange}
               options={ANALOG_SIGNAL_RANGES.map((r) => ({
                 value: r.id,
                 label: r.label,
@@ -294,23 +344,41 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
             dataTestId="inst-readout-pv"
           />
           <ReadoutDisplay
-            label={t(copy.readoutSig)}
+            label={form.direction === "sig2pv" ? t(copy.readoutSigInput) : t(copy.readoutSigOutput)}
             value={!scaling.idle && scaling.res.ok ? scaling.res.signalFormatted : "—"}
             unit={activeRange?.unit ?? "mA"}
-            status={!scaling.idle && scaling.res.ok ? "nominal" : "idle"}
+            status={
+              !scaling.idle && scaling.res.ok
+                ? signalRangeState === "under" || signalRangeState === "over"
+                  ? "warning"
+                  : "nominal"
+                : "idle"
+            }
             size="sm"
             dataTestId="inst-readout-sig"
           />
           <ReadoutDisplay
             label={t(copy.readoutPctSpan)}
             value={!scaling.idle && scaling.res.ok ? `${scaling.res.pctSpanFormatted}%` : "—"}
-            status={!scaling.idle && scaling.res.ok ? "nominal" : "idle"}
+            status={
+              !scaling.idle && scaling.res.ok
+                ? signalRangeState === "under" || signalRangeState === "over"
+                  ? "warning"
+                  : "nominal"
+                : "idle"
+            }
             size="sm"
           />
           <ReadoutDisplay
             label={t(copy.readoutPctSig)}
             value={!scaling.idle && scaling.res.ok ? `${scaling.res.pctSignalFormatted}%` : "—"}
-            status={!scaling.idle && scaling.res.ok ? "nominal" : "idle"}
+            status={
+              !scaling.idle && scaling.res.ok
+                ? signalRangeState === "under" || signalRangeState === "over"
+                  ? "warning"
+                  : "nominal"
+                : "idle"
+            }
             size="sm"
           />
         </div>
@@ -318,15 +386,41 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
         {directNamurStatus ? (
           <div
             data-testid="inst-namur-status"
-            className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3.5 py-2.5"
+            className="mt-4 flex w-full flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-3.5 py-2.5"
           >
             <span className="text-xs font-medium text-ink-muted">
               {renderBidiProse(t(copy.namurTitle), isRtl)}
             </span>
+            <div className="flex flex-wrap items-center gap-3">
+              {signalRangeState === "under" || signalRangeState === "over" ? (
+                <span data-testid="inst-signal-oor-status">
+                  <MicroLedStatus
+                    status="warning"
+                    label={signalRangeState === "under" ? t(copy.underRange) : t(copy.overRange)}
+                    textClassName="font-medium text-status-warn"
+                  />
+                </span>
+              ) : null}
+              <MicroLedStatus
+                status={namurTone(directNamurStatus)}
+                label={t(copy.namurBands[directNamurStatus])}
+                textClassName="font-medium text-ink"
+              />
+            </div>
+          </div>
+        ) : signalRangeState === "under" || signalRangeState === "over" ? (
+          <div
+            data-testid="inst-signal-oor-status"
+            role="status"
+            className="mt-4 flex w-full flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] metra-border border-status-warn bg-surface-recessed px-3.5 py-2.5"
+          >
+            <span className="text-xs font-medium text-ink-muted">
+              {renderBidiProse(t(copy.oorTitle), isRtl)}
+            </span>
             <MicroLedStatus
-              status={namurTone(directNamurStatus)}
-              label={t(copy.namurBands[directNamurStatus])}
-              textClassName="font-medium text-ink"
+              status="warning"
+              label={signalRangeState === "under" ? t(copy.underRange) : t(copy.overRange)}
+              textClassName="font-medium text-status-warn"
             />
           </div>
         ) : null}
@@ -335,16 +429,16 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
           <div className="mt-5">
             <h3 className="mb-2 text-xs font-semibold text-ink-muted">{t(copy.calTitle)}</h3>
             <div className="overflow-x-auto metra-scrollbar rounded-[var(--radius-control)] metra-border border-border">
-              <table className="w-full min-w-[420px] text-xs">
+              <table className="w-full min-w-[420px] table-fixed text-xs">
                 <thead className="bg-surface-recessed text-ink-muted metra-border-b border-border">
                   <tr>
-                    <th className="px-3 py-2 text-start font-medium">
+                    <th className="w-1/4 px-3 py-2 text-start font-medium">
                       {renderBidiProse(isRtl ? "درصد فرآیند (%)" : "% Flow / Span", isRtl)}
                     </th>
-                    <th className="px-3 py-2 text-start font-medium">
+                    <th className="w-1/4 px-3 py-2 text-start font-medium">
                       {renderBidiProse(isRtl ? "مقدار مهندسی (PV)" : "Process Value", isRtl)}
                     </th>
-                    <th className="px-3 py-2 text-start font-medium">
+                    <th className="w-1/4 px-3 py-2 text-start font-medium">
                       {renderBidiProse(
                         isRtl
                           ? `سیگنال (${activeRange?.unit ?? "mA"})`
@@ -352,7 +446,7 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
                         isRtl,
                       )}
                     </th>
-                    <th className="px-3 py-2 text-start font-medium">
+                    <th className="w-1/4 px-3 py-2 text-start font-medium">
                       {renderBidiProse(isRtl ? "درصد سیگنال (%)" : "% Signal", isRtl)}
                     </th>
                   </tr>
@@ -385,7 +479,111 @@ export function SignalLoopTab({ form, onChange }: SignalLoopTabProps) {
         code="LOOP-Ω"
         title={t(copy.budgetTitle)}
         subtitle={t(copy.budgetSubtitle)}
-        headerAction={<StandardBadge refData={SIGNAL_LOOP_STANDARD_REF} />}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <StandardBadge refData={IEC_60381_STANDARD_REF} />
+            <SaveToProjectButton
+              dataTestId="save-calc-loop-budget"
+              disabled={budget.idle || !budget.res.ok}
+              buildPayload={() => {
+                if (budget.idle || !budget.res.ok) return null;
+                const r = budget.res;
+                return {
+                  moduleId: "instrumentation",
+                  toolTitle: {
+                    fa: "بودجه مقاومت حلقه دو سیمه 4–20 mA",
+                    en: "2-Wire 4–20 mA Loop Load Budget",
+                  },
+                  route: "/instrumentation?tab=signal",
+                  standardRefs: [IEC_60381_STANDARD_REF],
+                  inputs: [
+                    {
+                      label: copy.vSupply,
+                      value: form.supplyV,
+                      unit: "V DC",
+                      isCode: true,
+                    },
+                    {
+                      label: copy.vMin,
+                      value: form.minTxV,
+                      unit: "V DC",
+                      isCode: true,
+                    },
+                    {
+                      label: copy.rCable,
+                      value: form.cableOhm,
+                      unit: "Ω",
+                      isCode: true,
+                    },
+                    {
+                      label: copy.rLoad,
+                      value: form.loadOhm,
+                      unit: "Ω",
+                      isCode: true,
+                    },
+                  ],
+                  outputs: [
+                    {
+                      label: copy.rMaxReadout,
+                      value: r.rMax20MaFormatted,
+                      unit: "Ω",
+                      highlight: true,
+                      isCode: true,
+                    },
+                    {
+                      label: copy.rMaxFaultReadout,
+                      value: r.rMaxFault215MaFormatted,
+                      unit: "Ω",
+                      isCode: true,
+                    },
+                    {
+                      label: copy.rTotalReadout,
+                      value: r.totalResistanceFormatted,
+                      unit: "Ω",
+                      isCode: true,
+                    },
+                    {
+                      label: copy.headroomReadout,
+                      value: r.headroom20MaFormatted,
+                      unit: "V",
+                      isCode: true,
+                    },
+                    {
+                      label: copy.vTermReadout,
+                      value: r.vAtTx20MaFormatted,
+                      unit: "V",
+                      isCode: true,
+                    },
+                  ],
+                  verdict:
+                    r.pass20Ma && r.passFault215Ma
+                      ? {
+                          status: "nominal",
+                          label: {
+                            fa: "تأیید در 20 mA و خطای 21.5 mA",
+                            en: "Pass @ 20 mA & 21.5 mA fault",
+                          },
+                        }
+                      : r.pass20Ma
+                        ? {
+                            status: "warning",
+                            label: {
+                              fa: "تأیید در 20 mA · کمبود حاشیه در خطای 21.5 mA",
+                              en: "Pass @ 20 mA · insufficient @ 21.5 mA fault",
+                            },
+                          }
+                        : {
+                            status: "limit",
+                            label: {
+                              fa: "مقاومت حلقه بیش از حد مجاز",
+                              en: "Loop load exceeds allowable R_max",
+                            },
+                          },
+                };
+              }}
+            />
+          </div>
+        }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <UnitInput

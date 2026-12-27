@@ -13,18 +13,49 @@ export const STANDARD_REF = defineStandardRef({
   edition: "2004 / 2009",
   publisher: "IEC",
   clause: "Tables 2, B.52.2–B.52.5, B.52.14, B.52.15, B.52.17, B.52.18",
+  clauseFa: "جداول 2، B.52.2 تا B.52.5، B.52.14، B.52.15، B.52.17 و B.52.18",
   notes:
     "Conductor DC resistance at 20 °C, dedicated copper & aluminum ampacities for PVC (70 °C) and XLPE (90 °C), and air/ground/buried derating factors. 400 mm² rows are single-core indicative ratings.",
+  notesFa:
+    "مقاومت DC هادی در دمای 20 °C، جداول جریان مجاز مس و آلومینیوم برای عایق PVC (70 °C) و XLPE (90 °C) و ضرایب تصحیح هوا و خاک. مقادیر 400 mm² به‌صورت تک‌رشته راهنما هستند.",
   verifiedByTest: true,
 });
 
 export const ISIRI_CABLE_REF = defineStandardRef({
-  standard: "ISIRI 607 / ISIRI 3569 (IEC 60227 / IEC 60502)",
+  standard: "ISIRI 607 / ISIRI 3569",
   edition: "1395 / 1396",
   publisher: "ISIRI",
   clause: "LV Power & Building Cable Designations",
+  clauseFa: "کدگذاری کابل‌های قدرت و ساختمانی فشار ضعیف (ISIRI)",
   notes:
-    "Cross-reference between common Iranian ISIRI cable codes, DIN/VDE shorthand, and equivalent IEC construction standards.",
+    "Iranian National Standards for PVC/XLPE insulated building and power cables cross-referenced to DIN VDE and IEC equivalents.",
+  notesFa:
+    "استاندارد ملی ایران برای کابل‌های ساختمانی و قدرت فشار ضعیف با عایق PVC و XLPE در تطبیق با معادل‌های DIN VDE و IEC.",
+  verifiedByTest: true,
+});
+
+export const DIN_CABLE_REF = defineStandardRef({
+  standard: "DIN VDE 0276",
+  edition: "2000",
+  publisher: "DIN",
+  clause: "Power Cable Type Abbreviations (NYY, N2XY, NYCWY)",
+  clauseFa: "نشانه‌گذاری حروفی کابل‌های قدرت (NYY, N2XY, NYCWY)",
+  notes:
+    "German DIN/VDE shorthand designation system widely referenced in Iranian industrial cabling.",
+  notesFa:
+    "سامانه اختصاری آلمانی DIN/VDE که به‌طور گسترده در مشخصات فنی کابل‌کشی صنایع ایران به کار می‌رود.",
+  verifiedByTest: true,
+});
+
+export const IEC_CABLE_CONST_REF = defineStandardRef({
+  standard: "IEC 60227 / IEC 60502",
+  edition: "2007 / 2021",
+  publisher: "IEC",
+  clause: "PVC (450/750 V) & Extruded Power Cables (0.6/1 kV)",
+  clauseFa: "کابل‌های PVC و کابل‌های قدرت اکسترودشده (0.6/1 kV)",
+  notes:
+    "International construction standards underlying Iranian ISIRI 607 and ISIRI 3569 cable specifications.",
+  notesFa: "استانداردهای بین‌المللی ساخت کابل که پایه تدوین ISIRI 607 و ISIRI 3569 هستند.",
   verifiedByTest: true,
 });
 
@@ -33,8 +64,11 @@ export const NEC_CABLE_REF = defineStandardRef({
   edition: "2023",
   publisher: "NFPA",
   clause: "Table 310.16 & Chapter 9 Table 1",
+  clauseFa: "جدول 310.16 و فصل 9 جدول 1 (اشغال لوله)",
   notes:
     "Allowable ampacities for not more than 3 current-carrying conductors in raceway, cable, or earth (30 °C ambient), plus conduit fill limits.",
+  notesFa:
+    "جریان مجاز حداکثر ۳ هادی حامل جریان در لوله، کابل یا خاک (دمای محیط 30 °C) به‌همراه حد مجاز اشغال کاندوئیت.",
   verifiedByTest: true,
 });
 

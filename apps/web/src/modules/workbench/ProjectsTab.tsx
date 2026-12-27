@@ -17,6 +17,7 @@ import {
   ISO_7200_STANDARD_REF,
   PROJECT_DISCIPLINES,
   type ProjectDiscipline,
+  toPersianDigits,
   type WorkbenchProject,
 } from "@metra/engineering-core";
 import {
@@ -32,7 +33,11 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DISCIPLINE_LABELS, WORKBENCH_COPY } from "./copy";
-import { SAMPLE_CALCULATIONS, SAMPLE_PROJECT_INPUT } from "./samplePackage";
+import {
+  getSampleCalculations,
+  getSampleProjectInput,
+  SAMPLE_PROJECT_INPUT,
+} from "./samplePackage";
 
 export interface ProjectsTabProps {
   readonly activeProject: WorkbenchProject | null;
@@ -49,7 +54,7 @@ const QUICK_JUMP_LINKS = [
 ] as const;
 
 export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: ProjectsTabProps) {
-  const { t, isRtl } = useI18n();
+  const { t, locale, isRtl } = useI18n();
   const {
     projects,
     calculationSheets,
@@ -166,8 +171,8 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
       onSelectProject(existing.id);
       return;
     }
-    const project = createProject(SAMPLE_PROJECT_INPUT);
-    for (const item of SAMPLE_CALCULATIONS) {
+    const project = createProject(getSampleProjectInput(locale));
+    for (const item of getSampleCalculations(locale)) {
       saveCalculation(item.draft, { projectId: project.id, userNote: item.userNote });
     }
     onSelectProject(project.id);
@@ -205,11 +210,12 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
   };
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
       {/* Left column: Project selector */}
       <div className="flex flex-col gap-3 lg:col-span-4">
         <SurfaceCard
           code="PRJ"
+          className="h-full"
           title={isRtl ? "پروژه‌های محلی (Dexie)" : "Local Projects (Dexie)"}
           headerAction={
             <button
@@ -261,7 +267,7 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                     <div className="flex items-center justify-between gap-2">
                       <TechValue className="text-xs font-bold text-accent">{p.code}</TechValue>
                       <span className="rounded bg-surface px-1.5 py-0.5 text-[10px] font-medium text-ink-muted metra-border border-border tabular-nums">
-                        {isRtl ? `${count} محاسبه` : `${count} calc`}
+                        {isRtl ? `${toPersianDigits(String(count))} محاسبه` : `${count} calc`}
                       </span>
                     </div>
                     <div className="truncate text-xs font-semibold text-ink">{p.title}</div>
@@ -387,7 +393,7 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs font-bold text-ink">
-                            {`${idx + 1}. `}
+                            {isRtl ? `${toPersianDigits(String(idx + 1))}. ` : `${idx + 1}. `}
                             {renderBidiProse(
                               isRtl ? sheet.toolTitle.fa : sheet.toolTitle.en,
                               isRtl,
@@ -445,13 +451,13 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                       </div>
                     </div>
 
-                    <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="mt-2.5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                       {sheet.inputs.length > 0 && (
-                        <div className="rounded bg-surface p-2 metra-border border-border">
-                          <div className="mb-1 text-[10px] font-semibold text-ink-subtle uppercase">
+                        <div className="rounded-[var(--radius-control)] bg-surface p-2.5 metra-border border-border">
+                          <div className="mb-1.5 text-[10px] font-semibold text-ink-subtle uppercase">
                             {isRtl ? "ورودی‌ها" : "Inputs"}
                           </div>
-                          <div className="flex flex-col gap-1 text-[11px]">
+                          <div className="flex flex-col divide-y divide-border/50 text-[11px]">
                             {sheet.inputs.map((inp) => {
                               const rawVal = formatCalculationFieldValue(
                                 inp.value,
@@ -463,7 +469,7 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                               return (
                                 <div
                                   key={`${sheet.id}-in-${inp.label.en}-${rawVal}`}
-                                  className="flex justify-between gap-2"
+                                  className="flex justify-between gap-2 py-1"
                                 >
                                   <span className="text-ink-muted">
                                     {renderBidiProse(isRtl ? inp.label.fa : inp.label.en, isRtl)}
@@ -481,11 +487,11 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                           </div>
                         </div>
                       )}
-                      <div className="rounded bg-surface p-2 metra-border border-border">
-                        <div className="mb-1 text-[10px] font-semibold text-ink-subtle uppercase">
+                      <div className="rounded-[var(--radius-control)] bg-surface p-2.5 metra-border border-accent/40">
+                        <div className="mb-1.5 text-[10px] font-semibold text-accent uppercase">
                           {isRtl ? "نتایج" : "Results"}
                         </div>
-                        <div className="flex flex-col gap-1 text-[11px]">
+                        <div className="flex flex-col divide-y divide-border/50 text-[11px]">
                           {sheet.outputs.map((out) => {
                             const rawVal = formatCalculationFieldValue(
                               out.value,
@@ -497,7 +503,7 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                             return (
                               <div
                                 key={`${sheet.id}-out-${out.label.en}-${rawVal}`}
-                                className="flex justify-between gap-2"
+                                className="flex justify-between gap-2 py-1"
                               >
                                 <span className="text-ink-muted">
                                   {renderBidiProse(isRtl ? out.label.fa : out.label.en, isRtl)}
@@ -547,8 +553,9 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
         ) : (
           <SurfaceCard
             code="ISO 7200"
-            title={t(WORKBENCH_COPY.projects.emptyProjectsTitle)}
-            subtitle={t(WORKBENCH_COPY.projects.emptyProjectsHint)}
+            className="h-full"
+            title={t(WORKBENCH_COPY.projects.quickStartTitle)}
+            subtitle={t(WORKBENCH_COPY.projects.quickStartHint)}
           >
             <div className="flex flex-wrap gap-2">
               {QUICK_JUMP_LINKS.map((lnk) => (
@@ -605,7 +612,7 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                 value={formCode}
                 onChange={(e) => setFormCode(e.target.value)}
                 className={`metra-control-border border-border bg-surface-recessed rounded px-2.5 py-1.5 text-xs text-ink ${
-                  hasPersianOrArabic(formCode) ? "" : "font-mono"
+                  hasPersianOrArabic(formCode) ? "" : `font-mono ${isRtl ? "text-right" : ""}`
                 }`.trim()}
               />
             </label>
@@ -617,7 +624,7 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                 value={formRevision}
                 onChange={(e) => setFormRevision(e.target.value)}
                 className={`metra-control-border border-border bg-surface-recessed rounded px-2.5 py-1.5 text-xs text-ink ${
-                  hasPersianOrArabic(formRevision) ? "" : "font-mono"
+                  hasPersianOrArabic(formRevision) ? "" : `font-mono ${isRtl ? "text-right" : ""}`
                 }`.trim()}
               />
             </label>

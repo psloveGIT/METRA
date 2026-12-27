@@ -16,12 +16,15 @@ import type {
 } from "./schema.js";
 
 export const STANDARD_REF = defineStandardRef({
-  standard: "IEC 60364-5-52 / IEC 60228 / IEC 60364-5-54",
-  edition: "2009 / 2004 / 2011",
+  standard: "IEC 60364-5-52 / IEC 60228",
+  edition: "2009 / 2004",
   publisher: "IEC",
-  clause: "Ampacity Derating, Voltage Drop & Protective Earth Sizing",
+  clause: "Ampacity Derating, Conductor Resistance & Voltage Drop",
+  clauseFa: "ضرایب تصحیح جریان مجاز، مقاومت هادی و افت ولتاژ",
   notes:
-    "Temperature-corrected conductor resistance, ambient/grouping ampacity derating (including dedicated aluminum tables and buried grouping), voltage drop, minimum cable size selection, and PE adiabatic sizing.",
+    "Temperature-corrected conductor resistance, ambient/grouping ampacity derating (including dedicated aluminum tables and buried grouping), voltage drop, and minimum cable size selection.",
+  notesFa:
+    "تصحیح دمایی مقاومت هادی، ضرایب تصحیح دمای محیط و هم‌گروهی (شامل جداول مستقل آلومینیوم و کابل دفنی)، محاسبه افت ولتاژ و انتخاب حداقل مقطع کابل.",
   verifiedByTest: true,
 });
 
@@ -30,8 +33,11 @@ export const EARTHING_STANDARD_REF = defineStandardRef({
   edition: "2011 (Ed. 3.0)",
   publisher: "IEC",
   clause: "Clause 543.1.1, Table 54.2 & Annex A (Tables A.54.2–A.54.3)",
+  clauseFa: "بند 543.1.1، جدول 54.2 و پیوست A (جداول A.54.2–A.54.3)",
   notes:
     "Minimum protective earthing (PE) conductor cross-sectional area including dissimilar-material k1/k2 scaling and adiabatic short-circuit verification.",
+  notesFa:
+    "حداقل سطح مقطع هادی حفاظتی ارت (PE) شامل ضریب k_1/k_2 برای فلزات غیرهم‌جنس و بررسی حرارتی آدیاباتیک اتصال کوتاه.",
   verifiedByTest: true,
 });
 

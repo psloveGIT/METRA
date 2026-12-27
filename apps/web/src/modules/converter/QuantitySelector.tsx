@@ -56,7 +56,7 @@ export function QuantitySelector({
     <SurfaceCard
       title={t(CONVERTER_COPY.quantitySelectorTitle)}
       subtitle={t(CONVERTER_COPY.quantitySelectorSubtitle)}
-      code="21×"
+      code={locale === "fa" ? `${toPersianDigits("21")}×` : "21×"}
     >
       <div className="flex flex-col gap-2.5">
         <fieldset

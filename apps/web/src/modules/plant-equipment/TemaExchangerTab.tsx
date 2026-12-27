@@ -225,9 +225,12 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
             ))}
           </div>
 
-          {/* 3-letter selectors */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-muted">
+          {/* 3-letter selectors locked left-to-right to match SVG anatomy */}
+          <div dir="ltr" className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <label
+              dir={isRtl ? "rtl" : "ltr"}
+              className="flex flex-col gap-1.5 text-xs font-medium text-ink-muted"
+            >
               <span>{t(PLANT_COPY.tema.frontLabel)}</span>
               <select
                 value={form.front}
@@ -237,12 +240,15 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
               >
                 {VALIDATED_TEMA_FRONT_HEADS.map((p) => (
                   <option key={p.code} value={p.code}>
-                    {`${p.code} — ${t(p.title)}`}
+                    {`\u2066${p.code}\u2069 — ${t(p.title)}`}
                   </option>
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-muted">
+            <label
+              dir={isRtl ? "rtl" : "ltr"}
+              className="flex flex-col gap-1.5 text-xs font-medium text-ink-muted"
+            >
               <span>{t(PLANT_COPY.tema.shellLabel)}</span>
               <select
                 value={form.shell}
@@ -252,12 +258,15 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
               >
                 {VALIDATED_TEMA_SHELL_TYPES.map((p) => (
                   <option key={p.code} value={p.code}>
-                    {`${p.code} — ${t(p.title)}`}
+                    {`\u2066${p.code}\u2069 — ${t(p.title)}`}
                   </option>
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-muted">
+            <label
+              dir={isRtl ? "rtl" : "ltr"}
+              className="flex flex-col gap-1.5 text-xs font-medium text-ink-muted"
+            >
               <span>{t(PLANT_COPY.tema.rearLabel)}</span>
               <select
                 value={form.rear}
@@ -267,7 +276,7 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
               >
                 {VALIDATED_TEMA_REAR_HEADS.map((p) => (
                   <option key={p.code} value={p.code}>
-                    {`${p.code} — ${t(p.title)}`}
+                    {`\u2066${p.code}\u2069 — ${t(p.title)}`}
                   </option>
                 ))}
               </select>
@@ -276,9 +285,12 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
 
           <TemaExchangerSvg front={form.front} shell={form.shell} rear={form.rear} />
 
-          {/* Decoded summary */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <div className="metra-border rounded-lg border-border bg-surface-elevated p-3">
+          {/* Decoded summary locked left-to-right to match SVG anatomy */}
+          <div dir="ltr" className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div
+              dir={isRtl ? "rtl" : "ltr"}
+              className="metra-border rounded-lg border-border bg-surface-elevated p-3"
+            >
               <div className="text-xs font-semibold text-ink">
                 <TechValue>{form.front}</TechValue> — {frontPart ? t(frontPart.title) : ""}
               </div>
@@ -286,7 +298,10 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
                 {frontPart ? renderBidiProse(t(frontPart.notes), isRtl) : ""}
               </p>
             </div>
-            <div className="metra-border rounded-lg border-border bg-surface-elevated p-3">
+            <div
+              dir={isRtl ? "rtl" : "ltr"}
+              className="metra-border rounded-lg border-border bg-surface-elevated p-3"
+            >
               <div className="text-xs font-semibold text-ink">
                 <TechValue>{form.shell}</TechValue> — {shellPart ? t(shellPart.title) : ""}
               </div>
@@ -294,7 +309,10 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
                 {shellPart ? renderBidiProse(t(shellPart.notes), isRtl) : ""}
               </p>
             </div>
-            <div className="metra-border rounded-lg border-border bg-surface-elevated p-3">
+            <div
+              dir={isRtl ? "rtl" : "ltr"}
+              className="metra-border rounded-lg border-border bg-surface-elevated p-3"
+            >
               <div className="text-xs font-semibold text-ink">
                 <TechValue>{form.rear}</TechValue> — {rearPart ? t(rearPart.title) : ""}
               </div>
@@ -482,6 +500,8 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
               onChange={(v) => onChange({ ...form, ftFactor: v })}
               error={fieldError("ftFactor")}
             />
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <UnitInput
               inputTestId="lmtd-duty"
               label={t(PLANT_COPY.tema.heatDutyKw)}
@@ -552,7 +572,7 @@ export function TemaExchangerTab({ form, onChange }: TemaExchangerTabProps) {
             <ReadoutDisplay
               label={isRtl ? "سطح انتقال حرارت لازم (A)" : "Required Area (A)"}
               value={lmtdResult?.ok && lmtdResult.requiredAreaM2 ? lmtdResult.requiredAreaM2 : "—"}
-              unit="m²"
+              unit={lmtdResult?.ok && lmtdResult.requiredAreaM2 ? "m²" : undefined}
               status={lmtdResult?.ok && lmtdResult.requiredAreaM2 ? "nominal" : "idle"}
               size="sm"
               dataTestId="lmtd-area-readout"

@@ -1,7 +1,7 @@
 import { useI18n } from "@core/i18n/useI18n";
-import { navigateToRoute, useHashRoute } from "@core/router/useHashRoute";
+import { useHashRoute } from "@core/router/useHashRoute";
 import { useComparison } from "@core/state/ComparisonProvider";
-import { MicroLedStatus, SegmentedControl, StandardBadge, SurfaceCard } from "@core/ui";
+import { SegmentedControl, StandardBadge, SurfaceCard } from "@core/ui";
 import {
   ASTM_E140_STANDARD_REF,
   CARBON_EQUIVALENT_STANDARD_REF,
@@ -11,7 +11,6 @@ import {
   PREN_STANDARD_REF,
 } from "@metra/engineering-core/materials";
 import { getMaterialById, materialsDataset } from "@metra/standards-data/materials";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MATERIALS_COPY, type MaterialsTab } from "./copy";
 import { HardnessConverterTab } from "./HardnessConverterTab";
@@ -38,10 +37,9 @@ function isValidTable(raw: string | null): raw is HardnessTableId {
 }
 
 export default function MaterialsModuleView() {
-  const { t, dict, isRtl } = useI18n();
+  const { t } = useI18n();
   const { search, refreshTick } = useHashRoute();
   const { hasItem, toggleItem, isFull } = useComparison();
-  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
   const [activeTab, setActiveTab] = useState<MaterialsTab>("explorer");
   const [selectedGrade, setSelectedGrade] = useState<MaterialGrade | null>(null);
@@ -115,18 +113,6 @@ export default function MaterialsModuleView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => navigateToRoute("/")}
-          className="metra-transition metra-control-border border-border bg-surface hover:border-border-strong text-ink inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer"
-        >
-          <BackIcon className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{t(dict.nav.backToDashboard)}</span>
-        </button>
-        <MicroLedStatus status="nominal" pulse label={t(MATERIALS_COPY.liveStatus)} />
-      </div>
-
       <SurfaceCard
         code="MOD-02"
         title={t(MATERIALS_COPY.title)}

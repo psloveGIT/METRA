@@ -12,8 +12,11 @@ export const STANDARD_REF = defineStandardRef({
   edition: "2020",
   publisher: "NACE",
   clause: "Section A.2 / Table A.2 (PREN)",
+  clauseFa: "بخش A.2 / جدول A.2 (PREN)",
   notes:
     "Pitting Resistance Equivalent Number (PREN = %Cr + 3.3×%Mo + 16×%N and PREN_W with tungsten 0.5×%W) for stainless steels and CRAs.",
+  notesFa:
+    "عدد معادل مقاومت به خوردگی حفره‌ای (PREN = %Cr + 3.3×%Mo + 16×%N و PREN_W با تنگستن 0.5×%W) برای فولادهای زنگ‌نزن و آلیاژهای مقاوم به خوردگی.",
   verifiedByTest: true,
 });
 

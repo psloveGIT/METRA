@@ -94,4 +94,29 @@ describe("StandardReferenceSchema governance", () => {
     });
     expect(unverified.success).toBe(false);
   });
+
+  it("accepts optional Persian clauseFa and notesFa fields cleanly", () => {
+    const ref = defineStandardRef({
+      standard: "NACE MR0175 / ISO 15156-3",
+      edition: "2020",
+      publisher: "NACE",
+      clause: "Section A.2",
+      clauseFa: "بخش A.2",
+      notes: "PREN_W reference.",
+      notesFa: "مرجع PREN_W برای آلیاژهای مقاوم به خوردگی.",
+      verifiedByTest: true,
+    });
+    expect(ref.clauseFa).toBe("بخش A.2");
+    expect(ref.notesFa).toContain("PREN_W");
+
+    const planned = definePlannedStandardRef({
+      standard: "ISO 12944",
+      edition: "2018",
+      publisher: "ISO",
+      clauseFa: "بخش ۵",
+      notesFa: "پوشش‌های محافظتی.",
+    });
+    expect(planned.clauseFa).toBe("بخش ۵");
+    expect(planned.notesFa).toBe("پوشش‌های محافظتی.");
+  });
 });

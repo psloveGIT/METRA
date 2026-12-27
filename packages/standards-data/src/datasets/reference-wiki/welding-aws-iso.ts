@@ -6,8 +6,48 @@ export const STANDARD_REF = defineStandardRef({
   edition: "2020 / 2020 / 2019 / 2012 / 2014 / 2022 / 2018 / 2022",
   publisher: "AWS",
   clause: "Welding Symbols, Arrow-Side Rules & Filler Metal Classifications",
+  clauseFa: "علائم جوشکاری، قواعد سمت پیکان و رده‌بندی فیلرها و الکترودها",
   notes:
     "Authoritative weld symbol reference contrasting AWS A2.4 and ISO 2553 System A, plus common SMAW/GTAW/GMAW filler classifications. AWS A5.9 and A5.14 classify bare solid wires by chemistry; listed tensile strengths are typical all-weld-metal values.",
+  notesFa:
+    "مرجع مقایسه علائم جوشکاری AWS A2.4 در برابر ISO 2553 (سیستم A) و کاتالوگ فیلرها و الکترودهای پرکاربرد SMAW/GTAW/GMAW.",
+  verifiedByTest: true,
+});
+
+export const WELD_SYMBOLS_AWS_REF = defineStandardRef({
+  standard: "AWS A2.4",
+  edition: "2020",
+  publisher: "AWS",
+  clause: "Standard Symbols for Welding, Brazing & NDE",
+  clauseFa: "علائم استاندارد جوشکاری، لحیم‌کاری و بازرسی غیرمخرب",
+  notes:
+    "Governs arrow-side below / other-side above placement rules for structural and piping welds.",
+  notesFa: "تعیین قواعد جایگذاری نماد سمت پیکان در پایین خط مرجع و سمت مقابل در بالا.",
+  verifiedByTest: true,
+});
+
+export const WELD_SYMBOLS_ISO_REF = defineStandardRef({
+  standard: "ISO 2553",
+  edition: "2019",
+  publisher: "ISO",
+  clause: "Symbolic Representation on Drawings (System A)",
+  clauseFa: "نمایش نمادین جوشکاری روی نقشه‌های فنی (سیستم A)",
+  notes:
+    "International System A places a dashed identification line alongside the solid reference line.",
+  notesFa: "در سیستم A استاندارد ISO خط‌چین مرجع برای مشخص‌کردن سمت مقابل استفاده می‌شود.",
+  verifiedByTest: true,
+});
+
+export const FILLER_METALS_REF = defineStandardRef({
+  standard: "AWS A5.1 / A5.5 / A5.9 / A5.14 / A5.18",
+  edition: "2012–2022",
+  publisher: "AWS",
+  clause: "Carbon, Low-Alloy, Stainless & Nickel-Alloy Filler Metals",
+  clauseFa: "فیلرها و الکترودهای فولاد کربنی، کم‌آلیاژ، استنلس و آلیاژ نیکل",
+  notes:
+    "AWS A5.1/A5.5 cover SMAW electrodes; A5.9/A5.14 classify bare wires by chemistry with typical tensile values.",
+  notesFa:
+    "استانداردهای A5.1/A5.5 مربوط به الکترودهای روکش‌دار و A5.9/A5.14 مربوط به سیم‌های لخت با استحکام کششی نوعی است.",
   verifiedByTest: true,
 });
 

@@ -15,6 +15,32 @@ export const STANDARD_REF = defineStandardRef({
   verifiedByTest: true,
 });
 
+export const API_598_REF = defineStandardRef({
+  standard: "API 598",
+  edition: "10th Ed. (2016)",
+  publisher: "API",
+  clause: "Valve Inspection, Pressure Tests & Leakage Limits (Tables 1–5)",
+  clauseFa: "بازرسی، فشارهای تست و حد نشتی مجاز شیرآلات (جداول ۱ تا ۵)",
+  notes:
+    "Hydrostatic shell (1.5 × CWP), backseat/high-pressure closure (1.1 × CWP), low-pressure pneumatic closure (4–7 bar), Table 4 hold durations, and Table 5 seat leakage allowances.",
+  notesFa:
+    "فشار تست هیدرواستاتیک بدنه (1.5 × CWP)، بک‌سیت و بستن پرفشار (1.1 × CWP)، تست پنوماتیک کم‌فشار (4–7 bar)، مدت زمان نگهداری جدول ۴ و حد مجاز نشتی سیت جدول ۵.",
+  verifiedByTest: true,
+});
+
+export const API_VALVE_DESIGN_REF = defineStandardRef({
+  standard: "API 600 / 602 / 608 / 609",
+  edition: "2021 / 2022 / 2020 / 2021",
+  publisher: "API",
+  clause: "Industrial Steel Gate, Globe, Ball & Butterfly Valve Construction",
+  clauseFa: "استانداردهای ساخت شیرآلات صنعتی فولادی (کشویی، فورج، توپی، پروانه‌ای)",
+  notes:
+    "Selection matrix covering API 600 bolted-bonnet gate, API 602 compact forged, API 608 metal ball, and API 609 Category A/B butterfly valve construction standards.",
+  notesFa:
+    "ماتریس استانداردهای ساخت شیرهای کشویی API 600، فورج‌شده API 602، توپی فلزی API 608 و پروانه‌ای رده A/B استاندارد API 609.",
+  verifiedByTest: true,
+});
+
 export const API_598_TEST_PRESSURES = Object.freeze([
   {
     id: "shell-hydro",
