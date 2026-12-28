@@ -85,8 +85,9 @@ export function SlideDrawer({
         className={`metra-surface-elevated metra-overlay-panel metra-drawer-panel fixed top-0 bottom-0 ${edgeClasses} z-10 ${resolvedWidth} flex flex-col`}
       >
         <header
-          className="flex items-start justify-between gap-3 metra-border-b border-border px-4 pb-3.5"
-          style={{ paddingTop: "max(0.875rem, var(--metra-safe-top))" }}
+          data-testid="slide-drawer-header"
+          className="relative z-10 shrink-0 flex items-start justify-between gap-3 metra-border-b border-border bg-[var(--metra-surface-solid)] px-4 pb-3.5"
+          style={{ paddingTop: "calc(var(--metra-safe-top) + 1rem)" }}
         >
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-ink">
@@ -108,15 +109,15 @@ export function SlideDrawer({
         <div
           className="min-h-0 flex-1 overflow-y-auto metra-scrollbar px-4 pt-4"
           style={{
-            paddingBottom: footer ? "1rem" : "max(1rem, var(--metra-safe-bottom))",
+            paddingBottom: footer ? "1rem" : "calc(var(--metra-safe-bottom) + 1rem)",
           }}
         >
           {children}
         </div>
         {footer ? (
           <footer
-            className="metra-border-t border-border bg-surface-recessed px-4 pt-3"
-            style={{ paddingBottom: "max(0.75rem, var(--metra-safe-bottom))" }}
+            className="shrink-0 metra-border-t border-border bg-[var(--metra-surface-solid)] px-4 pt-3"
+            style={{ paddingBottom: "calc(var(--metra-safe-bottom) + 0.75rem)" }}
           >
             {footer}
           </footer>

@@ -249,7 +249,7 @@ export function EngineeringTable<T extends { readonly id: string }>({
                 {enableCompare && getCompareItem ? (
                   <th
                     scope="col"
-                    className="w-14 sm:w-16 px-2 py-2 sm:px-3 sm:py-2.5 text-center font-medium whitespace-nowrap"
+                    className="sticky top-0 z-10 bg-[var(--metra-table-head-bg)] shadow-[inset_0_-1px_0_var(--metra-border)] w-14 sm:w-16 px-2 py-2 sm:px-3 sm:py-2.5 text-center font-medium whitespace-nowrap"
                   >
                     {t(dict.table.compareColumn)}
                   </th>
@@ -292,7 +292,7 @@ export function EngineeringTable<T extends { readonly id: string }>({
                               : "descending"
                             : "none"
                       }
-                      className={`px-3 py-2 sm:px-3.5 sm:py-2.5 font-medium whitespace-nowrap ${alignClass} ${col.widthClass ?? ""}`.trim()}
+                      className={`sticky top-0 z-10 bg-[var(--metra-table-head-bg)] shadow-[inset_0_-1px_0_var(--metra-border)] px-3 py-2 sm:px-3.5 sm:py-2.5 font-medium whitespace-nowrap ${alignClass} ${col.widthClass ?? ""}`.trim()}
                     >
                       {sortable ? (
                         <button

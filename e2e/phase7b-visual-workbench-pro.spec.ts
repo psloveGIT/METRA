@@ -40,6 +40,28 @@ test.describe("Phase 7B — 213 RAL, Interactive SVG Charts, Part Schematics, MO
     await page.goto("/#/coatings?tab=ral");
 
     await expect(page.getByText("RAL-213")).toBeVisible();
+    // QA-129: RAL series chip isolates `1xxx` in `<bdi dir="ltr">`
+    await expect(page.locator('[data-testid="ral-series-1xxx"] bdi[dir="ltr"]')).toHaveText("1xxx");
+
+    // QA-130: Sticky <th> uses 100% opaque solid background even in prism-glass mode
+    await page.getByTestId("display-controls-trigger").click();
+    await page.getByTestId("style-option-prism-glass").click();
+    await page.keyboard.press("Escape");
+    const stickyThStyle = await page
+      .locator("table thead th")
+      .first()
+      .evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return {
+          position: cs.position,
+          backgroundColor: cs.backgroundColor,
+        };
+      });
+    expect(stickyThStyle.position).toBe("sticky");
+    expect(stickyThStyle.backgroundColor).not.toMatch(
+      /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0(\.\d+)?\s*\)/,
+    );
+
     const searchInput = page.locator('input[type="search"]').first();
     await searchInput.fill("RAL 1000");
     await expect(page.getByText("RAL 1000").first()).toBeVisible();
@@ -167,6 +189,17 @@ test.describe("Phase 7B — 213 RAL, Interactive SVG Charts, Part Schematics, MO
     await page.getByTestId("wb-template-pump-motor-skid").click();
     await expect(page.getByTestId("wb-saved-sheet-card")).toHaveCount(2);
 
+    // QA-134: Project subtitle keeps `Rev. 0` intact in `<bdi dir="ltr">` & sheet badges localize moduleId
+    await expect(
+      page.locator('[data-testid="wb-project-subtitle"] bdi[dir="ltr"]').first(),
+    ).toContainText("Rev. 0");
+    const sheetBadgeTexts = await page.getByTestId("wb-sheet-module-badge").allInnerTexts();
+    for (const badgeText of sheetBadgeTexts) {
+      expect(badgeText).not.toMatch(
+        /\b(converter|mechanical|plant-equipment|instrumentation|electrical)\b/,
+      );
+    }
+
     // Freeze / unlock sheet 0 (and verify M-01: adjacent sheet cannot move frozen sheet)
     await page.getByTestId("wb-sheet-freeze-0").click();
     await expect(page.getByTestId("wb-sheet-note-0")).toBeDisabled();
@@ -265,13 +298,21 @@ test.describe("Phase 7B — 213 RAL, Interactive SVG Charts, Part Schematics, MO
     await page.goto("/#/plant-equipment?tab=pumps");
     await expect(page.getByTestId("plant-unit-profile-cue")).toContainText("US gpm");
 
-    // Verify 390×844 mobile zero horizontal overflow
+    // Verify 390×844 mobile zero horizontal overflow (Dew Point + Hydraulics Curve SVG QA-131)
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/coatings?tab=dft");
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1,
     );
     expect(overflow).toBe(false);
+
+    await page.goto("/#/mechanical?tab=hydraulics&sub=darcy");
+    await expect(page.getByTestId("hydraulics-curve-svg")).toBeVisible();
+    await expect(page.getByTestId("hydraulics-mult-grid")).toBeVisible();
+    const hydOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(hydOverflow).toBe(false);
 
     guard.assertClean();
   });

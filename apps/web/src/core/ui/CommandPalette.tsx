@@ -196,8 +196,8 @@ export function CommandPalette({ entries, onExecuteEntry, resolveCommands }: Com
     <div
       className="fixed inset-0 z-50 flex items-start justify-center px-3"
       style={{
-        paddingTop: "calc(var(--metra-safe-top) + 2.5rem)",
-        paddingBottom: "max(1rem, var(--metra-safe-bottom))",
+        paddingTop: "calc(var(--metra-safe-top) + 1rem)",
+        paddingBottom: "calc(var(--metra-safe-bottom) + 1rem)",
       }}
       role="dialog"
       aria-modal="true"

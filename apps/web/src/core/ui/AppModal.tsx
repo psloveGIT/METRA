@@ -60,10 +60,10 @@ export function AppModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center px-3 sm:px-4"
       style={{
-        paddingTop: "max(1rem, var(--metra-safe-top))",
-        paddingBottom: "max(1rem, var(--metra-safe-bottom))",
+        paddingTop: "calc(var(--metra-safe-top) + 1rem)",
+        paddingBottom: "calc(var(--metra-safe-bottom) + 1rem)",
       }}
       role="dialog"
       aria-modal="true"
@@ -77,7 +77,7 @@ export function AppModal({
       <div
         className={`metra-surface-elevated metra-overlay-panel relative z-10 w-full ${maxWidthClass} max-h-full flex flex-col overflow-hidden`}
       >
-        <header className="flex items-start justify-between gap-3 metra-border-b border-border px-4 py-3">
+        <header className="shrink-0 flex items-start justify-between gap-3 metra-border-b border-border bg-[var(--metra-surface-solid)] px-4 py-3">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-ink">
               {renderBidiProse(title, isRtl)}

@@ -22,10 +22,10 @@ export interface HydraulicsCurveSvgProps {
 const MULTIPLIERS = ["0.25", "0.45", "0.65", "0.85", "1", "1.25", "1.5", "1.75", "2"] as const;
 
 const W = 640;
-const H = 275;
-const PAD_L = 56;
-const PAD_R = 54;
-const PAD_T = 26;
+const H = 290;
+const PAD_L = 70;
+const PAD_R = 58;
+const PAD_T = 34;
 const PAD_B = 46;
 const PLOT_W = W - PAD_L - PAD_R;
 const PLOT_H = H - PAD_T - PAD_B;
@@ -182,9 +182,9 @@ export function HydraulicsCurveSvg({
                 />
                 <text
                   x={PAD_L - 8}
-                  y={y + 3}
+                  y={y + 4}
                   textAnchor="end"
-                  fontSize="10"
+                  fontSize="11"
                   fill="var(--metra-accent)"
                   className={monoClass}
                 >
@@ -192,9 +192,9 @@ export function HydraulicsCurveSvg({
                 </text>
                 <text
                   x={W - PAD_R + 8}
-                  y={y + 3}
+                  y={y + 4}
                   textAnchor="start"
-                  fontSize="10"
+                  fontSize="11"
                   fill="var(--metra-accent-secondary)"
                   className={monoClass}
                 >
@@ -249,29 +249,45 @@ export function HydraulicsCurveSvg({
           />
 
           {/* v = 3.0 m/s erosion/noise advisory line */}
-          {v3Y >= PAD_T && v3Y <= PAD_T + PLOT_H && (
-            <>
-              <line
-                x1={PAD_L}
-                y1={v3Y}
-                x2={W - PAD_R}
-                y2={v3Y}
-                stroke="var(--metra-status-warn)"
-                strokeWidth="1.6"
-                strokeDasharray="6 4"
-              />
-              <text
-                x={PAD_L + 6}
-                y={v3Y - 5}
-                fontSize="9.5"
-                fontWeight="600"
-                fill="var(--metra-status-warn)"
-                className={monoClass}
-              >
-                v = 3.0 m/s max
-              </text>
-            </>
-          )}
+          {v3Y >= PAD_T &&
+            v3Y <= PAD_T + PLOT_H &&
+            (() => {
+              const badgeY = Math.max(PAD_T + 18, v3Y - 6);
+              return (
+                <>
+                  <line
+                    x1={PAD_L}
+                    y1={v3Y}
+                    x2={W - PAD_R}
+                    y2={v3Y}
+                    stroke="var(--metra-status-warn)"
+                    strokeWidth="1.6"
+                    strokeDasharray="6 4"
+                  />
+                  <rect
+                    x={W - PAD_R - 110}
+                    y={badgeY - 12}
+                    width="104"
+                    height="16"
+                    rx="3"
+                    fill="var(--metra-surface-solid)"
+                    stroke="var(--metra-status-warn)"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={W - PAD_R - 58}
+                    y={badgeY - 1}
+                    textAnchor="middle"
+                    fontSize="9.5"
+                    fontWeight="600"
+                    fill="var(--metra-status-warn)"
+                    className={monoClass}
+                  >
+                    v = 3.0 m/s max
+                  </text>
+                </>
+              );
+            })()}
 
           {/* Active point vertical guide */}
           <line
@@ -328,25 +344,23 @@ export function HydraulicsCurveSvg({
             {isRtl ? "دبی حجمی Q (m³/h)" : "Flow Rate Q (m³/h)"}
           </text>
           <text
-            x={16}
-            y={PAD_T + PLOT_H / 2}
-            textAnchor="middle"
+            x={PAD_L}
+            y={20}
+            textAnchor="start"
             fontSize="11"
             fontWeight="600"
             fill="var(--metra-accent)"
-            transform={`rotate(-90 16 ${PAD_T + PLOT_H / 2})`}
             className={monoClass}
           >
             ΔP (bar)
           </text>
           <text
-            x={W - 14}
-            y={PAD_T + PLOT_H / 2}
-            textAnchor="middle"
+            x={W - PAD_R}
+            y={20}
+            textAnchor="end"
             fontSize="11"
             fontWeight="600"
             fill="var(--metra-accent-secondary)"
-            transform={`rotate(90 ${W - 14} ${PAD_T + PLOT_H / 2})`}
             className={monoClass}
           >
             v (m/s)
@@ -355,14 +369,17 @@ export function HydraulicsCurveSvg({
       </div>
 
       {/* Selected Sample Readout */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <div className="flex flex-wrap items-center gap-1">
+      <div className="flex flex-col gap-2 text-[11px]">
+        <div
+          data-testid="hydraulics-mult-grid"
+          className="grid w-full grid-cols-3 gap-1.5 sm:grid-cols-9"
+        >
           {data.pts.map((pt, idx) => (
             <button
               key={pt.mult}
               type="button"
               onClick={() => setActiveIdx(idx)}
-              className={`metra-transition metra-control-border rounded px-1.5 py-0.5 text-[10px] cursor-pointer ${
+              className={`metra-transition metra-control-border rounded px-1.5 py-1 text-[11px] text-center cursor-pointer ${
                 idx === safeIdx
                   ? "border-accent bg-accent text-accent-fg font-semibold"
                   : "border-border bg-surface text-ink-muted hover:text-ink"
@@ -372,13 +389,10 @@ export function HydraulicsCurveSvg({
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2 rounded bg-surface px-2.5 py-1 metra-border border-border">
+        <div className="grid w-full grid-cols-2 gap-x-3 gap-y-1 rounded bg-surface px-2.5 py-2 sm:grid-cols-4 metra-border border-border">
           <TechValue className="font-semibold text-ink">{`Q = ${selected.qFmt} m³/h`}</TechValue>
-          <span className="text-ink-subtle">·</span>
           <TechValue className="font-semibold text-accent">{`ΔP = ${selected.dpFmt} bar`}</TechValue>
-          <span className="text-ink-subtle">·</span>
           <TechValue className="font-semibold text-ink">{`v = ${selected.vFmt} m/s`}</TechValue>
-          <span className="text-ink-subtle">·</span>
           <TechValue className="text-ink-muted">{`Re = ${selected.reFmt}`}</TechValue>
         </div>
       </div>

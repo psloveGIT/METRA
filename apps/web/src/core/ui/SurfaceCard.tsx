@@ -6,7 +6,7 @@ import { TechValue } from "./TechValue";
 
 export interface SurfaceCardProps {
   readonly title?: string;
-  readonly subtitle?: string;
+  readonly subtitle?: ReactNode;
   readonly code?: string;
   readonly headerAction?: ReactNode;
   readonly stackHeader?: boolean;
@@ -96,9 +96,9 @@ export function SurfaceCard({
                 ) : null}
               </div>
               {subtitle ? (
-                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                  {renderBidiProse(subtitle, isRtl)}
-                </p>
+                <div className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  {typeof subtitle === "string" ? renderBidiProse(subtitle, isRtl) : subtitle}
+                </div>
               ) : null}
             </div>
             {headerAction ? (

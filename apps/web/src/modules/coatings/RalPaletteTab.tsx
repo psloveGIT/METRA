@@ -48,47 +48,16 @@ const SERIES_COUNTS: Readonly<Record<RalSeries, number>> = VALIDATED_RAL_COLORS.
   } as Record<RalSeries, number>,
 );
 
-const SERIES_LABELS: Readonly<Record<"all" | RalSeries, { fa: string; en: string }>> = {
-  all: {
-    fa: `همه (${toPersianDigits(String(RAL_COUNT))})`,
-    en: `All (${RAL_COUNT})`,
-  },
-  "1xxx": {
-    fa: `1xxx زرد (${toPersianDigits(String(SERIES_COUNTS["1xxx"]))})`,
-    en: `1xxx Yellow (${SERIES_COUNTS["1xxx"]})`,
-  },
-  "2xxx": {
-    fa: `2xxx نارنجی (${toPersianDigits(String(SERIES_COUNTS["2xxx"]))})`,
-    en: `2xxx Orange (${SERIES_COUNTS["2xxx"]})`,
-  },
-  "3xxx": {
-    fa: `3xxx قرمز (${toPersianDigits(String(SERIES_COUNTS["3xxx"]))})`,
-    en: `3xxx Red (${SERIES_COUNTS["3xxx"]})`,
-  },
-  "4xxx": {
-    fa: `4xxx بنفش (${toPersianDigits(String(SERIES_COUNTS["4xxx"]))})`,
-    en: `4xxx Violet (${SERIES_COUNTS["4xxx"]})`,
-  },
-  "5xxx": {
-    fa: `5xxx آبی (${toPersianDigits(String(SERIES_COUNTS["5xxx"]))})`,
-    en: `5xxx Blue (${SERIES_COUNTS["5xxx"]})`,
-  },
-  "6xxx": {
-    fa: `6xxx سبز (${toPersianDigits(String(SERIES_COUNTS["6xxx"]))})`,
-    en: `6xxx Green (${SERIES_COUNTS["6xxx"]})`,
-  },
-  "7xxx": {
-    fa: `7xxx طوسی (${toPersianDigits(String(SERIES_COUNTS["7xxx"]))})`,
-    en: `7xxx Grey (${SERIES_COUNTS["7xxx"]})`,
-  },
-  "8xxx": {
-    fa: `8xxx قهوه‌ای (${toPersianDigits(String(SERIES_COUNTS["8xxx"]))})`,
-    en: `8xxx Brown (${SERIES_COUNTS["8xxx"]})`,
-  },
-  "9xxx": {
-    fa: `9xxx سفید/مشکی (${toPersianDigits(String(SERIES_COUNTS["9xxx"]))})`,
-    en: `9xxx White/Black (${SERIES_COUNTS["9xxx"]})`,
-  },
+const SERIES_NAMES: Readonly<Record<RalSeries, { fa: string; en: string }>> = {
+  "1xxx": { fa: "زرد", en: "Yellow" },
+  "2xxx": { fa: "نارنجی", en: "Orange" },
+  "3xxx": { fa: "قرمز", en: "Red" },
+  "4xxx": { fa: "بنفش", en: "Violet" },
+  "5xxx": { fa: "آبی", en: "Blue" },
+  "6xxx": { fa: "سبز", en: "Green" },
+  "7xxx": { fa: "طوسی", en: "Grey" },
+  "8xxx": { fa: "قهوه‌ای", en: "Brown" },
+  "9xxx": { fa: "سفید/مشکی", en: "White/Black" },
 };
 
 function buildRalCompareItem(row: RalColorEntry): ComparisonCandidate {
@@ -261,6 +230,7 @@ export function RalPaletteTab({ initialQuery }: RalPaletteTabProps) {
             <button
               key={opt}
               type="button"
+              data-testid={`ral-series-${opt}`}
               aria-pressed={active}
               onClick={() => setSeries(opt)}
               className={`metra-transition metra-control-border rounded-[var(--radius-control)] px-2.5 py-1.5 text-[11px] font-medium cursor-pointer ${
@@ -269,7 +239,24 @@ export function RalPaletteTab({ initialQuery }: RalPaletteTabProps) {
                   : "border-border bg-surface-recessed text-ink-muted hover:border-border-strong hover:text-ink"
               }`.trim()}
             >
-              {renderBidiProse(t(SERIES_LABELS[opt]), isRtl)}
+              {opt === "all" ? (
+                isRtl ? (
+                  `همه (${toPersianDigits(String(RAL_COUNT))})`
+                ) : (
+                  `All (${RAL_COUNT})`
+                )
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <bdi dir="ltr" className="font-mono font-semibold">
+                    {opt}
+                  </bdi>
+                  <span>
+                    {isRtl
+                      ? `${SERIES_NAMES[opt].fa} (${toPersianDigits(String(SERIES_COUNTS[opt]))})`
+                      : `${SERIES_NAMES[opt].en} (${SERIES_COUNTS[opt]})`}
+                  </span>
+                </span>
+              )}
             </button>
           );
         })}

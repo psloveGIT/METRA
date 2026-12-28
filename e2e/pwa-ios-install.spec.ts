@@ -44,6 +44,25 @@ test.describe("iOS Standalone Safe-Area Fixed Header & PWA Install UX", () => {
     );
     expect(overflowFa).toBe(false);
 
+    // QA-128: Zero-count comparison badge is hidden on narrow mobile (no microscopic Persian dot)
+    await expect(page.getByTestId("comparison-count-badge")).toBeHidden();
+
+    // QA-128: Verify SlideDrawer header has >= 16px top padding & 100% opaque bg even in prism-glass
+    await page.getByTestId("display-controls-trigger").click();
+    await page.getByTestId("style-option-prism-glass").click();
+    const drawerHeaderStyle = await page.getByTestId("slide-drawer-header").evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return {
+        paddingTop: Number.parseFloat(cs.paddingTop),
+        backgroundColor: cs.backgroundColor,
+      };
+    });
+    expect(drawerHeaderStyle.paddingTop).toBeGreaterThanOrEqual(15);
+    expect(drawerHeaderStyle.backgroundColor).not.toMatch(
+      /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0(\.\d+)?\s*\)/,
+    );
+    await page.keyboard.press("Escape");
+
     // Click top header Install button -> lazy modal opens with iOS Safari 3-step guide
     await page.getByTestId("pwa-install-btn").click();
     const modal = page.getByTestId("pwa-install-modal");

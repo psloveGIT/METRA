@@ -586,3 +586,34 @@
     pnpm build
     pnpm test:e2e
     ```
+
+---
+
+## Live iOS Standalone & Mobile QA Polish Notes (`QA-128` through `QA-134`)
+- **2026-12-28 (`QA-128`–`QA-134` — Resolved on `main` without starting Phase 7C/7D):**
+  - **`QA-128` (iOS Standalone Drawer Safe-Area Header Blur/Clipping & Mobile Compare Badge):** Added opaque solid `--metra-surface-solid` hex tokens (covering `prism-glass` Light/Dark, `glass=off`, and Outdoor AAA), `--metra-safe-top-pad`, `--metra-header-safe-top`, and `@media (max-width: 767px)` opaque `.metra-header-glass` cap in `styles.css`. Updated `SlideDrawer.tsx` (`data-testid="slide-drawer-header"` with `bg-[var(--metra-surface-solid)]`, `shrink-0 z-10`, inline `paddingTop: "calc(var(--metra-safe-top) + 1rem)"`), `AppModal.tsx`, `CommandPalette.tsx`, and `AppShell.tsx` (`--metra-header-safe-top` synced with `--metra-header-total-h`). Hidden the `0`-count comparison badge on `< sm` mobile (`data-testid="comparison-count-badge"`) so Persian `۰` never renders as a microscopic dot.
+  - **`QA-129` (RAL Series Filter Chip BiDi):** Replaced flat `SERIES_LABELS` in `RalPaletteTab.tsx` with `SERIES_NAMES` + explicit `<bdi dir="ltr" className="font-mono font-semibold">{opt}</bdi>` beside localized Persian/English name & count (`data-testid="ral-series-..."`). Generalized `\d+[A-Za-z][A-Za-z0-9]*\b` in `bidi.ts`.
+  - **`QA-130` (Sticky `<thead>` Bleed-Through in `prism-glass`):** Applied `sticky top-0 z-10 bg-[var(--metra-table-head-bg)] shadow-[inset_0_-1px_0_var(--metra-border)]` directly to **every `<th>`** in `EngineeringTable.tsx` (in addition to `<thead>`) so WebKit/iOS Safari paints an opaque header row over scrolled rows, and locked opaque `--metra-table-head-bg` under `prism-glass[data-glass="off"]`.
+  - **`QA-131` (`HydraulicsCurveSvg` & Chart Mobile Clearances):** Expanded `HydraulicsCurveSvg.tsx` (`H=290`, `PAD_L=70`, `PAD_R=58`, `PAD_T=34`), replaced rotated Y-axis titles with horizontal headers above left/right axes, moved `v = 3.0 m/s max` into a right-aligned opaque badge inside the plot area, converted the 9-button multiplier strip to `grid-cols-3 sm:grid-cols-9` (`data-testid="hydraulics-mult-grid"`), and switched the active readout bar to `grid-cols-2 sm:grid-cols-4`. Applied matching horizontal Y-axis header clearance to `PumpSystemCurveSvg.tsx` (`PAD_L=64`, `PAD_T=34`) and `DewPointEnvelopeSvg.tsx` (`PAD_L=58`, `PAD_T=34`).
+  - **`QA-132` (Hydraulics High-Velocity Warning RTL Inequality):** Replaced `>` inside Persian velocity warning/verdict copy in `HydraulicsValveTab.tsx` with unambiguous `"بیش از 3.0 m/s"`.
+  - **`QA-133` (`MOD-03` Pipe-Loaded Subtitle & `ΣK` BiDi):** Widened `SurfaceCard.subtitle` to `ReactNode` and wrapped `darcy.preloadedLabel` in `<TechValue>` in `HydraulicsValveTab.tsx`; added `Σ` to `GREEK` and inch marks `["″]?` to `NUM_EXPR` in `bidi.ts`.
+  - **`QA-134` (`MOD-08` `Rev. 0 · IFA` BiDi & Localized Module Badges):** Enabled `[.,:]\s+` abbreviation-dot continuation in `bidi.ts`; rendered `activeProject` subtitle as structured `data-testid="wb-project-subtitle"` with isolated `<TechValue>` revision & status tokens (no double `"Rev."`); resolved `sheet.moduleId` via `getModuleById` from `@core/registry/moduleRegistry` (`data-testid="wb-sheet-module-badge"`) and added localized code/title matching to sheet search.
+  - **Verification Gates (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`/METRA/`): **PASSED** (`4449 ms`, Vite `864 ms`, `index-C2IczQf6.js`: **`104.78 kB` raw / `32.01 kB` gz** [under `<= 108 kB` / `<= 33 kB`]; **`71` unique SW precache entries / `2492.83 KiB`**, `0` duplicates; `/METRA/` verified in `dist/index.html`, `manifest.webmanifest`, `sw.js`; **0 eager lazy-chunk preloads**).
+    - `guard:sources`: **PASSED** (`256 ms`, **`310` files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check` (Biome): **PASSED** (`357 ms`, **`340` files checked in `143 ms`**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`16599 ms`, strict `tsc --noEmit` across all 3 workspaces + `tsconfig.node.json` + `tsconfig.test.json`).
+    - `test` (Vitest): **PASSED** (`2716 ms`, **`34/34` files, `173/173` tests** in `1.95 s`, incl. 4 new BiDi regression assertions in `bidi.test.ts`).
+    - `build` (local `/` restored): **PASSED** (`4416 ms`, Vite `862 ms`; `index-DMPGqsOm.js`: **`104.78 kB` raw / `32.02 kB` gz**; **`71` unique SW precache entries / `2492.66 KiB`**).
+    - `test:e2e` (Playwright): **PASSED** (`26671 ms`, **`41/41` specs** in `25.8 s`, incl. new assertions for `slide-drawer-header` opaque bg & `paddingTop >= 15`, hidden mobile `0`-count comparison badge, `ral-series-1xxx` `<bdi dir="ltr">`, opaque sticky `<th>` in `prism-glass`, `390×844` `hydraulics-curve-svg` + `hydraulics-mult-grid`, `wb-project-subtitle` `Rev. 0`, and localized `wb-sheet-module-badge`).
+  - **Exact Owner `cmd.exe` Verification Commands:**
+    ```cmd
+    cd /d C:\Users\Arash\Projects\METRA-v1
+    pnpm run build:pages
+    pnpm run guard:sources
+    pnpm check
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    pnpm test:e2e
+    ```

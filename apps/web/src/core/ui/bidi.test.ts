@@ -113,6 +113,10 @@ describe("splitBidiSegments BiDi grouping", () => {
         "فرمول S = I × √t / k و S = √(I² · t) / k در استاندارد IEC 60364-5-54",
         ["S = I × √t / k", "S = √(I² · t) / k", "IEC 60364-5-54"],
       ],
+      ['قطر داخلی از NPS 2-1/2" Sch 40 بارگذاری شد.', ['NPS 2-1/2" Sch 40']],
+      ["افت موضعی (ΣK، اختیاری)", ["ΣK"]],
+      ["1xxx زرد (۳۰)", ["1xxx"]],
+      ["چندرشته‌ای · Rev. 0 · IFA", ["Rev. 0 · IFA"]],
     ];
 
     for (const [input, expectedLtr] of cases) {

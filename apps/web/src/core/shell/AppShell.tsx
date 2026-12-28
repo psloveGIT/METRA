@@ -274,9 +274,11 @@ export function AppShell() {
     </div>
   );
 
-  const compareBadgeClass = `inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[13px] font-bold leading-none tabular-nums metra-border ${
+  const compareBadgeClass = `${
+    comparisonItems.length > 0 ? "inline-flex" : "hidden sm:inline-flex"
+  } min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums metra-border ${
     comparisonItems.length > 0
-      ? "border-accent bg-accent-soft text-accent"
+      ? "border-accent bg-accent text-accent-fg"
       : "border-border-strong bg-surface text-ink"
   }`;
 
@@ -356,7 +358,7 @@ export function AppShell() {
       {/* Top Navigation Bar (fixed for iOS standalone safe-area reliability) */}
       <header
         className="print:hidden metra-no-print metra-header-glass fixed top-0 inset-x-0 z-30 h-[var(--metra-header-total-h)] metra-border-b border-border"
-        style={{ paddingTop: "var(--metra-safe-top)" }}
+        style={{ paddingTop: "var(--metra-header-safe-top)" }}
       >
         <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-1 sm:gap-2 px-2 sm:px-5">
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
@@ -444,11 +446,15 @@ export function AppShell() {
               <GitCompareArrows className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span className="hidden md:inline">{t(dict.topbar.comparisonTray)}</span>
               {isRtl ? (
-                <span className={compareBadgeClass}>
+                <span data-testid="comparison-count-badge" className={compareBadgeClass}>
                   {toPersianDigits(String(comparisonItems.length))}
                 </span>
               ) : (
-                <bdi dir="ltr" className={`font-mono ${compareBadgeClass}`}>
+                <bdi
+                  data-testid="comparison-count-badge"
+                  dir="ltr"
+                  className={`font-mono ${compareBadgeClass}`}
+                >
                   {comparisonItems.length}
                 </bdi>
               )}

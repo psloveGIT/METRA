@@ -13,10 +13,10 @@ export interface DewPointEnvelopeSvgProps {
 const RH_SAMPLES = [10, 20, 30, 40, 50, 60, 70, 80, 85, 90, 95, 100] as const;
 
 const W = 640;
-const H = 275;
-const PAD_L = 54;
+const H = 290;
+const PAD_L = 58;
 const PAD_R = 24;
-const PAD_T = 26;
+const PAD_T = 34;
 const PAD_B = 46;
 const PLOT_W = W - PAD_L - PAD_R;
 const PLOT_H = H - PAD_T - PAD_B;
@@ -251,9 +251,9 @@ export function DewPointEnvelopeSvg({ airTempC, rhPct, steelTempC }: DewPointEnv
                 />
                 <text
                   x={PAD_L - 8}
-                  y={y + 3}
+                  y={y + 4}
                   textAnchor="end"
-                  fontSize="10"
+                  fontSize="11"
                   fill="var(--metra-ink-muted)"
                   className={monoClass}
                 >
@@ -406,13 +406,12 @@ export function DewPointEnvelopeSvg({ airTempC, rhPct, steelTempC }: DewPointEnv
             {isRtl ? "رطوبت نسبی RH (%)" : "Relative Humidity RH (%)"}
           </text>
           <text
-            x={16}
-            y={PAD_T + PLOT_H / 2}
-            textAnchor="middle"
+            x={PAD_L}
+            y={20}
+            textAnchor="start"
             fontSize="11"
             fontWeight="600"
             fill="var(--metra-ink)"
-            transform={`rotate(-90 16 ${PAD_T + PLOT_H / 2})`}
             style={labelStyle}
           >
             {isRtl ? "دما (°C)" : "Temperature (°C)"}

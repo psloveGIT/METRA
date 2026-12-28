@@ -5,6 +5,7 @@ import {
   SegmentedControl,
   StandardBadge,
   SurfaceCard,
+  TechValue,
   UnitInput,
 } from "@core/ui";
 import { useUnitProfile } from "@core/units/UnitProfileProvider";
@@ -139,13 +140,21 @@ export function HydraulicsValveTab({
               : "Darcy–Weisbach & Colebrook–White Pressure Drop"
           }
           subtitle={
-            darcy.preloadedLabel
-              ? isRtl
-                ? `قطر داخلی از ${darcy.preloadedLabel} بارگذاری شد.`
-                : `Pipe ID loaded from ${darcy.preloadedLabel}.`
-              : isRtl
-                ? "ΔP = f · (L/D) · (ρ·v²/2) • دقت همگرایی Colebrook–White < 10⁻¹²"
-                : "ΔP = f · (L/D) · (ρ·v²/2) • Colebrook–White convergence < 1e-12"
+            darcy.preloadedLabel ? (
+              isRtl ? (
+                <>
+                  قطر داخلی از <TechValue>{darcy.preloadedLabel}</TechValue> بارگذاری شد.
+                </>
+              ) : (
+                <>
+                  Pipe ID loaded from <TechValue>{darcy.preloadedLabel}</TechValue>.
+                </>
+              )
+            ) : isRtl ? (
+              "ΔP = f · (L/D) · (ρ·v²/2) • دقت همگرایی Colebrook–White < 10⁻¹²"
+            ) : (
+              "ΔP = f · (L/D) · (ρ·v²/2) • Colebrook–White convergence < 1e-12"
+            )
           }
           headerAction={
             <div className="flex flex-wrap items-center gap-2">
@@ -217,7 +226,10 @@ export function HydraulicsValveTab({
                     verdict: darcyResult.highVelocityWarning
                       ? {
                           status: "warning",
-                          label: { fa: "سرعت بالا (> 3 m/s)", en: "High velocity (> 3 m/s)" },
+                          label: {
+                            fa: "سرعت بالا (بیش از 3.0 m/s)",
+                            en: "High velocity (> 3.0 m/s)",
+                          },
                         }
                       : {
                           status: "nominal",
@@ -350,7 +362,7 @@ export function HydraulicsValveTab({
               caption={
                 darcyResult?.ok && darcyResult.highVelocityWarning
                   ? isRtl
-                    ? "هشدار: سرعت > 3.0 m/s (ریسک فرسایش/صدا)"
+                    ? "هشدار: سرعت بیش از 3.0 m/s (ریسک فرسایش/صدا)"
                     : "Warning: v > 3.0 m/s (erosion/noise risk)"
                   : undefined
               }

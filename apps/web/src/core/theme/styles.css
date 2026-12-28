@@ -34,8 +34,10 @@
   --eyecare-alpha: 0;
   --metra-safe-top: env(safe-area-inset-top, 0px);
   --metra-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --metra-safe-top-pad: calc(var(--metra-safe-top) + 0.75rem);
+  --metra-header-safe-top: calc(var(--metra-safe-top) + 0.25rem);
   --metra-header-row-h: 3.5rem;
-  --metra-header-total-h: calc(var(--metra-header-row-h) + var(--metra-safe-top));
+  --metra-header-total-h: calc(var(--metra-header-row-h) + var(--metra-header-safe-top));
   --metra-header-height: var(--metra-header-total-h);
   --metra-border-width: 1px;
   --metra-body-weight: 400;
@@ -54,6 +56,7 @@
   --metra-overlay-bg: var(--metra-surface-elevated);
   --metra-header-backdrop: var(--metra-surface-backdrop);
   --metra-overlay-backdrop: var(--metra-surface-backdrop);
+  --metra-surface-solid: var(--metra-surface);
   --metra-table-head-bg: var(--metra-surface-recessed);
 }
 
@@ -259,6 +262,7 @@ html[data-style="prism-glass"][data-mode="dark"] {
   color-scheme: dark;
   --metra-canvas: #090d16;
   --metra-surface: rgba(17, 25, 42, calc(0.62 + var(--glass-intensity) * 0.28));
+  --metra-surface-solid: #101726;
   --metra-surface-elevated: rgba(20, 30, 50, calc(0.84 + var(--glass-intensity) * 0.14));
   --metra-surface-recessed: rgba(9, 14, 26, 0.84);
   --metra-ink: #f1f5f9;
@@ -304,6 +308,7 @@ html[data-style="prism-glass"][data-mode="light"] {
   color-scheme: light;
   --metra-canvas: #eef2f7;
   --metra-surface: rgba(255, 255, 255, calc(0.74 + var(--glass-intensity) * 0.2));
+  --metra-surface-solid: #ffffff;
   --metra-surface-elevated: rgba(255, 255, 255, calc(0.9 + var(--glass-intensity) * 0.08));
   --metra-surface-recessed: rgba(226, 234, 246, 0.84);
   --metra-ink: #0f172a;
@@ -346,8 +351,10 @@ html[data-style="prism-glass"][data-mode="light"] {
 
 html[data-style="prism-glass"][data-glass="off"][data-mode="dark"]:not([data-contrast="outdoor"]) {
   --metra-surface: #101726;
+  --metra-surface-solid: #101726;
   --metra-surface-elevated: #172136;
   --metra-surface-recessed: #0b101b;
+  --metra-table-head-bg: #0b101b;
   --metra-surface-backdrop: none;
   --metra-surface-bg-image: none;
   --metra-header-bg: var(--metra-surface);
@@ -358,8 +365,10 @@ html[data-style="prism-glass"][data-glass="off"][data-mode="dark"]:not([data-con
 
 html[data-style="prism-glass"][data-glass="off"][data-mode="light"]:not([data-contrast="outdoor"]) {
   --metra-surface: #ffffff;
+  --metra-surface-solid: #ffffff;
   --metra-surface-elevated: #f8fafc;
   --metra-surface-recessed: #e2e8f0;
+  --metra-table-head-bg: #e2e8f0;
   --metra-surface-backdrop: none;
   --metra-surface-bg-image: none;
   --metra-header-bg: var(--metra-surface);
@@ -374,6 +383,7 @@ html[data-style="prism-glass"][data-glass="off"][data-mode="light"]:not([data-co
 html[data-contrast="outdoor"][data-mode="light"] {
   --metra-canvas: #ffffff;
   --metra-surface: #ffffff;
+  --metra-surface-solid: #ffffff;
   --metra-surface-elevated: #ffffff;
   --metra-surface-recessed: #f3f4f6;
   --metra-ink: #000000;
@@ -412,6 +422,7 @@ html[data-contrast="outdoor"][data-mode="light"] {
 html[data-contrast="outdoor"][data-mode="dark"] {
   --metra-canvas: #000000;
   --metra-surface: #000000;
+  --metra-surface-solid: #000000;
   --metra-surface-elevated: #0a0a0a;
   --metra-surface-recessed: #000000;
   --metra-ink: #ffffff;
@@ -566,6 +577,14 @@ body {
   background-color: var(--metra-header-bg);
   backdrop-filter: var(--metra-header-backdrop);
   -webkit-backdrop-filter: var(--metra-header-backdrop);
+}
+
+@media (max-width: 767px) {
+  .metra-header-glass {
+    background-color: var(--metra-surface-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .metra-overlay-panel {

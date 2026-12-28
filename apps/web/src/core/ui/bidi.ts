@@ -3,7 +3,7 @@ export interface BidiSegment {
   readonly isLtr: boolean;
 }
 
-const GREEK = "αβγΔεηθλμµνρσφΩØ";
+const GREEK = "αβγΔεηθλμµνρσΣφΩØ";
 const SUBSUP = "₀-₉ₐₑₒₓₕₖₗₘₙₚₛₜ⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺";
 const MATH_SYM = "√÷±−";
 const ALNUM = `A-Za-z0-9${GREEK}${SUBSUP}`;
@@ -12,7 +12,7 @@ const CMP = String.raw`(?:[<>≤≥≈≠~]\s*)?`;
 
 const LATIN_PAREN = String.raw`√?\((?=[${ALNUM}°%+×/–—.,:_&↔·=<>≤≥≈≠~${MATH_SYM}\s-]*[${ALNUM}°%])[${ALNUM}°%+×/–—.,:_&↔·=<>≤≥≈≠~${MATH_SYM}\s-]+\)`;
 const LATIN_WORD = `√?[${ALNUM}°%](?:[${ALNUM}°%+×÷±−._&↔·:/–—-]*[${ALNUM}°%+])?`;
-const NUM_EXPR = String.raw`${SIGN}\d+(?:[.,]\d+)?(?:[–/-]\d+(?:[.,]\d+)?|×10[${SUBSUP}\d+-]+)*(?![A-Za-z0-9${GREEK}${SUBSUP}])`;
+const NUM_EXPR = String.raw`${SIGN}\d+(?:[.,]\d+)?(?:[–/-]\d+(?:[.,]\d+)?|×10[${SUBSUP}\d+-]+)*["″]?(?![A-Za-z0-9${GREEK}${SUBSUP}])`;
 const LATIN_OP_JOIN = String.raw`(?:\s*[/&↔·=×÷±≤≥≈≠]\s*|\s+[+–−-]\s+)`;
 const LATIN_RUN_START = [
   String.raw`${CMP}(?:${NUM_EXPR}(?:\s+|[-–]))?[A-Za-z°${GREEK}](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?`,
@@ -21,10 +21,10 @@ const LATIN_RUN_START = [
   `${NUM_EXPR}(?:${LATIN_OP_JOIN}(?:${NUM_EXPR}|${LATIN_WORD}))+`,
   `${NUM_EXPR}%(?:[A-Za-z${GREEK}]+)?`,
   `${NUM_EXPR}°(?:[CFKR])?`,
-  String.raw`(?<![A-Za-z0-9\u0600-\u06FF])\d+h\b`,
+  String.raw`(?<![A-Za-z0-9\u0600-\u06FF])\d+[A-Za-z][A-Za-z0-9]*\b`,
   String.raw`(?<![A-Za-z0-9\u0600-\u06FF])[-−]\d+(?:[.,]\d+)?(?:\s+[A-Za-z°${GREEK}](?:[${ALNUM}°%+×/–—._&↔·:-]*[${ALNUM}°%+])?)?`,
 ].join("|");
-const LATIN_CONTINUATION = String.raw`(?:${LATIN_OP_JOIN}|[,:]\s+)(?:${NUM_EXPR}%(?:[A-Za-z${GREEK}]+)?|${NUM_EXPR}°(?:[CFKR])?|${NUM_EXPR}|${LATIN_WORD}|${LATIN_PAREN})|\s+(?:${NUM_EXPR}|${LATIN_WORD})|\s*${LATIN_PAREN}`;
+const LATIN_CONTINUATION = String.raw`(?:${LATIN_OP_JOIN}|[.,:]\s+)(?:${NUM_EXPR}%(?:[A-Za-z${GREEK}]+)?|${NUM_EXPR}°(?:[CFKR])?|${NUM_EXPR}|${LATIN_WORD}|${LATIN_PAREN})|\s+(?:${NUM_EXPR}|${LATIN_WORD})|\s*${LATIN_PAREN}`;
 
 const INLINE_LTR_TOKEN_RE = new RegExp(
   `(?:${LATIN_RUN_START})(?:${LATIN_CONTINUATION})*|${LATIN_PAREN}|\\b\\d+\\+`,

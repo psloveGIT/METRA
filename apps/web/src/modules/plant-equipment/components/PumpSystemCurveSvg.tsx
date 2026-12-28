@@ -26,10 +26,10 @@ interface CurvePoint {
 }
 
 const W = 640;
-const H = 280;
-const PAD_L = 58;
+const H = 290;
+const PAD_L = 64;
 const PAD_R = 26;
-const PAD_T = 26;
+const PAD_T = 34;
 const PAD_B = 46;
 const PLOT_W = W - PAD_L - PAD_R;
 const PLOT_H = H - PAD_T - PAD_B;
@@ -245,9 +245,9 @@ export function PumpSystemCurveSvg({
                 />
                 <text
                   x={PAD_L - 8}
-                  y={y + 3}
+                  y={y + 4}
                   textAnchor="end"
-                  fontSize="10"
+                  fontSize="11"
                   fill="var(--metra-ink-muted)"
                   className={monoClass}
                 >
@@ -436,13 +436,12 @@ export function PumpSystemCurveSvg({
             {isRtl ? "دبی حجمی Q (m³/h)" : "Flow Rate Q (m³/h)"}
           </text>
           <text
-            x={18}
-            y={PAD_T + PLOT_H / 2}
-            textAnchor="middle"
+            x={PAD_L}
+            y={20}
+            textAnchor="start"
             fontSize="11"
             fontWeight="600"
             fill="var(--metra-ink)"
-            transform={`rotate(-90 18 ${PAD_T + PLOT_H / 2})`}
             style={labelStyle}
           >
             {isRtl ? "هد کل H (m)" : "Total Head H (m)"}

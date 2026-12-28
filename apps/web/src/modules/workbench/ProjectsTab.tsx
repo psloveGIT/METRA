@@ -1,4 +1,5 @@
 import { useI18n } from "@core/i18n/useI18n";
+import { getModuleById } from "@core/registry/moduleRegistry";
 import { navigateToRoute } from "@core/router/useHashRoute";
 import { useComparison } from "@core/state/ComparisonProvider";
 import {
@@ -133,14 +134,19 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
       .sort((a, b) => a.order - b.order || a.createdAt - b.createdAt);
     const q = search.trim().toLowerCase();
     if (!q) return base;
-    return base.filter(
-      (s) =>
+    return base.filter((s) => {
+      const mod = getModuleById(s.moduleId);
+      return (
         s.toolTitle.en.toLowerCase().includes(q) ||
         s.toolTitle.fa.includes(q) ||
         s.moduleId.toLowerCase().includes(q) ||
+        Boolean(mod?.code.toLowerCase().includes(q)) ||
+        Boolean(mod?.title.en.toLowerCase().includes(q)) ||
+        Boolean(mod?.title.fa.includes(q)) ||
         s.userNote.toLowerCase().includes(q) ||
-        s.standardRefs.some((r) => r.standard.toLowerCase().includes(q)),
-    );
+        s.standardRefs.some((r) => r.standard.toLowerCase().includes(q))
+      );
+    });
   }, [activeProject, calculationSheets, search]);
 
   const openCreateModal = () => {
@@ -399,7 +405,30 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
           <SurfaceCard
             code={activeProject.code}
             title={activeProject.title}
-            subtitle={`${t(DISCIPLINE_LABELS[activeProject.discipline])} · ${activeProject.revision} · ${activeProject.docStatus ?? "IFA"}${activeProject.client ? ` · ${activeProject.client}` : ""}`}
+            subtitle={
+              <span
+                data-testid="wb-project-subtitle"
+                className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5"
+              >
+                <span>{t(DISCIPLINE_LABELS[activeProject.discipline])}</span>
+                <span aria-hidden="true" className="text-ink-subtle">
+                  ·
+                </span>
+                <TechValue>{activeProject.revision}</TechValue>
+                <span aria-hidden="true" className="text-ink-subtle">
+                  ·
+                </span>
+                <TechValue>{activeProject.docStatus ?? "IFA"}</TechValue>
+                {activeProject.client ? (
+                  <>
+                    <span aria-hidden="true" className="text-ink-subtle">
+                      ·
+                    </span>
+                    <span>{renderBidiProse(activeProject.client, isRtl)}</span>
+                  </>
+                ) : null}
+              </span>
+            }
             headerAction={
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
@@ -585,163 +614,224 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
               </div>
             ) : (
               <div className="flex flex-col gap-3">
-                {projectSheets.map((sheet, idx) => (
-                  <div
-                    key={sheet.id}
-                    data-testid="wb-saved-sheet-card"
-                    className="metra-border rounded-[var(--radius-control)] border-border bg-surface-recessed p-3"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-bold text-ink">
-                            {isRtl ? `${toPersianDigits(String(idx + 1))}. ` : `${idx + 1}. `}
-                            {renderBidiProse(
-                              isRtl ? sheet.toolTitle.fa : sheet.toolTitle.en,
-                              isRtl,
-                            )}
-                          </span>
-                          <TechValue className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-accent metra-border border-border">
-                            {sheet.moduleId}
-                          </TechValue>
-                          {sheet.frozen ? (
-                            <span className="inline-flex items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-status-warn metra-border border-status-warn/60">
-                              <Lock className="h-2.5 w-2.5" aria-hidden="true" />
-                              <span>{isRtl ? "قفل‌شده" : "Frozen"}</span>
+                {projectSheets.map((sheet, idx) => {
+                  const mod = getModuleById(sheet.moduleId);
+                  return (
+                    <div
+                      key={sheet.id}
+                      data-testid="wb-saved-sheet-card"
+                      className="metra-border rounded-[var(--radius-control)] border-border bg-surface-recessed p-3"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-bold text-ink">
+                              {isRtl ? `${toPersianDigits(String(idx + 1))}. ` : `${idx + 1}. `}
+                              {renderBidiProse(
+                                isRtl ? sheet.toolTitle.fa : sheet.toolTitle.en,
+                                isRtl,
+                              )}
                             </span>
-                          ) : null}
+                            <span
+                              data-testid="wb-sheet-module-badge"
+                              className="inline-flex items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-[10px] font-medium text-ink-muted metra-border border-border"
+                            >
+                              {mod ? (
+                                <>
+                                  <TechValue className="text-[10px] font-semibold text-accent">
+                                    {mod.code}
+                                  </TechValue>
+                                  <span aria-hidden="true" className="text-ink-subtle">
+                                    ·
+                                  </span>
+                                  <span>{renderBidiProse(t(mod.title), isRtl)}</span>
+                                </>
+                              ) : (
+                                <TechValue className="text-[10px] text-accent">
+                                  {sheet.moduleId}
+                                </TechValue>
+                              )}
+                            </span>
+                            {sheet.frozen ? (
+                              <span className="inline-flex items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-status-warn metra-border border-status-warn/60">
+                                <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                                <span>{isRtl ? "قفل‌شده" : "Frozen"}</span>
+                              </span>
+                            ) : null}
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {sheet.standardRefs.map((ref) => (
+                              <StandardBadge
+                                key={`${ref.standard}-${ref.edition}`}
+                                refData={ref}
+                                compact
+                              />
+                            ))}
+                          </div>
                         </div>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {sheet.standardRefs.map((ref) => (
-                            <StandardBadge
-                              key={`${ref.standard}-${ref.edition}`}
-                              refData={ref}
-                              compact
-                            />
-                          ))}
+                        <div className="flex flex-wrap items-center gap-1">
+                          <button
+                            type="button"
+                            data-testid={`wb-sheet-freeze-${idx}`}
+                            onClick={() => toggleSheetFrozen(sheet.id)}
+                            aria-label={
+                              sheet.frozen
+                                ? isRtl
+                                  ? "باز کردن قفل برگه"
+                                  : "Unlock sheet"
+                                : isRtl
+                                  ? "قفل برگه تأییدشده"
+                                  : "Freeze sheet"
+                            }
+                            title={
+                              sheet.frozen
+                                ? isRtl
+                                  ? "باز کردن قفل برگه"
+                                  : "Unlock sheet"
+                                : isRtl
+                                  ? "قفل برگه تأییدشده"
+                                  : "Freeze sheet"
+                            }
+                            className={`metra-control-border p-1 rounded cursor-pointer ${
+                              sheet.frozen
+                                ? "border-status-warn bg-surface text-status-warn"
+                                : "border-border bg-surface text-ink-muted hover:text-ink"
+                            }`}
+                          >
+                            {sheet.frozen ? (
+                              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            data-testid={`wb-sheet-share-${idx}`}
+                            onClick={() => setShareTarget(sheet)}
+                            aria-label={isRtl ? "اشتراک‌گذاری QR" : "Share / QR"}
+                            title={isRtl ? "اشتراک‌گذاری آفلاین / QR" : "Offline Share / QR"}
+                            className="metra-control-border border-border bg-surface p-1 text-accent hover:border-accent rounded cursor-pointer"
+                          >
+                            <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            data-testid={`wb-sheet-move-up-${idx}`}
+                            disabled={
+                              idx === 0 ||
+                              Boolean(sheet.frozen) ||
+                              Boolean(projectSheets[idx - 1]?.frozen)
+                            }
+                            onClick={() => reorderCalculation(activeProject.id, sheet.id, "up")}
+                            aria-label={isRtl ? "انتقال به بالا" : "Move up"}
+                            className="metra-control-border border-border bg-surface p-1 text-ink-muted hover:text-ink disabled:opacity-30 rounded cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            data-testid={`wb-sheet-move-down-${idx}`}
+                            disabled={
+                              idx === projectSheets.length - 1 ||
+                              Boolean(sheet.frozen) ||
+                              Boolean(projectSheets[idx + 1]?.frozen)
+                            }
+                            onClick={() => reorderCalculation(activeProject.id, sheet.id, "down")}
+                            aria-label={isRtl ? "انتقال به پایین" : "Move down"}
+                            className="metra-control-border border-border bg-surface p-1 text-ink-muted hover:text-ink disabled:opacity-30 rounded cursor-pointer disabled:cursor-not-allowed"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => navigateToRoute(sheet.route)}
+                            className="metra-control-border border-border bg-surface hover:border-accent px-2 py-1 text-[11px] text-accent inline-flex items-center gap-1 rounded cursor-pointer"
+                          >
+                            <span>{t(WORKBENCH_COPY.projects.openTool)}</span>
+                            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            data-testid={`wb-sheet-delete-${idx}`}
+                            disabled={Boolean(sheet.frozen)}
+                            onClick={() => deleteCalculation(sheet.id)}
+                            aria-label={isRtl ? "حذف محاسبه" : "Delete calculation"}
+                            className="metra-control-border border-border bg-surface p-1 text-status-danger rounded cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
                         </div>
                       </div>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <button
-                          type="button"
-                          data-testid={`wb-sheet-freeze-${idx}`}
-                          onClick={() => toggleSheetFrozen(sheet.id)}
-                          aria-label={
-                            sheet.frozen
-                              ? isRtl
-                                ? "باز کردن قفل برگه"
-                                : "Unlock sheet"
-                              : isRtl
-                                ? "قفل برگه تأییدشده"
-                                : "Freeze sheet"
-                          }
-                          title={
-                            sheet.frozen
-                              ? isRtl
-                                ? "باز کردن قفل برگه"
-                                : "Unlock sheet"
-                              : isRtl
-                                ? "قفل برگه تأییدشده"
-                                : "Freeze sheet"
-                          }
-                          className={`metra-control-border p-1 rounded cursor-pointer ${
-                            sheet.frozen
-                              ? "border-status-warn bg-surface text-status-warn"
-                              : "border-border bg-surface text-ink-muted hover:text-ink"
-                          }`}
-                        >
-                          {sheet.frozen ? (
-                            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          data-testid={`wb-sheet-share-${idx}`}
-                          onClick={() => setShareTarget(sheet)}
-                          aria-label={isRtl ? "اشتراک‌گذاری QR" : "Share / QR"}
-                          title={isRtl ? "اشتراک‌گذاری آفلاین / QR" : "Offline Share / QR"}
-                          className="metra-control-border border-border bg-surface p-1 text-accent hover:border-accent rounded cursor-pointer"
-                        >
-                          <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          data-testid={`wb-sheet-move-up-${idx}`}
-                          disabled={
-                            idx === 0 ||
-                            Boolean(sheet.frozen) ||
-                            Boolean(projectSheets[idx - 1]?.frozen)
-                          }
-                          onClick={() => reorderCalculation(activeProject.id, sheet.id, "up")}
-                          aria-label={isRtl ? "انتقال به بالا" : "Move up"}
-                          className="metra-control-border border-border bg-surface p-1 text-ink-muted hover:text-ink disabled:opacity-30 rounded cursor-pointer disabled:cursor-not-allowed"
-                        >
-                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          data-testid={`wb-sheet-move-down-${idx}`}
-                          disabled={
-                            idx === projectSheets.length - 1 ||
-                            Boolean(sheet.frozen) ||
-                            Boolean(projectSheets[idx + 1]?.frozen)
-                          }
-                          onClick={() => reorderCalculation(activeProject.id, sheet.id, "down")}
-                          aria-label={isRtl ? "انتقال به پایین" : "Move down"}
-                          className="metra-control-border border-border bg-surface p-1 text-ink-muted hover:text-ink disabled:opacity-30 rounded cursor-pointer disabled:cursor-not-allowed"
-                        >
-                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => navigateToRoute(sheet.route)}
-                          className="metra-control-border border-border bg-surface hover:border-accent px-2 py-1 text-[11px] text-accent inline-flex items-center gap-1 rounded cursor-pointer"
-                        >
-                          <span>{t(WORKBENCH_COPY.projects.openTool)}</span>
-                          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          data-testid={`wb-sheet-delete-${idx}`}
-                          disabled={Boolean(sheet.frozen)}
-                          onClick={() => deleteCalculation(sheet.id)}
-                          aria-label={isRtl ? "حذف محاسبه" : "Delete calculation"}
-                          className="metra-control-border border-border bg-surface p-1 text-status-danger rounded cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
 
-                    <div className="mt-2.5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-                      {sheet.inputs.length > 0 && (
-                        <div className="rounded-[var(--radius-control)] bg-surface p-2.5 metra-border border-border">
-                          <div className="mb-1.5 text-[10px] font-semibold text-ink-subtle uppercase">
-                            {isRtl ? "ورودی‌ها" : "Inputs"}
+                      <div className="mt-2.5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                        {sheet.inputs.length > 0 && (
+                          <div className="rounded-[var(--radius-control)] bg-surface p-2.5 metra-border border-border">
+                            <div className="mb-1.5 text-[10px] font-semibold text-ink-subtle uppercase">
+                              {isRtl ? "ورودی‌ها" : "Inputs"}
+                            </div>
+                            <div className="flex flex-col divide-y divide-border/50 text-[11px]">
+                              {sheet.inputs.map((inp) => {
+                                const rawVal = formatCalculationFieldValue(
+                                  inp.value,
+                                  isRtl ? "fa" : "en",
+                                );
+                                const displayVal = inp.unit ? `${rawVal} ${inp.unit}` : rawVal;
+                                const isCodeSafe =
+                                  inp.isCode !== false && !hasPersianOrArabic(displayVal);
+                                return (
+                                  <div
+                                    key={`${sheet.id}-in-${inp.label.en}-${rawVal}`}
+                                    className="flex justify-between gap-2 py-1"
+                                  >
+                                    <span className="text-ink-muted">
+                                      {renderBidiProse(isRtl ? inp.label.fa : inp.label.en, isRtl)}
+                                    </span>
+                                    {isCodeSafe ? (
+                                      <TechValue>{renderScientificSymbol(displayVal)}</TechValue>
+                                    ) : (
+                                      <span className="text-ink">
+                                        {renderBidiProse(displayVal, isRtl)}
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                        <div className="rounded-[var(--radius-control)] bg-surface p-2.5 metra-border border-accent/40">
+                          <div className="mb-1.5 text-[10px] font-semibold text-accent uppercase">
+                            {isRtl ? "نتایج" : "Results"}
                           </div>
                           <div className="flex flex-col divide-y divide-border/50 text-[11px]">
-                            {sheet.inputs.map((inp) => {
+                            {sheet.outputs.map((out) => {
                               const rawVal = formatCalculationFieldValue(
-                                inp.value,
+                                out.value,
                                 isRtl ? "fa" : "en",
                               );
-                              const displayVal = inp.unit ? `${rawVal} ${inp.unit}` : rawVal;
+                              const displayVal = out.unit ? `${rawVal} ${out.unit}` : rawVal;
                               const isCodeSafe =
-                                inp.isCode !== false && !hasPersianOrArabic(displayVal);
+                                out.isCode !== false && !hasPersianOrArabic(displayVal);
                               return (
                                 <div
-                                  key={`${sheet.id}-in-${inp.label.en}-${rawVal}`}
+                                  key={`${sheet.id}-out-${out.label.en}-${rawVal}`}
                                   className="flex justify-between gap-2 py-1"
                                 >
                                   <span className="text-ink-muted">
-                                    {renderBidiProse(isRtl ? inp.label.fa : inp.label.en, isRtl)}
+                                    {renderBidiProse(isRtl ? out.label.fa : out.label.en, isRtl)}
                                   </span>
                                   {isCodeSafe ? (
-                                    <TechValue>{renderScientificSymbol(displayVal)}</TechValue>
+                                    <TechValue
+                                      className={out.highlight ? "font-bold text-accent" : ""}
+                                    >
+                                      {renderScientificSymbol(displayVal)}
+                                    </TechValue>
                                   ) : (
-                                    <span className="text-ink">
+                                    <span
+                                      className={
+                                        out.highlight ? "font-bold text-accent" : "text-ink"
+                                      }
+                                    >
                                       {renderBidiProse(displayVal, isRtl)}
                                     </span>
                                   )}
@@ -750,68 +840,29 @@ export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: Proje
                             })}
                           </div>
                         </div>
+                      </div>
+
+                      {sheet.verdict && (
+                        <div className="mt-2">
+                          <MicroLedStatus
+                            status={sheet.verdict.status}
+                            label={isRtl ? sheet.verdict.label.fa : sheet.verdict.label.en}
+                          />
+                        </div>
                       )}
-                      <div className="rounded-[var(--radius-control)] bg-surface p-2.5 metra-border border-accent/40">
-                        <div className="mb-1.5 text-[10px] font-semibold text-accent uppercase">
-                          {isRtl ? "نتایج" : "Results"}
-                        </div>
-                        <div className="flex flex-col divide-y divide-border/50 text-[11px]">
-                          {sheet.outputs.map((out) => {
-                            const rawVal = formatCalculationFieldValue(
-                              out.value,
-                              isRtl ? "fa" : "en",
-                            );
-                            const displayVal = out.unit ? `${rawVal} ${out.unit}` : rawVal;
-                            const isCodeSafe =
-                              out.isCode !== false && !hasPersianOrArabic(displayVal);
-                            return (
-                              <div
-                                key={`${sheet.id}-out-${out.label.en}-${rawVal}`}
-                                className="flex justify-between gap-2 py-1"
-                              >
-                                <span className="text-ink-muted">
-                                  {renderBidiProse(isRtl ? out.label.fa : out.label.en, isRtl)}
-                                </span>
-                                {isCodeSafe ? (
-                                  <TechValue
-                                    className={out.highlight ? "font-bold text-accent" : ""}
-                                  >
-                                    {renderScientificSymbol(displayVal)}
-                                  </TechValue>
-                                ) : (
-                                  <span
-                                    className={out.highlight ? "font-bold text-accent" : "text-ink"}
-                                  >
-                                    {renderBidiProse(displayVal, isRtl)}
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
+
+                      <input
+                        type="text"
+                        data-testid={`wb-sheet-note-${idx}`}
+                        disabled={Boolean(sheet.frozen)}
+                        value={sheet.userNote}
+                        onChange={(e) => updateCalculationNote(sheet.id, e.target.value)}
+                        placeholder={t(WORKBENCH_COPY.projects.notePlaceholder)}
+                        className="mt-2 w-full metra-control-border border-border bg-surface rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed"
+                      />
                     </div>
-
-                    {sheet.verdict && (
-                      <div className="mt-2">
-                        <MicroLedStatus
-                          status={sheet.verdict.status}
-                          label={isRtl ? sheet.verdict.label.fa : sheet.verdict.label.en}
-                        />
-                      </div>
-                    )}
-
-                    <input
-                      type="text"
-                      data-testid={`wb-sheet-note-${idx}`}
-                      disabled={Boolean(sheet.frozen)}
-                      value={sheet.userNote}
-                      onChange={(e) => updateCalculationNote(sheet.id, e.target.value)}
-                      placeholder={t(WORKBENCH_COPY.projects.notePlaceholder)}
-                      className="mt-2 w-full metra-control-border border-border bg-surface rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent disabled:opacity-50 disabled:cursor-not-allowed"
-                    />
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </SurfaceCard>
