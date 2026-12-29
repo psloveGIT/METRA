@@ -2,61 +2,80 @@ import { useI18n } from "@core/i18n/useI18n";
 import { MODULE_REGISTRY } from "@core/registry/moduleRegistry";
 import type { MetraModuleCategory } from "@core/registry/types";
 import { navigateToRoute } from "@core/router/useHashRoute";
-import { useTheme } from "@core/theme/ThemeProvider";
-import { STYLE_META, VALID_STYLES, type VisualStyle } from "@core/theme/types";
+import { useCommandPalette } from "@core/state/CommandPaletteProvider";
 import {
-  EngineeringTable,
-  type EngineeringTableColumn,
+  AppErrorBoundary,
   MicroLedStatus,
   ReadoutDisplay,
   renderBidiProse,
-  renderScientificSymbol,
   SegmentedControl,
   StandardBadge,
   SurfaceCard,
   TechValue,
-  UnitInput,
 } from "@core/ui";
+import { useWorkbench } from "@core/workbench";
+import { toPersianDigits } from "@metra/engineering-core";
 import {
-  add,
-  div,
-  formatEngineering,
-  mul,
-  pickText,
-  sub,
-  toPersianDigits,
-  tryDec,
-} from "@metra/engineering-core";
-import {
-  CODATA_2022,
-  LAZY_DATASET_IDS,
-  NIST_SP_811,
-  type ReferenceUnitFactorItem,
-  referenceUnitFactorsDataset,
-  type SiBaseUnitItem,
-  type SiConstantItem,
-  STANDARD_DATASETS,
-  siBaseUnitsDataset,
-  siDefiningConstantsDataset,
-} from "@metra/standards-data";
-import { ArrowLeft, ArrowRight, Calculator } from "lucide-react";
-import { useMemo, useState } from "react";
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  ChevronDown,
+  ChevronUp,
+  ClipboardList,
+  FileDown,
+  FlaskConical,
+  FolderOpen,
+  Search,
+  Sparkles,
+} from "lucide-react";
+import { lazy, Suspense, useMemo, useState } from "react";
 
-type DatasetTab = "constants" | "baseUnits" | "factors";
+const LazyMetrologicalVerificationPanel = lazy(() => import("./MetrologicalVerificationPanel"));
+
 type CategoryFilter = "all" | MetraModuleCategory;
-type ArithmeticOp = "add" | "sub" | "mul" | "div";
+
+interface StarterWorkflow {
+  readonly id: string;
+  readonly code: string;
+  readonly route: string;
+  readonly title: { readonly fa: string; readonly en: string };
+}
+
+const STARTER_WORKFLOWS: readonly StarterWorkflow[] = [
+  {
+    id: "b313-wall",
+    code: "ASME B31.3",
+    route: "/process-piping?tab=thickness",
+    title: { fa: "ضخامت جدار لوله", en: "Pipe Wall Thickness" },
+  },
+  {
+    id: "api610-pump",
+    code: "API 610",
+    route: "/plant-equipment?tab=pumps",
+    title: { fa: "پمپ و قوانین تشابه", en: "Centrifugal Pump Laws" },
+  },
+  {
+    id: "iec-cable",
+    code: "IEC 60364",
+    route: "/electrical?tab=cables",
+    title: { fa: "سایزینگ کابل", en: "Cable Sizing" },
+  },
+  {
+    id: "ral-213",
+    code: "RAL 213",
+    route: "/coatings?tab=ral",
+    title: { fa: "پالت رنگ صنعتی", en: "Classic Color Palette" },
+  },
+];
 
 export function DashboardView() {
-  const { prefs, setStyle } = useTheme();
-  const { t, dict, locale, isRtl } = useI18n();
+  const { t, dict, isRtl } = useI18n();
+  const { open: openCommandPalette } = useCommandPalette();
+  const { projects, activeProjectId, calculationSheets, bookmarks } = useWorkbench();
   const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
 
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
-  const [datasetTab, setDatasetTab] = useState<DatasetTab>("constants");
-
-  const [operandA, setOperandA] = useState("0.1");
-  const [operandB, setOperandB] = useState("0.2");
-  const [op, setOp] = useState<ArithmeticOp>("add");
+  const [verificationOpen, setVerificationOpen] = useState(false);
 
   const filteredModules = useMemo(() => {
     if (categoryFilter === "all") return MODULE_REGISTRY;
@@ -68,196 +87,6 @@ export function DashboardView() {
     [],
   );
 
-  const styleOptions = useMemo(
-    () =>
-      VALID_STYLES.map((styleId: VisualStyle) => ({
-        value: styleId,
-        label: pickText(STYLE_META[styleId].name, locale),
-      })),
-    [locale],
-  );
-
-  const categoryOptions = useMemo(
-    () => [
-      { value: "all" as const, label: t(dict.nav.categories.all) },
-      { value: "core" as const, label: t(dict.nav.categories.core) },
-      { value: "discipline" as const, label: t(dict.nav.categories.discipline) },
-      { value: "reference" as const, label: t(dict.nav.categories.reference) },
-    ],
-    [t, dict],
-  );
-
-  const datasetOptions = useMemo(
-    () => [
-      { value: "constants" as const, label: t(dict.dashboard.datasetTabs.constants) },
-      { value: "baseUnits" as const, label: t(dict.dashboard.datasetTabs.baseUnits) },
-      { value: "factors" as const, label: t(dict.dashboard.datasetTabs.factors) },
-    ],
-    [t, dict],
-  );
-
-  const constantColumns: readonly EngineeringTableColumn<SiConstantItem>[] = useMemo(
-    () => [
-      {
-        id: "symbol",
-        header: locale === "fa" ? "نماد" : "Symbol",
-        nowrap: true,
-        sortValue: (r) => r.symbol,
-        render: (r) => (
-          <TechValue className="font-semibold text-accent">
-            {renderScientificSymbol(r.symbol)}
-          </TechValue>
-        ),
-      },
-      {
-        id: "name",
-        header: locale === "fa" ? "نام کمیت" : "Quantity",
-        sortValue: (r) => t(r.name),
-        render: (r) => <span className="font-medium text-ink">{t(r.name)}</span>,
-      },
-      {
-        id: "value",
-        header: locale === "fa" ? "مقدار دقیق" : "Exact Value",
-        nowrap: true,
-        sortValue: (r) => r.value,
-        render: (r) => <TechValue className="whitespace-nowrap text-ink">{r.value}</TechValue>,
-      },
-      {
-        id: "unit",
-        header: locale === "fa" ? "یکا" : "Unit",
-        nowrap: true,
-        sortValue: (r) => r.unit,
-        render: (r) => <TechValue className="whitespace-nowrap text-ink-muted">{r.unit}</TechValue>,
-      },
-      {
-        id: "standard",
-        header: locale === "fa" ? "مرجع" : "Standard",
-        nowrap: true,
-        sortValue: (r) => r.standardRef.standard,
-        render: (r) => (
-          <StandardBadge refData={r.standardRef} compact className="whitespace-nowrap" />
-        ),
-      },
-    ],
-    [locale, t],
-  );
-
-  const baseUnitColumns: readonly EngineeringTableColumn<SiBaseUnitItem>[] = useMemo(
-    () => [
-      {
-        id: "symbol",
-        header: locale === "fa" ? "نماد" : "Symbol",
-        nowrap: true,
-        sortValue: (r) => r.symbol,
-        render: (r) => <TechValue className="font-semibold text-accent">{r.symbol}</TechValue>,
-      },
-      {
-        id: "quantity",
-        header: locale === "fa" ? "کمیت پایه" : "Base Quantity",
-        sortValue: (r) => t(r.quantity),
-        render: (r) => <span className="font-medium text-ink">{t(r.quantity)}</span>,
-      },
-      {
-        id: "name",
-        header: locale === "fa" ? "نام یکا" : "Unit Name",
-        sortValue: (r) => t(r.name),
-        render: (r) => <span className="text-ink">{t(r.name)}</span>,
-      },
-      {
-        id: "dimension",
-        header: locale === "fa" ? "بعد" : "Dimension",
-        nowrap: true,
-        sortValue: (r) => r.dimension,
-        render: (r) => <TechValue className="text-ink-muted">{r.dimension}</TechValue>,
-      },
-      {
-        id: "definingConstant",
-        header: locale === "fa" ? "ثابت تعریف‌کننده" : "Defining Constant",
-        nowrap: true,
-        sortValue: (r) => r.definingConstant,
-        render: (r) => (
-          <TechValue className="whitespace-nowrap text-ink-muted">
-            {renderScientificSymbol(r.definingConstant)}
-          </TechValue>
-        ),
-      },
-    ],
-    [locale, t],
-  );
-
-  const factorColumns: readonly EngineeringTableColumn<ReferenceUnitFactorItem>[] = useMemo(
-    () => [
-      {
-        id: "quantity",
-        header: locale === "fa" ? "کمیت" : "Quantity",
-        sortValue: (r) => t(r.quantity),
-        render: (r) => <span className="font-medium text-ink">{t(r.quantity)}</span>,
-      },
-      {
-        id: "from",
-        header: locale === "fa" ? "از یکا" : "From",
-        nowrap: true,
-        sortValue: (r) => r.fromSymbol,
-        render: (r) => (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span>{t(r.fromName)}</span>
-            <TechValue className="text-ink-muted">{`(${r.fromSymbol})`}</TechValue>
-          </span>
-        ),
-      },
-      {
-        id: "to",
-        header: locale === "fa" ? "به یکا (SI)" : "To (SI)",
-        nowrap: true,
-        sortValue: (r) => r.toSymbol,
-        render: (r) => (
-          <TechValue className="whitespace-nowrap text-ink-muted">{r.toSymbol}</TechValue>
-        ),
-      },
-      {
-        id: "factor",
-        header: locale === "fa" ? "ضریب دقیق" : "Exact Factor",
-        nowrap: true,
-        sortValue: (r) => r.factor,
-        render: (r) => (
-          <TechValue className="whitespace-nowrap font-semibold text-accent">{r.factor}</TechValue>
-        ),
-      },
-    ],
-    [locale, t],
-  );
-
-  const arithmeticEval = useMemo(() => {
-    const a = tryDec(operandA);
-    const b = tryDec(operandB);
-    if (!a || !b) {
-      return {
-        valid: false,
-        output: "ERR",
-        status: "limit" as const,
-        caption: locale === "fa" ? "ورودی عددی نامعتبر است" : "Invalid numeric input",
-      };
-    }
-    if (op === "div" && b.isZero()) {
-      return {
-        valid: false,
-        output: "DIV/0",
-        status: "limit" as const,
-        caption: locale === "fa" ? "تقسیم بر صفر مجاز نیست" : "Division by zero guarded",
-      };
-    }
-
-    const res =
-      op === "add" ? add(a, b) : op === "sub" ? sub(a, b) : op === "mul" ? mul(a, b) : div(a, b);
-
-    return {
-      valid: true,
-      output: formatEngineering(res, { notation: "auto", trimTrailingZeros: true }),
-      status: "nominal" as const,
-      caption: t(dict.dashboard.arithmeticNote),
-    };
-  }, [operandA, operandB, op, locale, t, dict]);
-
   const verifiedStandardsCount = useMemo(() => {
     const unique = new Set<string>();
     for (const mod of MODULE_REGISTRY) {
@@ -265,36 +94,117 @@ export function DashboardView() {
         unique.add(`${ref.standard}|${ref.edition}`);
       }
     }
-    for (const ds of STANDARD_DATASETS) {
-      unique.add(`${ds.standardRef.standard}|${ds.standardRef.edition}`);
-    }
     return unique.size;
   }, []);
-  const totalDatasetsCount = STANDARD_DATASETS.length + LAZY_DATASET_IDS.length;
+
+  const activeProject = useMemo(() => {
+    if (projects.length === 0) return null;
+    return projects.find((p) => p.id === activeProjectId) ?? projects[0] ?? null;
+  }, [projects, activeProjectId]);
+
+  const activeProjectSheetsCount = useMemo(() => {
+    if (!activeProject) return calculationSheets.length;
+    return calculationSheets.filter((s) => s.projectId === activeProject.id).length;
+  }, [activeProject, calculationSheets]);
+
+  const recentBookmarks = useMemo(
+    () => [...bookmarks].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4),
+    [bookmarks],
+  );
+
+  const categoryOptions = useMemo(() => {
+    const totalLabel = isRtl
+      ? `${t(dict.nav.categories.all)} (${toPersianDigits(String(MODULE_REGISTRY.length))})`
+      : `${t(dict.nav.categories.all)} (${MODULE_REGISTRY.length})`;
+    return [
+      { value: "all" as const, label: totalLabel },
+      { value: "core" as const, label: t(dict.nav.categories.core) },
+      { value: "discipline" as const, label: t(dict.nav.categories.discipline) },
+      { value: "reference" as const, label: t(dict.nav.categories.reference) },
+    ];
+  }, [t, dict, isRtl]);
+
+  const fmtNum = (n: number) => (isRtl ? toPersianDigits(String(n)) : String(n));
+
+  const heroStatusLabel = isRtl
+    ? `نسخه ۲.۰ · ${fmtNum(activeModulesCount)}/${fmtNum(MODULE_REGISTRY.length)} ماژول فعال · آفلاین`
+    : `v2.0 · ${activeModulesCount}/${MODULE_REGISTRY.length} Active · Offline-Ready`;
+
+  const openAiCopilot = () => {
+    window.dispatchEvent(new CustomEvent("metra:open-ai-copilot", { detail: { tab: "chat" } }));
+  };
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Hero Instrument Card */}
+    <div className="flex flex-col gap-5">
+      {/* 1. Production Engineering Command Header */}
       <SurfaceCard
-        code="METRA-v1.0"
+        code="METRA v2.0"
         title={t(dict.dashboard.heroTitle)}
         subtitle={t(dict.dashboard.heroDescription)}
         calibrationTicks
-        headerAction={
-          <MicroLedStatus status="nominal" pulse label={t(dict.dashboard.heroEyebrow)} />
-        }
+        headerAction={<MicroLedStatus status="nominal" pulse label={heroStatusLabel} />}
       >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <button
+            type="button"
+            data-testid="dash-action-search"
+            onClick={openCommandPalette}
+            className="metra-transition metra-control-border border-accent bg-accent text-accent-fg hover:opacity-95 inline-flex min-h-[42px] items-center justify-between gap-2 rounded-[var(--radius-control)] px-3.5 py-2 text-xs font-semibold cursor-pointer"
+          >
+            <span className="inline-flex min-w-0 items-center gap-2">
+              <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {isRtl ? "جستجوی سریع استاندارد و ابزار" : "Quick Search & Standards"}
+              </span>
+            </span>
+            <TechValue className="shrink-0 rounded bg-black/20 px-1.5 py-0.5 text-[10px]">
+              Ctrl+K
+            </TechValue>
+          </button>
+
+          <button
+            type="button"
+            data-testid="dash-action-ai"
+            onClick={openAiCopilot}
+            className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-ink inline-flex min-h-[42px] items-center justify-between gap-2 rounded-[var(--radius-control)] px-3.5 py-2 text-xs font-semibold cursor-pointer"
+          >
+            <span className="inline-flex min-w-0 items-center gap-2">
+              <Sparkles className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate">
+                {isRtl ? "دستیار مهندسی هوشمند" : "AI Engineering Copilot"}
+              </span>
+            </span>
+            <TechValue className="shrink-0 rounded metra-border border-border bg-surface px-1.5 py-0.5 text-[10px] text-ink-muted">
+              Alt+A
+            </TechValue>
+          </button>
+
+          <button
+            type="button"
+            data-testid="dash-action-workbench"
+            onClick={() => navigateToRoute("/workbench")}
+            className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-ink inline-flex min-h-[42px] items-center justify-between gap-2 rounded-[var(--radius-control)] px-3.5 py-2 text-xs font-semibold cursor-pointer"
+          >
+            <span className="inline-flex min-w-0 items-center gap-2">
+              <ClipboardList className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate">
+                {isRtl ? "میزکار پروژه و خروجی PDF" : "Project Workbench & PDF"}
+              </span>
+            </span>
+            <TechValue className="shrink-0 rounded metra-border border-border bg-surface px-1.5 py-0.5 text-[10px] text-ink-muted">
+              MOD-08
+            </TechValue>
+          </button>
+        </div>
+
+        {/* Compact 4-KPI Production Summary Row */}
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 metra-border-t border-border pt-4">
           <ReadoutDisplay
             label={t(dict.dashboard.kpiModules)}
-            value={
-              isRtl
-                ? `${toPersianDigits(String(activeModulesCount))}/${toPersianDigits(String(MODULE_REGISTRY.length))}`
-                : `${activeModulesCount}/${MODULE_REGISTRY.length}`
-            }
+            value={`${fmtNum(activeModulesCount)}/${fmtNum(MODULE_REGISTRY.length)}`}
             caption={
               isRtl
-                ? `${toPersianDigits(String(activeModulesCount))} ${t(dict.dashboard.phaseBadgeActive)}`
+                ? `${fmtNum(activeModulesCount)} ${t(dict.dashboard.phaseBadgeActive)}`
                 : `${activeModulesCount} active`
             }
             status="nominal"
@@ -302,57 +212,213 @@ export function DashboardView() {
           />
           <ReadoutDisplay
             label={t(dict.dashboard.kpiDatasets)}
-            value={
-              isRtl
-                ? toPersianDigits(String(verifiedStandardsCount))
-                : String(verifiedStandardsCount)
-            }
+            value={fmtNum(verifiedStandardsCount)}
             caption={
               isRtl
-                ? `${toPersianDigits(String(totalDatasetsCount))} دیتاست آفلاین`
-                : `${totalDatasetsCount} offline datasets`
+                ? `${fmtNum(MODULE_REGISTRY.length)} حوزه استاندارد آفلاین`
+                : `${MODULE_REGISTRY.length} offline domains`
             }
             status="nominal"
             size="sm"
           />
           <ReadoutDisplay
-            label={t(dict.dashboard.kpiStyles)}
-            value={
-              isRtl ? toPersianDigits(String(VALID_STYLES.length)) : String(VALID_STYLES.length)
+            label={t(dict.dashboard.kpiProjectSheets)}
+            value={fmtNum(activeProjectSheetsCount)}
+            caption={
+              activeProject ? activeProject.code : isRtl ? "بدون پروژه فعال" : "No active project"
             }
-            status="nominal"
+            status={activeProject ? "nominal" : "idle"}
             size="sm"
           />
           <ReadoutDisplay
             label={t(dict.dashboard.kpiExternal)}
-            value={isRtl ? toPersianDigits("0") : "0"}
+            value={fmtNum(0)}
+            caption={isRtl ? "۱۰۰٪ آفلاین PWA" : "100% Offline PWA"}
             status="nominal"
             size="sm"
           />
         </div>
-
-        <div className="mt-4 flex flex-col gap-2 metra-border-t border-border pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-ink-muted">
-              {t(dict.dashboard.quickStyleSwitch)}
-            </span>
-            <TechValue className="text-[11px] text-accent">
-              {`${STYLE_META[prefs.style].code} · ${prefs.mode.toUpperCase()} · ${prefs.contrast.toUpperCase()}`}
-            </TechValue>
-          </div>
-          <SegmentedControl
-            options={styleOptions}
-            value={prefs.style}
-            onChange={setStyle}
-            ariaLabel={t(dict.dashboard.quickStyleSwitch)}
-            size="sm"
-            gridClassName="grid-cols-2 sm:grid-cols-4"
-            dataTestId="live-style-switcher"
-          />
-        </div>
       </SurfaceCard>
 
-      {/* Zero-Coupling Module Registry Grid */}
+      {/* 2. Live Workspace Continuity Strip */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Active Project Quick-Resume */}
+        <div data-testid="dash-active-project-card" className="h-full">
+          <SurfaceCard
+            code="MOD-08"
+            title={isRtl ? "ادامه سریع پروژه فعال" : "Active Project Quick-Resume"}
+            subtitle={
+              isRtl
+                ? "ذخیره‌سازی محلی در Dexie و خروجی استاندارد ISO 7200"
+                : "Local Dexie archive with ISO 7200 export readiness"
+            }
+            className="h-full"
+          >
+            {activeProject ? (
+              <div className="flex flex-1 flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2 py-0.5 text-[11px] font-semibold text-accent">
+                    <TechValue>{activeProject.code}</TechValue>
+                  </span>
+                  <span className="inline-flex items-center rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-2 py-0.5 text-[11px] text-ink-muted">
+                    <TechValue>
+                      {activeProject.revision.startsWith("Rev")
+                        ? activeProject.revision
+                        : `Rev. ${activeProject.revision}`}
+                    </TechValue>
+                  </span>
+                  <span className="inline-flex items-center rounded-[var(--radius-control)] metra-border border-accent bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+                    <TechValue>{activeProject.docStatus ?? "IFA"}</TechValue>
+                  </span>
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold text-ink">
+                    {renderBidiProse(activeProject.title, isRtl)}
+                  </p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    {isRtl
+                      ? `${fmtNum(activeProjectSheetsCount)} برگه محاسباتی ذخیره شده در این پروژه`
+                      : `${activeProjectSheetsCount} saved calculation sheet${activeProjectSheetsCount === 1 ? "" : "s"} in this project`}
+                  </p>
+                </div>
+
+                <div className="mt-auto flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => navigateToRoute("/workbench")}
+                    className="metra-transition metra-control-border border-accent bg-accent-soft text-ink hover:bg-accent hover:text-accent-fg inline-flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                  >
+                    <FolderOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{isRtl ? "ادامه در میزکار پروژه" : "Resume in Workbench"}</span>
+                    <ForwardArrow className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateToRoute("/workbench?tab=export")}
+                    className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-ink inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] px-3 py-2 text-xs font-medium cursor-pointer whitespace-nowrap"
+                  >
+                    <FileDown className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                    <span>{isRtl ? "خروجی PDF / XLSX" : "PDF / XLSX Export"}</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-1 flex-col justify-between gap-3">
+                <p className="text-xs leading-relaxed text-ink-muted">
+                  {isRtl
+                    ? "هنوز پروژه‌ای ثبت نشده است. با ۴ قالب آماده صنعتی (پایپینگ، پمپ، برق و پوشش) یک پروژه جدید بسازید."
+                    : "No project saved yet. Create a project or launch one of the 4 industrial engineering templates."}
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => navigateToRoute("/workbench")}
+                    className="metra-transition metra-control-border border-accent bg-accent-soft text-ink hover:bg-accent hover:text-accent-fg inline-flex items-center gap-2 rounded-[var(--radius-control)] px-3.5 py-2 text-xs font-semibold cursor-pointer"
+                  >
+                    <FolderOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {isRtl ? "ایجاد پروژه یا بارگذاری قالب" : "Open Workbench Templates"}
+                    </span>
+                    <ForwardArrow className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </SurfaceCard>
+        </div>
+
+        {/* Pinned Bookmarks / Starter Workflows */}
+        <div data-testid="dash-bookmarks-strip" className="h-full">
+          <SurfaceCard
+            code={recentBookmarks.length > 0 ? "BOOKMARKS" : "SHORTCUTS"}
+            title={
+              recentBookmarks.length > 0
+                ? isRtl
+                  ? "نشانک‌های سنجاق‌شده"
+                  : "Pinned Bookmarks"
+                : isRtl
+                  ? "جریان‌های کاری پیشنهادی"
+                  : "Starter Engineering Workflows"
+            }
+            subtitle={
+              recentBookmarks.length > 0
+                ? isRtl
+                  ? "دسترسی مستقیم به ابزارها و تب‌های ذخیره‌شده"
+                  : "One-click jump to your saved engineering views"
+                : isRtl
+                  ? "شروع سریع محاسبات کلیدی در ۴ رشته پرکاربرد"
+                  : "Fast deep links into high-frequency design calculators"
+            }
+            headerAction={
+              recentBookmarks.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => navigateToRoute("/workbench?tab=bookmarks")}
+                  className="metra-transition text-xs font-medium text-accent hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  {isRtl ? "مدیریت همه" : "Manage all"}
+                </button>
+              ) : undefined
+            }
+            className="h-full"
+          >
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {recentBookmarks.length > 0
+                ? recentBookmarks.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => navigateToRoute(b.route)}
+                      className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-start flex flex-col gap-1 rounded-[var(--radius-control)] px-3 py-2 cursor-pointer"
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="inline-flex min-w-0 items-center gap-1.5">
+                          <Bookmark
+                            className="h-3.5 w-3.5 shrink-0 text-accent"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate text-xs font-semibold text-ink">
+                            {renderBidiProse(t(b.title), isRtl)}
+                          </span>
+                        </span>
+                        <ForwardArrow
+                          className="h-3.5 w-3.5 shrink-0 text-ink-subtle"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      {b.standardCode ? (
+                        <TechValue className="text-[11px] text-ink-muted">
+                          {b.standardCode}
+                        </TechValue>
+                      ) : null}
+                    </button>
+                  ))
+                : STARTER_WORKFLOWS.map((wf) => (
+                    <button
+                      key={wf.id}
+                      type="button"
+                      onClick={() => navigateToRoute(wf.route)}
+                      className="metra-transition metra-control-border border-border bg-surface-recessed hover:border-accent text-start flex flex-col gap-1 rounded-[var(--radius-control)] px-3 py-2 cursor-pointer"
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-xs font-semibold text-ink">
+                          {renderBidiProse(t(wf.title), isRtl)}
+                        </span>
+                        <ForwardArrow
+                          className="h-3.5 w-3.5 shrink-0 text-ink-subtle"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <TechValue className="text-[11px] text-accent">{wf.code}</TechValue>
+                    </button>
+                  ))}
+            </div>
+          </SurfaceCard>
+        </div>
+      </div>
+
+      {/* 3. Symmetric 10-Module Production Grid (2x5 balanced on tablet/desktop) */}
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -372,7 +438,7 @@ export function DashboardView() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {filteredModules.map((mod) => {
             const Icon = mod.icon;
             const primaryStandard = mod.standards[0];
@@ -386,265 +452,106 @@ export function DashboardView() {
                   : `${t(dict.dashboard.phaseBadgeScheduled)} · P${mod.phase}`;
 
             return (
-              <SurfaceCard key={mod.id} className="h-full">
-                {/* Row 1: Locked code badge + icon */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-1.5 py-0.5 text-[11px] font-medium text-accent">
-                    <TechValue>{mod.code}</TechValue>
-                  </span>
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed text-accent">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </div>
-
-                {/* Row 2 & 3: Title & Subtitle */}
-                <h3 className="mt-2.5 text-sm font-semibold text-ink sm:text-base">
-                  {renderBidiProse(t(mod.title), isRtl)}
-                </h3>
-                <p className="mt-1 flex-1 text-xs leading-relaxed text-ink-muted">
-                  {renderBidiProse(t(mod.subtitle), isRtl)}
-                </p>
-
-                {/* Bottom pinned metadata & CTA */}
-                <div className="mt-auto flex flex-col gap-2.5 pt-3.5">
-                  <div className="flex items-center">
-                    <MicroLedStatus
-                      status={isActive || mod.status === "ready" ? "nominal" : "idle"}
-                      pulse={isActive}
-                      label={phaseStatusLabel}
-                    />
-                  </div>
-                  <div className="flex min-h-[28px] items-center">
-                    {primaryStandard ? <StandardBadge refData={primaryStandard} compact /> : null}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigateToRoute(mod.route)}
-                    className={`metra-transition metra-control-border inline-flex w-full items-center justify-between rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                      isActive
-                        ? "border-accent bg-accent-soft text-ink hover:bg-accent hover:text-accent-fg"
-                        : "border-border bg-surface-recessed hover:border-accent text-ink"
-                    }`.trim()}
-                  >
-                    <span>
-                      {isActive ? t(dict.dashboard.openActiveModule) : t(dict.dashboard.openModule)}
+              <div key={mod.id} data-testid={`dash-module-card-${mod.id}`} className="h-full">
+                <SurfaceCard className="h-full">
+                  {/* Row 1: Locked code badge + icon */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed px-1.5 py-0.5 text-[11px] font-medium text-accent">
+                      <TechValue>{mod.code}</TechValue>
                     </span>
-                    <ForwardArrow
-                      className={`h-3.5 w-3.5 ${isActive ? "" : "text-accent"}`.trim()}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </div>
-              </SurfaceCard>
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] metra-border border-border bg-surface-recessed text-accent">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  {/* Row 2 & 3: Title & Subtitle */}
+                  <h3 className="mt-2.5 text-sm font-semibold text-ink sm:text-base">
+                    {renderBidiProse(t(mod.title), isRtl)}
+                  </h3>
+                  <p className="mt-1 flex-1 text-xs leading-relaxed text-ink-muted">
+                    {renderBidiProse(t(mod.subtitle), isRtl)}
+                  </p>
+
+                  {/* Bottom pinned metadata & CTA */}
+                  <div className="mt-auto flex flex-col gap-2.5 pt-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <MicroLedStatus
+                        status={isActive || mod.status === "ready" ? "nominal" : "idle"}
+                        pulse={isActive}
+                        label={phaseStatusLabel}
+                      />
+                      {primaryStandard ? <StandardBadge refData={primaryStandard} compact /> : null}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigateToRoute(mod.route)}
+                      className={`metra-transition metra-control-border inline-flex w-full items-center justify-between rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                        isActive
+                          ? "border-accent bg-accent-soft text-ink hover:bg-accent hover:text-accent-fg"
+                          : "border-border bg-surface-recessed hover:border-accent text-ink"
+                      }`.trim()}
+                    >
+                      <span>
+                        {isActive
+                          ? t(dict.dashboard.openActiveModule)
+                          : t(dict.dashboard.openModule)}
+                      </span>
+                      <ForwardArrow
+                        className={`h-3.5 w-3.5 ${isActive ? "" : "text-accent"}`.trim()}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                </SurfaceCard>
+              </div>
             );
           })}
         </div>
       </section>
 
-      {/* Verified Standards Showcase */}
-      <SurfaceCard
-        code="STD-REF"
-        title={t(dict.dashboard.standardsShowcaseTitle)}
-        subtitle={t(dict.dashboard.standardsShowcaseSubtitle)}
-        headerAction={
-          <SegmentedControl
-            options={datasetOptions}
-            value={datasetTab}
-            onChange={setDatasetTab}
-            ariaLabel={t(dict.dashboard.standardsShowcaseTitle)}
-            size="sm"
-            className="w-full md:w-auto"
-            dataTestId="dataset-tab-switcher"
-          />
-        }
-      >
-        {datasetTab === "constants" ? (
-          <EngineeringTable
-            key={datasetTab}
-            rows={siDefiningConstantsDataset.records}
-            columns={constantColumns}
-            standardRefs={[CODATA_2022, NIST_SP_811]}
-            searchTextForRow={(r) => `${r.symbol} ${r.name.fa} ${r.name.en} ${r.unit} ${r.value}`}
-            enableCompare
-            getCompareItem={(r) => ({
-              id: `const-${r.id}`,
-              moduleId: siDefiningConstantsDataset.moduleId,
-              code: r.symbol,
-              title: r.name,
-              standardRef: r.standardRef,
-              properties: [
-                {
-                  key: "symbol",
-                  label: { fa: "نماد", en: "Symbol" },
-                  value: r.symbol,
-                  isCode: true,
-                },
-                {
-                  key: "value",
-                  label: { fa: "مقدار دقیق", en: "Exact Value" },
-                  value: r.value,
-                  isCode: true,
-                },
-                {
-                  key: "unit",
-                  label: { fa: "یکا", en: "Unit" },
-                  value: r.unit,
-                  isCode: true,
-                },
-                {
-                  key: "standard",
-                  label: { fa: "استاندارد", en: "Standard" },
-                  value: r.standardRef.standard,
-                  isCode: true,
-                },
-              ],
-            })}
-          />
-        ) : datasetTab === "baseUnits" ? (
-          <EngineeringTable
-            key={datasetTab}
-            rows={siBaseUnitsDataset.records}
-            columns={baseUnitColumns}
-            standardRef={siBaseUnitsDataset.standardRef}
-            searchTextForRow={(r) =>
-              `${r.symbol} ${r.dimension} ${r.quantity.fa} ${r.quantity.en} ${r.name.fa} ${r.name.en}`
-            }
-            enableCompare
-            getCompareItem={(r) => ({
-              id: `base-${r.id}`,
-              moduleId: siBaseUnitsDataset.moduleId,
-              code: r.symbol,
-              title: r.quantity,
-              standardRef: r.standardRef,
-              properties: [
-                {
-                  key: "symbol",
-                  label: { fa: "نماد", en: "Symbol" },
-                  value: r.symbol,
-                  isCode: true,
-                },
-                {
-                  key: "dimension",
-                  label: { fa: "بعد", en: "Dimension" },
-                  value: r.dimension,
-                  isCode: true,
-                },
-                {
-                  key: "unitName",
-                  label: { fa: "نام یکا", en: "Unit Name" },
-                  value: r.name,
-                },
-                {
-                  key: "definingConstant",
-                  label: { fa: "ثابت تعریف‌کننده", en: "Defining Constant" },
-                  value: r.definingConstant,
-                  isCode: true,
-                },
-              ],
-            })}
-          />
-        ) : (
-          <EngineeringTable
-            key={datasetTab}
-            rows={referenceUnitFactorsDataset.records}
-            columns={factorColumns}
-            standardRef={referenceUnitFactorsDataset.standardRef}
-            searchTextForRow={(r) =>
-              `${r.fromSymbol} ${r.toSymbol} ${r.fromName.fa} ${r.fromName.en} ${r.quantity.fa} ${r.quantity.en}`
-            }
-            enableCompare
-            getCompareItem={(r) => ({
-              id: `factor-${r.id}`,
-              moduleId: referenceUnitFactorsDataset.moduleId,
-              code: `${r.fromSymbol}→${r.toSymbol}`,
-              title: r.fromName,
-              standardRef: r.standardRef,
-              properties: [
-                {
-                  key: "quantity",
-                  label: { fa: "کمیت", en: "Quantity" },
-                  value: r.quantity,
-                },
-                {
-                  key: "from",
-                  label: { fa: "از یکا", en: "From" },
-                  value: r.fromSymbol,
-                  isCode: true,
-                },
-                {
-                  key: "to",
-                  label: { fa: "به یکا (SI)", en: "To (SI)" },
-                  value: r.toSymbol,
-                  isCode: true,
-                },
-                {
-                  key: "factor",
-                  label: { fa: "ضریب دقیق", en: "Exact Factor" },
-                  value: r.factor,
-                  isCode: true,
-                },
-              ],
-            })}
-          />
-        )}
-      </SurfaceCard>
-
-      {/* Decimal.js Exact Arithmetic Probe */}
-      <SurfaceCard
-        code="DEC-40"
-        title={t(dict.dashboard.arithmeticTitle)}
-        subtitle={t(dict.dashboard.arithmeticSubtitle)}
-        headerAction={
-          <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-            <Calculator className="h-4 w-4 text-accent" aria-hidden="true" />
-            <TechValue>Decimal.js</TechValue>
-          </span>
-        }
-      >
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-start">
-          <div className="md:col-span-3">
-            <UnitInput
-              label={t(dict.dashboard.operandA)}
-              value={operandA}
-              onChange={(raw) => setOperandA(raw)}
-            />
-          </div>
-          <div className="md:col-span-3 flex flex-col gap-1.5">
-            <span className="text-xs leading-4 font-medium text-ink-muted">
-              {t(dict.dashboard.operatorLabel)}
+      {/* 4. Collapsible Lazy-Loaded Metrological Verification Panel */}
+      <section className="flex flex-col gap-3">
+        <button
+          type="button"
+          data-testid="dash-verification-toggle"
+          aria-expanded={verificationOpen}
+          onClick={() => setVerificationOpen((prev) => !prev)}
+          className="metra-transition metra-surface metra-control-border border-border hover:border-accent flex w-full items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3 text-start cursor-pointer"
+        >
+          <span className="flex min-w-0 items-center gap-2.5">
+            <FlaskConical className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+            <span className="text-xs font-semibold text-ink sm:text-sm">
+              {renderBidiProse(
+                isRtl
+                  ? "تأییدیه مترولوژیک SI / CODATA و آزمایشگر دقت ۴۰ رقمی"
+                  : "SI / CODATA Metrological Reference & 40-Digit Precision Lab",
+                isRtl,
+              )}
             </span>
-            <SegmentedControl
-              ariaLabel={t(dict.dashboard.operatorLabel)}
-              value={op}
-              onChange={setOp}
-              fullWidth
-              className="h-[38px]"
-              options={[
-                { value: "add", label: "+" },
-                { value: "sub", label: "−" },
-                { value: "mul", label: "×" },
-                { value: "div", label: "÷" },
-              ]}
-            />
-          </div>
-          <div className="md:col-span-3">
-            <UnitInput
-              label={t(dict.dashboard.operandB)}
-              value={operandB}
-              onChange={(raw) => setOperandB(raw)}
-            />
-          </div>
-          <div className="md:col-span-3">
-            <ReadoutDisplay
-              label={t(dict.dashboard.exactResult)}
-              value={arithmeticEval.output}
-              status={arithmeticEval.status}
-              caption={arithmeticEval.caption}
-              size="md"
-            />
-          </div>
-        </div>
-      </SurfaceCard>
+          </span>
+          {verificationOpen ? (
+            <ChevronUp className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          )}
+        </button>
+
+        {verificationOpen ? (
+          <AppErrorBoundary variant="inline" onReset={() => setVerificationOpen(false)}>
+            <Suspense
+              fallback={
+                <div className="metra-surface metra-border border-border rounded-[var(--radius-card)] p-5 text-center text-xs text-ink-muted">
+                  {isRtl
+                    ? "در حال بارگذاری مرجع مترولوژیک..."
+                    : "Loading metrological reference..."}
+                </div>
+              }
+            >
+              <LazyMetrologicalVerificationPanel />
+            </Suspense>
+          </AppErrorBoundary>
+        ) : null}
+      </section>
     </div>
   );
 }

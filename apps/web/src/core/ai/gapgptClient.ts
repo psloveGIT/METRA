@@ -62,8 +62,8 @@ export function formatLocalizedAiError(
       case "offline":
         return {
           message: isFa
-            ? "دستگاه آفلاین است. اتصال اینترنت را بررسی کنید؛ تمام ۹ ماژول مهندسی آفلاین فعال هستند."
-            : "Device is offline. Check your connection; all 9 offline engineering modules remain active.",
+            ? "دستگاه آفلاین است. اتصال اینترنت را بررسی کنید؛ تمام ۱۰ ماژول مهندسی آفلاین فعال هستند."
+            : "Device is offline. Check your connection; all 10 offline engineering modules remain active.",
         };
       case "missing-key":
         return {
@@ -265,6 +265,7 @@ const ALLOWED_MODULE_PREFIXES = [
   "/coatings",
   "/reference-wiki",
   "/plant-equipment",
+  "/process-piping",
   "/workbench",
 ] as const;
 
@@ -692,7 +693,7 @@ export async function runCopilotEngineeringQuery(params: {
     "FORMULA FORMATTING RULE: Write formulas in clean plain Unicode math (e.g. S = I × √t / k, I = P / (√3 × V × cosφ × η)). NEVER emit raw LaTeX delimiters such as \\[ \\], $$ $$, \\frac{...}, or \\sqrt{...}.",
     "Cite only recognized engineering standards (ASME, ASTM, ISO, IEC, NIST, BIPM, API, TEMA, NFPA/NEC, ISA, AWS, NACE, SSPC, RAL gGmbH, ISIRI, IPS, DIN, EN, IAPWS, VGB). Never cite encyclopedias or informal blogs.",
     `Active METRA route: ${params.currentRoute || "/"}`,
-    "Available METRA module routes: /converter, /materials, /mechanical, /instrumentation, /electrical, /coatings, /reference-wiki, /plant-equipment, /workbench.",
+    "Available METRA module routes: /converter, /materials, /mechanical, /instrumentation, /electrical, /coatings, /reference-wiki, /plant-equipment, /process-piping (MOD-10 ASME B31.3 / §345 Hydrotest / ASTM C680 Insulation), /workbench.",
     'When a calculation matches a METRA tool, optionally append a fenced block at the end:\n```metra-link\n{"route":"/electrical?tab=power&kw=45&v=400&pf=0.88","labelFa":"محاسبه در ماژول برق","labelEn":"Open in Electrical Power Calculator"}\n```',
     langInstruction,
   ].join("\n");

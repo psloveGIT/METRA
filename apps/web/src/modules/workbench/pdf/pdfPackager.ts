@@ -121,7 +121,7 @@ export function packageJpegPagesToPdf(
   const titleStr = encodePdfString(metadata.title);
   const authorStr = encodePdfString(metadata.author ?? "METRA Engineering Workbench");
   const subjectStr = encodePdfString(metadata.subject ?? "ISO 7200 Engineering Calculation Sheet");
-  const creatorStr = encodePdfString(metadata.creator ?? "METRA v1.0");
+  const creatorStr = encodePdfString(metadata.creator ?? "METRA v2.0");
   const producerStr = encodePdfString(metadata.producer ?? "METRA Offline ISO 7200 PDF Engine");
   startObj(3);
   pushStr(

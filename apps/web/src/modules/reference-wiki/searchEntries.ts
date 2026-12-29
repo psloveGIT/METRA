@@ -1,0 +1,130 @@
+import type { AnyStandardReference, SearchEntry } from "@metra/engineering-core";
+
+export function buildSearchEntries(
+  standards: readonly AnyStandardReference[],
+): readonly SearchEntry[] {
+  return [
+    {
+      id: "mod-reference-wiki",
+      kind: "module",
+      moduleId: "reference-wiki",
+      route: "/reference-wiki",
+      code: "MOD-07",
+      order: 70,
+      title: { fa: "دانشنامه مرجع کارگاهی و استانداردها", en: "Workshop Reference Wiki" },
+      subtitle: {
+        fa: "دانشنامه ۳۷ استاندارد / GD&T / جوشکاری / NDT / قلاویز",
+        en: "37 Standards Guide / GD&T / Welding / NDT / Tap Drills",
+      },
+      keywords: [
+        "gdt",
+        "welding",
+        "ndt",
+        "asme y14.5",
+        "aws",
+        "e7018",
+        "iso 9712",
+        "tap drill",
+        "glossary",
+        "encyclopedia",
+        "جوشکاری",
+        "تلرانس هندسی",
+        "آزمون غیرمخرب",
+        "استاندارد",
+        "واژه‌نامه",
+        "قلاویز",
+      ],
+      standardRef: standards[0],
+    },
+    {
+      id: "tool-wiki-encyclopedia",
+      kind: "tool",
+      moduleId: "reference-wiki",
+      route: "/reference-wiki?tab=encyclopedia",
+      code: "STD-37",
+      order: 71,
+      title: {
+        fa: "دانشنامه ۳۷ نهاد استاندارد و واژه‌نامه ۳۶ اصطلاح",
+        en: "Standards Encyclopedia (37) & Glossary (36)",
+      },
+      subtitle: {
+        fa: "ASTM, ASME, API, TEMA, DIN, ISO, IEC, EIA, ISIRI, IPS, VGB KKS",
+        en: "Plain-language bilingual guide to 37 standards bodies & terms",
+      },
+      keywords: ["TEMA", "ASTM", "API", "ISIRI", "glossary", "PWHT", "MTC", "واژه‌نامه"],
+      standardRef: standards[0],
+    },
+    {
+      id: "tool-wiki-welding",
+      kind: "tool",
+      moduleId: "reference-wiki",
+      route: "/reference-wiki?tab=welding",
+      code: "AWS/ISO",
+      order: 72,
+      title: {
+        fa: "علائم جوشکاری و رمزگشای الکترود AWS",
+        en: "Welding Symbols & AWS Electrode Decoder",
+      },
+      subtitle: {
+        fa: "AWS A2.4 در برابر ISO 2553 + رمزگشای E6010 / E7018-1 / E9018-B3",
+        en: "AWS A2.4 vs ISO 2553 + E6010 / E7018-1 / E9018-B3 decoder",
+      },
+      keywords: ["E7018", "E6010", "E9018", "welding", "AWS D1.1", "ISO 2553", "جوشکاری"],
+      standardRef: standards[2],
+    },
+    {
+      id: "tool-wiki-gdt",
+      kind: "tool",
+      moduleId: "reference-wiki",
+      route: "/reference-wiki?tab=gdt",
+      code: "GD&T",
+      order: 73,
+      title: {
+        fa: "راهنمای تصویری ۱۴ نماد GD&T (SVG)",
+        en: "14 GD&T Symbols Visual Cheatsheet (SVG)",
+      },
+      subtitle: {
+        fa: "ASME Y14.5-2018 و ISO 1101 + کادر کنترل مشخصه (FCF)",
+        en: "ASME Y14.5-2018 & ISO 1101 + Feature Control Frame anatomy",
+      },
+      keywords: ["GD&T", "flatness", "runout", "perpendicularity", "MMC", "LMC", "تختی", "لنگی"],
+      standardRef: standards[1],
+    },
+    {
+      id: "tool-wiki-ndt",
+      kind: "tool",
+      moduleId: "reference-wiki",
+      route: "/reference-wiki?tab=ndt",
+      code: "ISO9712",
+      order: 74,
+      title: {
+        fa: "مقایسه ۶ روش آزمون غیرمخرب NDT",
+        en: "6-Method NDT Comparison Matrix (ISO 9712)",
+      },
+      subtitle: {
+        fa: "VT, PT, MT, UT (PAUT/TOFD), RT, ET و سطوح ۱ تا ۳",
+        en: "VT, PT, MT, UT (PAUT/TOFD), RT, ET & Levels 1–3",
+      },
+      keywords: ["NDT", "ultrasonic", "radiography", "penetrant", "ISO 9712", "آزمون غیرمخرب"],
+      standardRef: standards[3],
+    },
+    {
+      id: "tool-wiki-workshop",
+      kind: "tool",
+      moduleId: "reference-wiki",
+      route: "/reference-wiki?tab=workshop",
+      code: "TAP",
+      order: 75,
+      title: {
+        fa: "جدول و محاسبه‌گر مته قلاویز و سوراخ آزاد",
+        en: "Tap Drill & Clearance Hole Reference",
+      },
+      subtitle: {
+        fa: 'متریک (M3–M36) و اینچی UNC (#6–1") + محاسبه‌گر درصد رزوه',
+        en: 'Metric (M3–M36) & UNC (#6–1") + custom thread-% solver',
+      },
+      keywords: ["tap drill", "clearance hole", "M10 tap", "مته قلاویز"],
+      standardRef: standards[4],
+    },
+  ];
+}

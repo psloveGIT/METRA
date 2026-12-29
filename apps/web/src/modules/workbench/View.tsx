@@ -22,6 +22,9 @@ import { PdfExportTab } from "./pdf/PdfExportTab";
 const VALID_TABS: readonly WorkbenchTabId[] = ["projects", "pdf", "bookmarks", "backup"];
 
 function parseTab(raw: string | null): WorkbenchTabId {
+  if (raw === "export") {
+    return "pdf";
+  }
   if (raw && (VALID_TABS as readonly string[]).includes(raw)) {
     return raw as WorkbenchTabId;
   }
@@ -46,7 +49,9 @@ export default function WorkbenchModuleView() {
   useEffect(() => {
     const params = new URLSearchParams(search);
     const tab = params.get("tab");
-    if (tab && (VALID_TABS as readonly string[]).includes(tab)) {
+    if (tab === "export") {
+      setActiveTab("pdf");
+    } else if (tab && (VALID_TABS as readonly string[]).includes(tab)) {
       setActiveTab(tab as WorkbenchTabId);
     }
     const prj = params.get("project");

@@ -211,6 +211,7 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
     expect(monoPersianViolations).toEqual([]);
 
     // Verify UnitInput removes font-mono when Persian digits are entered and restores it for ASCII
+    await page.getByTestId("dash-verification-toggle").click();
     const operandA = page.getByRole("textbox", { name: /عملوند اول|Operand A/ });
     await operandA.fill("۱۲٫۵");
     const persianInputFont = await operandA.evaluate(
@@ -294,6 +295,9 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
     await expect(page.getByText("404")).toBeVisible();
     await page.getByRole("button", { name: /بازگشت به داشبورد|Back to Dashboard/ }).click();
     await expect(page).toHaveURL(/#\/$/);
+
+    // Expand lazy Metrological Verification Panel before interacting with STD-REF table
+    await page.getByTestId("dash-verification-toggle").click();
 
     // Filter table by exact constant value
     const tableSearch = page.getByRole("searchbox");
@@ -404,7 +408,18 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("./");
 
+    const ensureVerificationExpanded = async () => {
+      const toggle = page.getByTestId("dash-verification-toggle");
+      const expanded = await toggle.getAttribute("aria-expanded");
+      if (expanded !== "true") {
+        await toggle.click();
+      }
+      await expect(page.getByTestId("dataset-tab-switcher")).toBeVisible();
+    };
+
     const assertMobileDashboardMetrics = async () => {
+      await ensureVerificationExpanded();
+
       const headingWidths = await page.evaluate(() =>
         Array.from(document.querySelectorAll<HTMLElement>("[data-surface-card-heading]")).map(
           (el) => el.getBoundingClientRect().width,
@@ -425,34 +440,29 @@ test.describe("METRA Phase 0 — Zero-CDN, 4 Styles, BiDi, PWA & Mobile E2E", ()
         expect(height).toBeLessThanOrEqual(32);
       }
 
-      const switcherMetrics = await page.evaluate(() => {
+      // Verify the 4 signature visual style buttons render cleanly inside DisplayControlsDrawer on 390px mobile
+      await page.getByTestId("display-controls-trigger").click();
+      await expect(page.getByTestId("style-option-swiss-precision")).toBeVisible();
+      const drawerStyleMetrics = await page.evaluate(() => {
         const buttons = Array.from(
-          document.querySelectorAll<HTMLButtonElement>(
-            '[data-testid="live-style-switcher"] button',
-          ),
+          document.querySelectorAll<HTMLButtonElement>('[data-testid^="style-option-"]'),
         );
         return buttons.map((btn) => {
           const rect = btn.getBoundingClientRect();
-          const labelSpan = btn.querySelector<HTMLElement>("span");
           return {
-            top: Math.round(rect.top),
-            left: Math.round(rect.left),
-            scrollWidth: labelSpan ? labelSpan.scrollWidth : 0,
-            clientWidth: labelSpan ? labelSpan.clientWidth : 0,
-            textOverflow: labelSpan ? window.getComputedStyle(labelSpan).textOverflow : "",
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            scrollWidth: btn.scrollWidth,
+            clientWidth: btn.clientWidth,
           };
         });
       });
-
-      expect(switcherMetrics).toHaveLength(4);
-      const distinctTops = new Set(switcherMetrics.map((m) => Math.round(m.top / 4)));
-      const distinctLefts = new Set(switcherMetrics.map((m) => Math.round(m.left / 4)));
-      expect(distinctTops.size).toBe(2);
-      expect(distinctLefts.size).toBe(2);
-      for (const m of switcherMetrics) {
+      expect(drawerStyleMetrics).toHaveLength(4);
+      for (const m of drawerStyleMetrics) {
+        expect(m.width).toBeGreaterThan(100);
         expect(m.scrollWidth).toBeLessThanOrEqual(m.clientWidth + 1);
-        expect(m.textOverflow).not.toBe("ellipsis");
       }
+      await page.keyboard.press("Escape");
 
       const tabCount = await page.locator('[data-testid="dataset-tab-switcher"] button').count();
       expect(tabCount).toBe(3);

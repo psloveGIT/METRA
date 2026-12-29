@@ -19,7 +19,7 @@ export const AI_COPY = {
     settings: { fa: "تنظیمات و تست اتصال", en: "Settings & Ping" },
   },
   status: {
-    offline: { fa: "آفلاین — ۹ ماژول فعال است", en: "Offline — 9 modules active" },
+    offline: { fa: "آفلاین — ۱۰ ماژول فعال است", en: "Offline — 10 modules active" },
     noKey: { fa: "نیاز به تنظیم کلید API", en: "API key required" },
     ready: { fa: "آماده اتصال", en: "Ready" },
   },

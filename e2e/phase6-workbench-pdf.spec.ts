@@ -74,7 +74,7 @@ async function assertNoNestedBackdropBlur(page: Page): Promise<void> {
 }
 
 test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v4 & Offline PWA", () => {
-  test("shows 10/10 active modules, METRA-v1.0 badge, persists snapshots/bookmarks, and passes 4 styles + Outdoor", async ({
+  test("shows 10/10 active modules, METRA v2.0 badge, persists snapshots/bookmarks, and passes 4 styles + Outdoor", async ({
     page,
     baseURL,
   }) => {
@@ -96,7 +96,7 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
 
     await page.goto("./");
     await expect(page.getByText(/10\/10|۱۰\/۱۰/).first()).toBeVisible();
-    await expect(page.getByText("METRA-v1.0").first()).toBeVisible();
+    await expect(page.getByText("METRA v2.0").first()).toBeVisible();
 
     // Save calculation snapshot from MOD-01 Converter into a new project
     await page.goto("./#/converter");
@@ -208,8 +208,8 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
     await expect(preview).toBeVisible();
     await expect(preview).toHaveAttribute("dir", "rtl");
     await expect(preview).toContainText("چندرشته‌ای");
-    // QA-30 & QA-32: Distinct bordered sub-cards & aligned METRA v1.0 header
-    await expect(preview.getByText("METRA v1.0").first()).toBeVisible();
+    // QA-30 & QA-32: Distinct bordered sub-cards & aligned METRA v2.0 header
+    await expect(preview.getByText("METRA v2.0").first()).toBeVisible();
     await expect(preview.locator("div.border-slate-200").first()).toBeVisible();
     await expect(preview.locator("div.border-blue-200\\/80").first()).toBeVisible();
     // QA-33: Report option checkboxes stay on a single row on desktop
@@ -322,7 +322,7 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
       ["workbench", "MOD-08"],
       ["pdf", "ISO 7200"],
       ["bookmark", "BOOKMARK|MOD-08"],
-      ["backup", "DEXIE v4"],
+      ["backup", "DEXIE v5"],
       ["23224 CC/W33", "23224"],
       ["32010 X", "32010"],
       ["25 bar to psi", "362.59"],

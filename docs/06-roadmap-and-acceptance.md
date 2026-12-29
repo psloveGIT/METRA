@@ -110,3 +110,26 @@ Every phase ends with:
 **Acceptance Criteria (FINAL ACCEPTANCE):**
 - Clean RTL Persian and LTR English PDF calculation sheet output with self-hosted typography covering all 8 engineering modules (`MOD-01`–`MOD-07` + `MOD-09`).
 - Full offline airplane-mode test passes on mobile and desktop with all 6 `metra-checks` gates green.
+
+---
+
+## METRA v2.0 Milestones (Phases 7A–7D)
+
+### Phase 7A — Bilingual Engineering AI Copilot (`Alt+A`)
+- Locked GapGPT multi-route adapter with Iran fallback (`api.gapgpt.app/v1` → `api.gapgpt.ir/v1`), strict BYOK privacy (zero hardcoded keys, excluded from `MOD-08` backups), zero external requests until explicit user action.
+- Nameplate Vision-to-Calculator extraction with deterministic NIST SP 811 SI overrides, 16 kHz mono PCM-16 WAV voice STT (`gapgpt/whisper-1` + Web Speech fallback), safe zero-dependency Markdown/table/equation renderer, and non-destructive `MOD-08` formal summary writer with Undo.
+
+### Phase 7B — 213 Official RAL Classic, SVG Charts, CAD Schematics & `MOD-08 Pro`
+- Full **213 official `RAL Classic` shades** (`RAL 1000`–`RAL 9023`) across 9 series in lazy `@metra/standards-data/coatings`.
+- 3 interactive SVG engineering charts (`PumpSystemCurveSvg`, `HydraulicsCurveSvg`, `DewPointEnvelopeSvg`) and 11 CAD part schematics adapting across all 4 visual styles and Outdoor AAA 2px.
+- `MOD-08 Pro`: custom company logo, offline `.xlsx`/`.csv` exporters, 4 project templates, revision control & sheet freeze, serverless ISO/IEC 18004 offline QR sharing, global unit system profile (`Metric-Bar`, `Pure SI`, `US Imperial`), and iOS standalone safe-area fixed header + PWA install modal.
+
+### Phase 7C — `MOD-10` Process Piping, Pressure Testing & Thermal Insulation (`10/10 active`)
+- Lazy `@metra/standards-data/process-piping` (`ASME B31.3-2022 Table A-1` reconciled 12 grades + `ASTM C680-19` / `C1055-20` 6 insulation curves & 5 jacketings).
+- 40-digit solvers (`b313-thickness`, `b313-pressure-test`, `astm-c680-insulation`), `API RP 14E` erosional velocity guardrail, `InsulatedPipeSectionSvg`, and 4-stage cross-module URL pipelines (`MOD-10 → MOD-03 → MOD-09 → MOD-05 → MOD-08`).
+
+### Phase 7D — Production `METRA v2.0` Hub, Entry Bundle Headroom (`A-01`) & Release Candidate (`v2.0.0`)
+- Bump all workspace packages to `2.0.0` and unify all user-facing branding to `METRA v2.0`.
+- Transform `DashboardView.tsx` into the action-oriented Production Hub (Command Hero with `Ctrl+K`/`Alt+A`/`MOD-08`, 4 live KPIs, Active Project Quick-Resume, Pinned Bookmarks / Starter Workflows, symmetric `2×5` 10-module grid).
+- Lazy-split `STD-REF` & `DEC-40` into `MetrologicalVerificationPanel.tsx` (zero eager `@metra/standards-data` in `DashboardView.tsx`) bringing entry `index.js` down to **`<= 100.00 kB raw / <= 31.00 kB gz`**.
+- Full 10-module + Dashboard Playwright sweep at `390×844` (Mobile) and `768×1024` (Tablet) and final `v2.0.0` documentation.

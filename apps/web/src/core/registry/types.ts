@@ -22,6 +22,7 @@ export interface MetraModuleManifest {
   readonly route: string;
   readonly standards: readonly AnyStandardReference[];
   readonly getSearchEntries: () => readonly SearchEntry[];
+  readonly loadSearchEntries?: () => Promise<readonly SearchEntry[]>;
   readonly resolveCommand?: (
     query: string,
     locale: Locale,

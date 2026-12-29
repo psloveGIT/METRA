@@ -17,7 +17,7 @@ export async function exportCalculationSheetPdf(
     title: `${docNo} — ${opts.project.title}`,
     author: opts.project.engineer || "METRA User",
     subject: `ISO 7200 Calculation Sheet (${opts.language.toUpperCase()})`,
-    creator: "METRA v1.0",
+    creator: "METRA v2.0",
     producer: "METRA Offline ISO 7200 PDF Engine",
   });
 

@@ -76,7 +76,7 @@ export async function resolveQuickWorkbench(rawQuery: string): Promise<SearchEnt
       kind: "tool",
       moduleId: "workbench",
       route: "/workbench?tab=backup",
-      code: "DEXIE v4",
+      code: "DEXIE v5",
       order: -6,
       title: { fa: "پشتیبان‌گیری JSON و داده‌های آفلاین", en: "Offline JSON Backup & Restore" },
       subtitle: {

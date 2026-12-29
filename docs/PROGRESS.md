@@ -1,4 +1,4 @@
-# METRA v1.0 — Implementation Progress Tracker
+# METRA v2.0 — Implementation Progress Tracker
 
 **Repository:** `psloveGIT/METRA` | **Workspace:** `C:\Users\Arash\Projects\METRA-v1` | **Orchestrator:** Gemini 4 Neon Extra High
 
@@ -15,6 +15,7 @@
 | **Phase 7A** | Bilingual Engineering AI Copilot (GapGPT Architecture, Nameplate Vision, Voice STT & `MOD-08` Writer) | `APPROVED / COMPLETE (m-07, A-03, A-04 closed)` | 6/6 PASSED (0 errors / 0 warnings) | Passed / Closed (`APPROVED FOR PHASE 7B`) | Closed (2026-12-27) |
 | **Phase 7B** | Complete 213 RAL Classic, 3 Interactive SVG Charts, 11 CAD Part Schematics, `MOD-08 Pro`, Offline QR & Unit Profiles | `APPROVED / COMPLETE (A-05 closed)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (`APPROVED FOR PHASE 7C`) | Signed Off (2026-12-28) |
 | **Phase 7C** | Process Piping, Hydrotest & Insulation (`process-piping` / `MOD-10` — `ASME B31.3` / `ASTM C680` / `C1055`), `API RP 14E` & 4-Stage Pipelines (`10/10 active`) | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (`APPROVED FOR PHASE 7D`) | Signed Off (2026-12-29) |
+| **Phase 7D** | Production `METRA v2.0` Dashboard Hub, Entry Bundle Headroom (`A-01`), 10-Module Mobile/Tablet Sweep & `v2.0.0` Release Candidate | `APPROVED / COMPLETE — METRA v2.0.0 RELEASED` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings / 0 infos) | Passed / Closed (`APPROVED FOR v2.0.0 RELEASE`) | Signed Off — v2.0.0 Release (2026-12-29) |
 
 ---
 
@@ -680,3 +681,52 @@
     - `test` (Vitest): **PASSED** (`2482 ms`, **`36/36` files, `187/187` tests** in `1.94 s`).
     - `build` (local `/` restored): **PASSED** (`5221 ms`, Vite `1.00 s`; `index-BasumArC.js`: **`107.90 kB` raw / `32.87 kB` gz**; **`73` unique SW precache entries (`2588.56 KiB`)**).
     - `test:e2e` (Playwright): **PASSED** (`29320 ms`, **`44/44` specs** in `28.6 s`).
+
+---
+
+## Phase 7D Verification Notes (`METRA v2.0` Production Hub, `A-01` Headroom & `v2.0.0` RC)
+- **2026-12-29 (`READY FOR FINAL v2.0.0 RELEASE AUDIT` — STOP POINT 7D):**
+  - **Version Bump & Unified `METRA v2.0` Branding:** Updated `"version": "2.0.0"` in root `package.json`, `apps/web/package.json`, `packages/engineering-core/package.json`, and `packages/standards-data/package.json`; replaced all remaining user-facing `METRA-v1.0` / `METRA v1.0` / `نسخه ۱.۰` and stale `9 modules` / `72 RAL` / `DEXIE v4` copy across `AppShell.tsx`, `DashboardView.tsx`, `translations.ts`, `core/ai/copy.ts`, `core/ai/gapgptClient.ts`, `vite.config.ts`, `index.html`, `coatings/index.ts` & `searchEntries.ts`, `workbench/searchEntries.ts`, and `MOD-08` PDF generators (`CalculationSheetDocument.tsx`, `canvasRenderer.ts`, `exportPdf.ts`, `pdfPackager.ts`). Added `?tab=export` alias in `workbench/View.tsx`.
+  - **Production `METRA v2.0` Hub (`DashboardView.tsx`):** Replaced Phase-0 demo showcase + inline 4-style switcher with Command Header (`METRA v2.0`, `10/10` active LED, 3 quick actions: `Ctrl+K`, `Alt+A`, `MOD-08`), dynamic 4-KPI summary row (active modules, verified standards across 10 domains, active project sheets, `0` external requests), Live Workspace Continuity strip (`dash-active-project-card` + `dash-bookmarks-strip` with 4 starter workflows), symmetric `2×5` 10-module grid, and collapsed-by-default lazy `MetrologicalVerificationPanel.tsx` (`dash-verification-toggle`).
+  - **`A-01` Entry Bundle Headroom Restored (`-26.49 kB` raw / `-8.93 kB` gz):**
+    - Extracted `STD-REF` & `DEC-40` into lazy `apps/web/src/core/shell/MetrologicalVerificationPanel.tsx` (`7.49 kB` raw / `2.32 kB` gz).
+    - Extracted `SEARCH_ENTRIES` from all 10 `modules/*/index.ts` manifests into lazy `modules/*/searchEntries.ts` loaded on demand via `loadAllModuleSearchEntries()` in `AppShell.tsx` (with instant frame-0 module entries from `MODULE_REGISTRY`).
+    - Removed eager `@metra/standards-data` imports from `modules/converter/index.ts` (inlined `BIPM_SI_9TH` & `NIST_SP_811` verbatim via `defineStandardRef`) so ZERO eager entry files touch `@metra/standards-data`.
+    - Extended `apps/web/src/core/registry/isolation.test.ts` to guard `MetrologicalVerificationPanel`, `searchEntries`, and zero eager `@metra/standards-data` imports in `DashboardView.tsx`.
+    - Result: Entry `index.js` dropped from **`107.90 kB` raw / `32.87 kB` gz** → **`81.41 kB` raw / `23.94 kB` gz** (**`18.59 kB` raw / `7.06 kB` gz headroom below `<= 100.00 kB / <= 31.00 kB gz`!**); `src-BJ2iPPvV.js`: **`8.60 kB` / `3.71 kB` gz**; **0** eager lazy-chunk `<link rel="modulepreload">` tags in `dist/index.html`.
+  - **Documentation & E2E Release Suite:** Updated `README.md` and `docs/06-roadmap-and-acceptance.md` for `v2.0.0`. Updated `e2e/phase0.spec.ts` (expand `dash-verification-toggle`, verify 4 style options inside `DisplayControlsDrawer` on `390×844`), `e2e/standards-upgrade.spec.ts`, and `e2e/phase6-workbench-pdf.spec.ts` (`METRA v2.0`). Added `e2e/phase7d-v2-release.spec.ts` covering Production Hub, lazy panel expand, EN zero-leak, 4 styles + Outdoor AAA, and full 11-route (`Dashboard + MOD-01..MOD-10`) sweep at BOTH `390×844` (Mobile) and `768×1024` (Tablet).
+  - **Fresh 7-Gate Metrics (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`/METRA/`): **PASSED** (`4651 ms`, Vite `900 ms`; `index-DLs34s49.js`: **`81.41 kB` raw / `23.94 kB` gz**; `src-BJ2iPPvV.js`: **`8.60 kB` / `3.71 kB` gz**; `MetrologicalVerificationPanel-DqaLUTmk.js`: **`7.49 kB` / `2.32 kB` gz**; **`87` unique SW precache entries (`2603.47 KiB`, `0` duplicates)**; `0` eager lazy-chunk preloads; `/METRA/` verified in `dist/index.html`, `dist/manifest.webmanifest`, `dist/sw.js`).
+    - `guard:sources`: **PASSED** (`253 ms`, **`339` files scanned**).
+    - `check` (Biome): **PASSED** (`376 ms`, **`371` files checked in `160 ms`**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`18302 ms`, strict `tsc --noEmit` across all workspaces + `tsconfig.node.json` + `tsconfig.test.json`).
+    - `test` (Vitest): **PASSED** (`2622 ms`, **`36/36` files, `188/188` tests** in `2.07 s`).
+    - `build` (local `/` restored): **PASSED** (`4694 ms`, Vite `933 ms`; `index-BlaV-HM5.js`: **`81.41 kB` raw / `23.94 kB` gz**; **`87` unique SW precache entries (`2603.30 KiB`)**).
+    - `test:e2e` (Playwright): **PASSED** (`30703 ms`, **`47/47` specs** in `30.0 s`).
+  - **2026-12-29 (Final v2.0.0 Pre-Release Remediation Pass — `M-01`, `M-02`, `m-01`, `m-02`, `A-02`, `A-03` Closed):**
+    - **`M-01` (`DashboardView.tsx`, `electrical/View.tsx`):** Fixed `IEC 60364` starter workflow link `/electrical?tab=cable` → `/electrical?tab=cables`, and added defensive `"cable"` → `"cables"` alias in both `parseTabParam` and the `search` `useEffect` in `MOD-05`.
+    - **`M-02` (`gapgptClient.ts`, `ai.test.ts`):** Added `"/process-piping"` to `ALLOWED_MODULE_PREFIXES` and updated the Copilot system prompt route list to advertise all 10 modules (including `MOD-10` ASME B31.3 / §345 / ASTM C680); locked unit test confirming `/process-piping?tab=thickness` & `?tab=insulation` accepted and `/evil-path` rejected.
+    - **`m-01` (`moduleRegistry.ts`, `AppShell.tsx`):** Hardened `loadAllModuleSearchEntries()` with `hadRejection` tracking, per-module fallback synthesis (`buildFallbackModuleEntry`), and `areAllModuleSearchEntriesCached()` so transient chunk-load failures never cache empty/partial results permanently or wipe `Ctrl+K` fallback entries; `AppShell` retries on next open until complete without overwriting non-empty fallback entries with `[]`.
+    - **`m-02` (`quickWorkbench.ts`, `phase6-workbench-pdf.spec.ts`):** Updated residual `code: "DEXIE v4"` → `"DEXIE v5"` in `MOD-08` quick resolver and updated matching E2E assertion.
+    - **`A-02` (`e2e/phase7d-v2-release.spec.ts`):** Verified `IEC 60364` starter chip lands on `#/electrical?tab=cables` with `cbl-method-select` visible, and verified active `MTR-DEMO-01` sample project continuity on `dash-active-project-card` clicking through to `#/workbench?tab=export` (`iso7200-sheet-preview` visible).
+    - **`A-03` (`isolation.test.ts`):** Extended the root `@metra/standards-data` import ban to cover ALL `apps/web/src/modules/*/index.ts` manifests alongside `DashboardView.tsx`.
+    - **Fresh 7-Gate Metrics (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+      - `build:pages` (`/METRA/`): **PASSED** (`4682 ms`, Vite `914 ms`; `index-DSpCNQ8G.js`: **`81.93 kB` raw / `24.16 kB` gz** [headroom `18.07 kB` raw / `6.84 kB` gz]; `src-BJ2iPPvV.js`: **`8.60 kB` / `3.71 kB` gz**; `MetrologicalVerificationPanel-DqaLUTmk.js`: **`7.49 kB` / `2.32 kB` gz**; **`87` unique SW precache entries (`2604.11 KiB`, `0` duplicates, all 10 `searchEntries` + `MetrologicalVerificationPanel`)**; `0` eager lazy-chunk preloads; `/METRA/` paths verified).
+      - `guard:sources`: **PASSED** (`266 ms`, **`339` files scanned**).
+      - `check` (Biome): **PASSED** (`399 ms`, **`371` files checked in `173 ms`**, **0 errors / 0 warnings / 0 infos**).
+      - `typecheck`: **PASSED** (`20000 ms`, strict `tsc --noEmit` across all workspaces + `tsconfig.node.json` + `tsconfig.test.json`).
+      - `test` (Vitest): **PASSED** (`2495 ms`, **`36/36` files, `189/189` tests** in `1.95 s`).
+      - `build` (local `/` restored): **PASSED** (`4576 ms`, Vite `907 ms`; `index-CpXXkvc5.js`: **`81.93 kB` raw / `24.16 kB` gz**; **`87` unique SW precache entries (`2603.94 KiB`)**).
+      - `test:e2e` (Playwright): **PASSED** (`32084 ms`, **`47/47` specs** in `31.4 s`).
+  - **2026-12-29 (`APPROVED / COMPLETE — METRA v2.0.0 RELEASED`):** Final Independent Principal Re-Audit (STOP POINT 7D) passed with verdict **`APPROVED FOR v2.0.0 RELEASE`** (0 BLOCKER / 0 MAJOR / 0 MINOR, 7/7 gates passed: `build:pages` `81.93 kB / 24.16 kB gz`, `87` unique SW precache entries, `guard:sources` 339 files, Biome 371 files 0/0/0, `typecheck` clean, Vitest `36/36` files / `189/189` tests, `build` local `/` restored, Playwright `47/47` specs). Tagged and released as **`v2.0.0`**.
+  - **Exact Owner `cmd.exe` Verification Commands:**
+    ```cmd
+    cd /d C:\Users\Arash\Projects\METRA-v1
+    pnpm run build:pages
+    pnpm run guard:sources
+    pnpm check
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    pnpm test:e2e
+    ```

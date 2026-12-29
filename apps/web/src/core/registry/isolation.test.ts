@@ -143,7 +143,7 @@ describe("Zero-Coupling Module Registry Isolation", () => {
     }
   });
 
-  it("forbids eager static imports of lazy exportXlsx, exportCsv, shareQr & PwaInstallModal modules", () => {
+  it("forbids eager static imports of lazy exportXlsx, exportCsv, shareQr, PwaInstallModal, MetrologicalVerificationPanel & searchEntries modules", () => {
     const staticImportRe = /(?:^|\n)\s*import(?!\s+type\b)[\s\S]*?\bfrom\s+["']([^"']+)["']/g;
     const targets = [
       ...walkSourceFiles(CORE_DIR).filter((f) => !f.endsWith(".test.ts")),
@@ -155,10 +155,31 @@ describe("Zero-Coupling Module Registry Isolation", () => {
       for (const match of content.matchAll(staticImportRe)) {
         const specifier = match[1] ?? "";
         expect(
-          /(?:^|\/)(?:exportXlsx|exportCsv|shareQr|PwaInstallModal|quickProcessPiping)$/.test(
+          /(?:^|\/)(?:exportXlsx|exportCsv|shareQr|PwaInstallModal|quickProcessPiping|MetrologicalVerificationPanel|searchEntries)$/.test(
             specifier,
           ),
           `Eager static import of lazy module "${specifier}" found in ${file}`,
+        ).toBe(false);
+      }
+    }
+  });
+
+  it("keeps DashboardView and all module manifests free of eager @metra/standards-data imports (A-01 / A-03)", () => {
+    const manifestFiles = fs
+      .readdirSync(MODULES_DIR, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => path.join(MODULES_DIR, d.name, "index.ts"))
+      .filter((f) => fs.existsSync(f));
+    const targets = [path.join(CORE_DIR, "shell", "DashboardView.tsx"), ...manifestFiles];
+    const staticImportRe = /(?:^|\n)\s*import(?!\s+type\b)[\s\S]*?\bfrom\s+["']([^"']+)["']/g;
+
+    for (const file of targets) {
+      const content = fs.readFileSync(file, "utf8");
+      for (const match of content.matchAll(staticImportRe)) {
+        const specifier = match[1] ?? "";
+        expect(
+          specifier.startsWith("@metra/standards-data"),
+          `Eager @metra/standards-data import "${specifier}" found in ${file}`,
         ).toBe(false);
       }
     }

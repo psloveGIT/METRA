@@ -145,8 +145,9 @@ test.describe("METRA Standards Expansion & Built-in Help E2E", () => {
   test("lazily displays collapsible StandardBadge help panels across Dashboard, MOD-09, and MOD-04", async ({
     page,
   }) => {
-    // 1. Dashboard CODATA badge
+    // 1. Dashboard CODATA badge (inside lazy Metrological Verification Panel)
     await page.goto("./");
+    await page.getByTestId("dash-verification-toggle").click();
     await page
       .getByRole("button", { name: /CODATA Recommended Values/ })
       .first()

@@ -593,6 +593,23 @@ describe("Phase 7A — METRA Engineering AI (GapGPT Locked Architecture)", () =>
     expect(enBadReq.techDetail).toBe("HTTP 400");
   });
 
+  it("allows MOD-10 /process-piping links in parseCopilotSuggestedLink and rejects unknown paths (M-02)", () => {
+    const b313 = parseCopilotSuggestedLink(
+      'Check ASME B31.3 wall thickness:\n```metra-link\n{"route":"/process-piping?tab=thickness","labelFa":"ضخامت لوله B31.3","labelEn":"B31.3 Wall Thickness"}\n```',
+    );
+    expect(b313.suggestion?.route).toBe("/process-piping?tab=thickness");
+
+    const c680 = parseCopilotSuggestedLink(
+      'Check insulation:\n```metra-link\n{"route":"/process-piping?tab=insulation","labelFa":"عایق حرارتی","labelEn":"Thermal Insulation"}\n```',
+    );
+    expect(c680.suggestion?.route).toBe("/process-piping?tab=insulation");
+
+    const evil = parseCopilotSuggestedLink(
+      'Nope:\n```metra-link\n{"route":"/evil-path?tab=x","labelFa":"x","labelEn":"x"}\n```',
+    );
+    expect(evil.suggestion).toBeNull();
+  });
+
   it("converts stray LaTeX formulas to clean Unicode and parses safe markdown blocks (QA-114)", () => {
     expect(convertLatexToUnicode("S = \\frac{\\sqrt{I^2 \\cdot t}}{k}")).toBe("S = √(I² · t) / k");
     expect(

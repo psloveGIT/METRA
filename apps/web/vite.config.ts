@@ -21,10 +21,10 @@ export default defineConfig({
       includeManifestIcons: false,
       manifest: {
         id: base,
-        name: "METRA — Engineering Reference & Workbench",
+        name: "METRA v2.0 — Engineering Reference & Workbench",
         short_name: "METRA",
         description:
-          "100% offline-first bilingual engineering reference, unit converter, and standards-verified calculation workbench.",
+          "100% offline-first bilingual engineering reference, 10 discipline modules, AI copilot, and ISO 7200 calculation workbench.",
         start_url: base,
         scope: base,
         display: "standalone",

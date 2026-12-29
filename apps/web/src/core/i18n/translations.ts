@@ -56,6 +56,7 @@ export interface TranslationDictionary {
     readonly quickStyleSwitch: BilingualText;
     readonly kpiModules: BilingualText;
     readonly kpiDatasets: BilingualText;
+    readonly kpiProjectSheets: BilingualText;
     readonly kpiStyles: BilingualText;
     readonly kpiExternal: BilingualText;
     readonly moduleGridTitle: BilingualText;
@@ -252,25 +253,26 @@ export const TRANSLATIONS: TranslationDictionary = {
   },
   dashboard: {
     heroEyebrow: {
-      fa: "نسخه ۱.۰ · ۹/۹ ماژول فعال",
-      en: "v1.0 · 9/9 Modules Active",
+      fa: "نسخه ۲.۰ · آماده آفلاین",
+      en: "v2.0 · Offline-Ready",
     },
     heroTitle: {
-      fa: "میزکار مهندسی مبتنی بر استانداردهای معتبر و محاسبات دقیق",
-      en: "Standards-Verified Offline Engineering Workbench",
+      fa: "میزکار مهندسی تولیدی و مرجع استانداردهای معتبر",
+      en: "Production Engineering Hub & Standards Workbench",
     },
     heroDescription: {
-      fa: "معماری پلاگینی بدون وابستگی متقابل، موتور ریاضی Decimal.js، پایگاه‌داده آفلاین Dexie و چهار سبک بصری اختصاصی بدون نیاز به اینترنت یا سرور.",
-      en: "Zero-coupling plugin architecture, deterministic Decimal.js arithmetic, local Dexie persistence, and four signature visual styles running 100% offline.",
+      fa: "۱۰ ماژول تخصصی مستقل، محاسبات دقیق ۴۰ رقمی Decimal.js، دستیار هوش مصنوعی دوزبانه و بایگانی پروژه ISO 7200 — ۱۰۰٪ آفلاین و بدون سرور.",
+      en: "10 isolated discipline modules, 40-digit Decimal.js math, bilingual AI copilot, and ISO 7200 project archiving — 100% offline, zero server.",
     },
     quickStyleSwitch: { fa: "تغییر آنی سبک بصری", en: "Live Style Switcher" },
-    kpiModules: { fa: "ماژول‌های ثبت‌شده", en: "Registered Modules" },
+    kpiModules: { fa: "ماژول‌های فعال", en: "Active Modules" },
     kpiDatasets: { fa: "استاندارد تاییدشده", en: "Verified Standards" },
+    kpiProjectSheets: { fa: "برگه‌های پروژه فعال", en: "Active Project Sheets" },
     kpiStyles: { fa: "سبک‌های بصری", en: "Signature Styles" },
     kpiExternal: { fa: "درخواست خارجی CDN", en: "External Requests" },
     moduleGridTitle: {
-      fa: "شبکه ماژول‌های تخصصی (Zero-Coupling Registry)",
-      en: "Modular Discipline Registry",
+      fa: "دپارتمان‌های مهندسی (Zero-Coupling Registry)",
+      en: "Engineering Discipline Modules",
     },
     moduleGridSubtitle: {
       fa: "هر ماژول به‌صورت ایزوله بارگذاری شده و از طریق رجیستری مرکزی به پوسته متصل می‌شود",

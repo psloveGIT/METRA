@@ -511,7 +511,7 @@ function drawTitleBlock(
   }
 
   if (isCompact) {
-    drawAlignedText(ctx, `METRA v1.0 · ${docNo}`, MARGIN + 78, y0 + 16, CONTENT_W - 280, "left", {
+    drawAlignedText(ctx, `METRA v2.0 · ${docNo}`, MARGIN + 78, y0 + 16, CONTENT_W - 280, "left", {
       weight: 700,
       size: 20,
       code: true,
@@ -550,7 +550,7 @@ function drawTitleBlock(
         ? "Engineering Calculation Sheet · برگه محاسبات مهندسی"
         : "Engineering Calculation Sheet (ISO 7200)";
 
-  drawAlignedText(ctx, "METRA v1.0", MARGIN + 92, y0 + 16, 400, "left", {
+  drawAlignedText(ctx, "METRA v2.0", MARGIN + 92, y0 + 16, 400, "left", {
     weight: 700,
     size: 22,
     color: "#0052CC",
@@ -941,9 +941,9 @@ function drawFooter(
 
   const note = includeDisclaimer
     ? isRtl
-      ? "این گزارش به‌صورت ۱۰۰٪ آفلاین توسط METRA v1.0 تولید شده است؛ پیش از اجرای نهایی مقادیر را با ویرایش اصلی استاندارد تطبیق دهید."
-      : "Generated 100% offline by METRA v1.0. Verify stamped designs against the governing original standard edition."
-    : "METRA v1.0 — Offline ISO 7200 Engineering Workbench";
+      ? "این گزارش به‌صورت ۱۰۰٪ آفلاین توسط METRA v2.0 تولید شده است؛ پیش از اجرای نهایی مقادیر را با ویرایش اصلی استاندارد تطبیق دهید."
+      : "Generated 100% offline by METRA v2.0. Verify stamped designs against the governing original standard edition."
+    : "METRA v2.0 — Offline ISO 7200 Engineering Workbench";
 
   drawAlignedText(ctx, note, MARGIN, fy + 12, CONTENT_W - 150, isRtl ? "right" : "left", {
     weight: 400,

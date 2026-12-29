@@ -94,7 +94,7 @@ export function CalculationSheetDocument({
             )}
             <div className="flex flex-col items-start text-start">
               <div className="font-mono text-sm font-bold tracking-[0.16em] text-blue-700">
-                <bdi dir="ltr">METRA v1.0</bdi>
+                <bdi dir="ltr">METRA v2.0</bdi>
               </div>
               <h2 className="text-base font-bold text-slate-900">
                 {language === "fa"
@@ -468,8 +468,8 @@ export function CalculationSheetDocument({
         <footer className="mt-5 border-t border-slate-300 pt-2.5 text-[10px] leading-relaxed text-slate-500">
           {renderBidiProse(
             isRtl
-              ? "مسئولیت مهندسی: این گزارش به‌صورت ۱۰۰٪ آفلاین توسط METRA v1.0 تولید شده است. پیش از تأیید و مهر نهایی طراحی، تمامی مقادیر را با ویرایش اصلی استانداردهای مرجع مطابقت دهید."
-              : "Engineering Responsibility: Generated 100% offline by METRA v1.0. Verify all stamped design deliverables against the original governing standard editions.",
+              ? "مسئولیت مهندسی: این گزارش به‌صورت ۱۰۰٪ آفلاین توسط METRA v2.0 تولید شده است. پیش از تأیید و مهر نهایی طراحی، تمامی مقادیر را با ویرایش اصلی استانداردهای مرجع مطابقت دهید."
+              : "Engineering Responsibility: Generated 100% offline by METRA v2.0. Verify all stamped design deliverables against the original governing standard editions.",
             isRtl,
           )}
         </footer>

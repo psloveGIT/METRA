@@ -1,8 +1,9 @@
 import { useI18n } from "@core/i18n/useI18n";
 import { usePwaInstall } from "@core/pwa/usePwaInstall";
 import {
-  getAllModuleSearchEntries,
+  areAllModuleSearchEntriesCached,
   getModuleByRoute,
+  loadAllModuleSearchEntries,
   MODULE_REGISTRY,
   resolveModuleCommands,
 } from "@core/registry/moduleRegistry";
@@ -82,8 +83,29 @@ export function AppShell() {
   const [aiInitialTab, setAiInitialTab] = useState<"chat" | "nameplate" | "settings">("chat");
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [installModalMounted, setInstallModalMounted] = useState(false);
+  const [loadedModuleSearchEntries, setLoadedModuleSearchEntries] = useState<
+    readonly SearchEntry[] | null
+  >(null);
+  const searchEntriesCompleteRef = useRef(false);
   const aiOpenRef = useRef(aiOpen);
   aiOpenRef.current = aiOpen;
+
+  useEffect(() => {
+    if (!paletteMounted || !paletteOpen || searchEntriesCompleteRef.current) {
+      return;
+    }
+    let active = true;
+    void loadAllModuleSearchEntries().then((entries) => {
+      if (!active || entries.length === 0) {
+        return;
+      }
+      setLoadedModuleSearchEntries(entries);
+      searchEntriesCompleteRef.current = areAllModuleSearchEntriesCached();
+    });
+    return () => {
+      active = false;
+    };
+  }, [paletteMounted, paletteOpen]);
 
   const handleInstallClick = useCallback(async () => {
     if (canNativePrompt) {
@@ -160,7 +182,20 @@ export function AppShell() {
       return [];
     }
 
-    const moduleEntries = getAllModuleSearchEntries();
+    const moduleEntries: readonly SearchEntry[] =
+      loadedModuleSearchEntries ??
+      MODULE_REGISTRY.map((mod) => ({
+        id: `mod-${mod.id}`,
+        kind: "module" as const,
+        moduleId: mod.id,
+        route: mod.route,
+        code: mod.code,
+        order: mod.phase * 10,
+        title: mod.title,
+        subtitle: mod.subtitle,
+        keywords: [mod.id, mod.code, mod.route],
+        standardRef: mod.standards[0],
+      }));
 
     const styleActions: SearchEntry[] = VALID_STYLES.map((styleId, idx) => ({
       id: `action-style-${styleId}`,
@@ -227,7 +262,7 @@ export function AppShell() {
       ...styleActions,
       ...utilityActions,
     ];
-  }, [paletteMounted, dict]);
+  }, [paletteMounted, loadedModuleSearchEntries, dict]);
 
   const handleExecuteSearchEntry = useCallback(
     (entry: SearchEntry) => {
@@ -617,7 +652,7 @@ export function AppShell() {
               <span className="leading-relaxed">
                 {renderBidiProse(t(dict.footer.architecture), isRtl)}
               </span>
-              <TechValue className="shrink-0 text-[11px] text-ink-subtle">METRA v1.0</TechValue>
+              <TechValue className="shrink-0 text-[11px] text-ink-subtle">METRA v2.0</TechValue>
             </div>
           </footer>
         </div>

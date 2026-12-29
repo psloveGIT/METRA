@@ -72,6 +72,9 @@ const HEADER_STANDARDS = [
 ] as const;
 
 function parseTabParam(raw: string | null): ElectricalTabId {
+  if (raw === "cable") {
+    return "cables";
+  }
   if (raw && (VALID_TABS as readonly string[]).includes(raw)) {
     return raw as ElectricalTabId;
   }
@@ -175,8 +178,9 @@ export default function ElectricalView() {
 
     const params = new URLSearchParams(search);
     const tab = params.get("tab");
-    if (tab && (VALID_TABS as readonly string[]).includes(tab)) {
-      setActiveTab(tab as ElectricalTabId);
+    const normalizedTab = tab === "cable" ? "cables" : tab;
+    if (normalizedTab && (VALID_TABS as readonly string[]).includes(normalizedTab)) {
+      setActiveTab(normalizedTab as ElectricalTabId);
     }
     const kw = params.get("kw");
     const v = params.get("v");

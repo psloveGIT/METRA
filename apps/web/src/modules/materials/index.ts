@@ -34,70 +34,6 @@ const STANDARDS = [
   }),
 ] as const;
 
-const SEARCH_ENTRIES: readonly SearchEntry[] = [
-  {
-    id: "mod-materials",
-    kind: "module",
-    moduleId: "materials",
-    route: "/materials",
-    code: "MOD-02",
-    order: 20,
-    title: { fa: "مواد، متالورژی و پلیمرها", en: "Materials, Metallurgy & Polymers" },
-    subtitle: {
-      fa: "ASTM / UNS / EN / DIN / JIS / ISIRI",
-      en: "ASTM / UNS / EN / DIN / JIS / ISIRI",
-    },
-    keywords: [
-      "materials",
-      "steel",
-      "316L",
-      "2205",
-      "2507",
-      "P91",
-      "A106",
-      "X65",
-      "hardness",
-      "polymer",
-      "متالورژی",
-      "فولاد",
-      "استیل",
-      "سختی",
-      "پلیمر",
-    ],
-    standardRef: STANDARDS[0],
-  },
-  {
-    id: "tool-materials-hardness",
-    kind: "tool",
-    moduleId: "materials",
-    route: "/materials?tab=hardness",
-    code: "E140",
-    order: 21,
-    title: { fa: "تبدیل سختی ASTM E140", en: "ASTM E140 Hardness Converter" },
-    subtitle: {
-      fa: "HRC / HRB / HBW / HV / UTS (جداول ۱، ۱B، ۲ و ۳)",
-      en: "HRC / HRB / HBW / HV / UTS (Tables 1, 1B, 2 & 3)",
-    },
-    keywords: ["hardness", "HRC", "HRB", "HBW", "HV", "Brinell", "Vickers", "Rockwell", "سختی"],
-    standardRef: STANDARDS[1],
-  },
-  {
-    id: "tool-materials-pren",
-    kind: "tool",
-    moduleId: "materials",
-    route: "/materials?tab=calculators",
-    code: "PREN",
-    order: 22,
-    title: { fa: "محاسبه‌گر PREN و معادل کربن", en: "PREN & Carbon Equivalent Calculators" },
-    subtitle: {
-      fa: "PREN / PREN_W و CE_IIW / Pcm برای جوش‌پذیری و خوردگی",
-      en: "PREN / PREN_W & CE_IIW / Pcm weldability calculators",
-    },
-    keywords: ["PREN", "CE_IIW", "Pcm", "weldability", "pitting", "جوش‌پذیری", "خوردگی"],
-    standardRef: STANDARDS[3],
-  },
-];
-
 const MATERIALS_QUICK_TRIGGER_RE =
   /(?:\b(?:hrc|hrb|hbw|hb|hv|astm|uns|din|jis|isiri|api|aisi|duplex|inconel|monel|hastelloy|ptfe|peek|hdpe|pvc-?u?|cpvc|epdm|nbr|fkm|viton|delrin|nylon|st37(?:-2)?|st52(?:-3)?|a36|a106\s*(?:gr\.?\s*)?b?|a516(?:[-\s]*70)?|a193(?:\s*(?:gr\.?\s*)?b7)?|a194(?:\s*(?:gr\.?\s*)?2h)?|gr\.?\s*2h|x52|x65|p11|p22|p91|t11|t22|t91|s235(?:jr)?|s355(?:jr)?|tp\d{3}[a-z]?|304l?|316l?|321|310s?|410|430|2205|2507|6061(?:-t6)?|5083(?:-h\d+)?|7075(?:-t6)?|c11000|c36000|c-?276|ti-?6al(?:-?4v)?|grade\s*[25])\b|\b(?:en\s*10\d{3}|en\s*485|en\s*aw)\b|\b1\.\d{4}\b|\b2\.\d{4}\b|\b3\.\d{4}\b|\b[snkr]\d{5}\b|۳۱۶|۳۰۴|پلیمر|استیل|وایتون|تفلون)/i;
 
@@ -124,7 +60,8 @@ export const materialsModule: MetraModuleManifest = {
   icon: Layers,
   route: "/materials",
   standards: STANDARDS,
-  getSearchEntries: () => SEARCH_ENTRIES,
+  getSearchEntries: () => [],
+  loadSearchEntries: () => import("./searchEntries").then((m) => m.buildSearchEntries(STANDARDS)),
   resolveCommand: async (query: string, locale: Locale): Promise<readonly SearchEntry[]> => {
     if (!MATERIALS_QUICK_TRIGGER_RE.test(query)) {
       return [];
