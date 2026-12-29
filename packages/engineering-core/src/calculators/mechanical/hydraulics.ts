@@ -43,6 +43,19 @@ export const VALVE_CV_STANDARD_REF = defineStandardRef({
   verifiedByTest: true,
 });
 
+export const API_RP_14E_STANDARD_REF = defineStandardRef({
+  standard: "API RP 14E",
+  edition: "5th Ed. (R2013)",
+  publisher: "API",
+  clause: "Section 2.5 — Erosional Velocity",
+  clauseFa: "بخش 2.5 — سرعت فرسایشی خطوط فرآیندی",
+  notes:
+    "Empirical erosional velocity limit v_e = C / √ρ (ft/s with lb/ft³, converted exactly to SI m/s with kg/m³). Default C = 100 for continuous solids-free service.",
+  notesFa:
+    "حد تجربی سرعت فرسایشی خطوط لوله v_e = C / √ρ (تبدیل دقیق NIST به واحدهای SI). مقدار پیش‌فرض C = 100 برای سرویس پیوسته بدون ذرات جامد.",
+  verifiedByTest: true,
+});
+
 const STANDARD_GRAVITY = dec("9.80665");
 const PI_DEC = dec("-1").acos();
 /** Exact US gal (m³) per BIPM/NIST SP 811: 231 in³ × (0.0254 m/in)³. */
@@ -355,6 +368,63 @@ export function calculateValveCvKv(input: ValveCvKvInput): ValveCvKvOutput {
       trimTrailingZeros: false,
     }),
     deltaPPsiFormatted: formatEngineering(deltaPPsi, {
+      decimalPlaces: 2,
+      trimTrailingZeros: false,
+    }),
+  };
+}
+
+export type ErosionalVelocityField = "densityKgM3" | "cFactorUs";
+
+export interface ErosionalVelocityResult {
+  readonly ok: true;
+  readonly erosionalVelocityMs: Decimal;
+  readonly erosionalVelocityFtS: Decimal;
+  readonly cFactorUs: Decimal;
+  readonly cFactorSi: Decimal;
+  readonly erosionalVelocityFormatted: string;
+  readonly erosionalVelocityFtSFormatted: string;
+}
+
+export interface ErosionalVelocityFailure {
+  readonly ok: false;
+  readonly error: "invalid-number" | "must-be-positive";
+  readonly field: ErosionalVelocityField;
+}
+
+export type ErosionalVelocityOutput = ErosionalVelocityResult | ErosionalVelocityFailure;
+
+/** Exact NIST SP 811 conversion constants for API RP 14E: v_e (ft/s) = C / √ρ (lb/ft³). */
+const FT_TO_M_EXACT = dec("0.3048");
+const LB_FT3_TO_KG_M3_EXACT = dec("0.45359237").div(FT_TO_M_EXACT.pow(3));
+
+export function calculateApiRp14eErosionalVelocity(
+  densityKgM3: DecimalInput,
+  cFactorUs: DecimalInput = "100",
+): ErosionalVelocityOutput {
+  const rho = tryDec(densityKgM3);
+  if (!rho) return { ok: false, error: "invalid-number", field: "densityKgM3" };
+  if (rho.lte(0)) return { ok: false, error: "must-be-positive", field: "densityKgM3" };
+
+  const cUs = tryDec(cFactorUs);
+  if (!cUs) return { ok: false, error: "invalid-number", field: "cFactorUs" };
+  if (cUs.lte(0)) return { ok: false, error: "must-be-positive", field: "cFactorUs" };
+
+  const cSi = cUs.times(FT_TO_M_EXACT).times(LB_FT3_TO_KG_M3_EXACT.sqrt());
+  const erosionalVelocityMs = cSi.div(rho.sqrt());
+  const erosionalVelocityFtS = erosionalVelocityMs.div(FT_TO_M_EXACT);
+
+  return {
+    ok: true,
+    erosionalVelocityMs,
+    erosionalVelocityFtS,
+    cFactorUs: cUs,
+    cFactorSi: cSi,
+    erosionalVelocityFormatted: formatEngineering(erosionalVelocityMs, {
+      decimalPlaces: 2,
+      trimTrailingZeros: false,
+    }),
+    erosionalVelocityFtSFormatted: formatEngineering(erosionalVelocityFtS, {
       decimalPlaces: 2,
       trimTrailingZeros: false,
     }),

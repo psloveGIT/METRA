@@ -1,4 +1,5 @@
 import { useI18n } from "@core/i18n/useI18n";
+import { navigateToRoute } from "@core/router/useHashRoute";
 import type { ComparisonCandidate } from "@core/state/ComparisonProvider";
 import {
   EngineeringTable,
@@ -21,6 +22,7 @@ import {
   calculatePumpPower,
 } from "@metra/engineering-core/plant-equipment";
 import { API_610_REF, VALIDATED_API_610_PUMPS } from "@metra/standards-data/plant-equipment";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { PumpSystemCurveSvg } from "./components/PumpSystemCurveSvg";
 import { PLANT_COPY } from "./copy";
@@ -77,6 +79,7 @@ function buildPumpCompareItem(row: Api610PumpTypeEntry): ComparisonCandidate {
 export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabProps) {
   const { t, isRtl } = useI18n();
   const { unitProfile } = useUnitProfile();
+  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
   const [familyFilter, setFamilyFilter] = useState<"ALL" | "OH" | "BB" | "VS">("ALL");
 
   useEffect(() => {
@@ -534,6 +537,30 @@ export function PumpsApi610Tab({ form, onChange, initialQuery }: PumpsApi610TabP
                 size="sm"
               />
             </div>
+            {powerRes?.ok ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="pipeline-mod09-to-mod05"
+                  onClick={() =>
+                    navigateToRoute(
+                      `/electrical?tab=power&kw=${encodeURIComponent(powerRes.shaftPowerKw)}`,
+                    )
+                  }
+                  className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+                >
+                  <span>
+                    {renderBidiProse(
+                      isRtl
+                        ? "ارسال توان شفت به موتور و کابل (MOD-05)"
+                        : "Send Shaft Power to Motor & Cable (MOD-05)",
+                      isRtl,
+                    )}
+                  </span>
+                  <ForwardArrow className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
           </div>
 
           {/* NPSHa */}

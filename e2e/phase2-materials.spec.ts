@@ -263,7 +263,7 @@ test.describe("METRA Phase 2 — MOD-02 Materials, Metallurgy & ASTM E140 E2E", 
     page,
   }) => {
     await page.goto("./");
-    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
+    await expect(page.getByText(/10\/10|۱۰\/۱۰/).first()).toBeVisible();
 
     const dialog = page.getByRole("dialog");
 

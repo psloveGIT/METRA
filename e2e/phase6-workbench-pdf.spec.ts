@@ -74,7 +74,7 @@ async function assertNoNestedBackdropBlur(page: Page): Promise<void> {
 }
 
 test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v4 & Offline PWA", () => {
-  test("shows 9/9 active modules, METRA-v1.0 badge, persists snapshots/bookmarks, and passes 4 styles + Outdoor", async ({
+  test("shows 10/10 active modules, METRA-v1.0 badge, persists snapshots/bookmarks, and passes 4 styles + Outdoor", async ({
     page,
     baseURL,
   }) => {
@@ -95,7 +95,7 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
     });
 
     await page.goto("./");
-    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
+    await expect(page.getByText(/10\/10|۱۰\/۱۰/).first()).toBeVisible();
     await expect(page.getByText("METRA-v1.0").first()).toBeVisible();
 
     // Save calculation snapshot from MOD-01 Converter into a new project
@@ -315,7 +315,7 @@ test.describe("METRA Phase 6 — MOD-08 Project Workbench, ISO 7200 PDF, Dexie v
     });
 
     await page.goto("./");
-    await expect(page.getByText(/9\/9|۹\/۹/).first()).toBeVisible();
+    await expect(page.getByText(/10\/10|۱۰\/۱۰/).first()).toBeVisible();
     const dialog = page.getByRole("dialog");
 
     for (const [query, expected] of [

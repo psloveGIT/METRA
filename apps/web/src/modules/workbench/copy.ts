@@ -20,8 +20,8 @@ export const WORKBENCH_COPY = {
       en: "Project Workbench, Bookmarks & Bilingual PDF Export",
     },
     subtitle: {
-      fa: "ذخیره آفلاین محاسبات تمام ۸ ماژول فنی در Dexie، پشتیبان JSON و گزارش رسمی ISO 7200",
-      en: "Offline Dexie snapshots across all 8 engineering modules, JSON backup & ISO 7200 PDF reports",
+      fa: "ذخیره آفلاین محاسبات تمام ماژول‌های فنی در Dexie، پشتیبان JSON و گزارش رسمی ISO 7200",
+      en: "Offline Dexie snapshots across all engineering modules, JSON backup & ISO 7200 PDF reports",
     },
   },
   tabs: {

@@ -12,7 +12,7 @@ import {
   type ShaftZone,
   type SteamLookupMode,
 } from "@metra/engineering-core/mechanical";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MECHANICAL_COPY, type MechanicalTabId } from "./copy";
 import { type FastenerSystem, FastenersTorqueTab } from "./FastenersTorqueTab";
 import {
@@ -164,15 +164,22 @@ export default function MechanicalView() {
 
   // Hydraulics & Valve Cv/Kv lifted state
   const [hydSubTab, setHydSubTab] = useState<HydraulicSubTab>("darcy");
-  const [darcyForm, setDarcyForm] = useState<DarcyFormState>({
-    flowM3PerH: "50",
-    idMm: "102.26",
-    lengthM: "100",
-    roughnessMm: "0.045",
-    densityKgM3: "998.2",
-    viscosityCp: "1.002",
-    minorLossK: "0",
-    preloadedLabel: "",
+  const [darcyForm, setDarcyForm] = useState<DarcyFormState>(() => {
+    const idParam = params.get("id");
+    const qParam = params.get("q");
+    const labelParam = params.get("label");
+    const isPos = (v: string | null): v is string =>
+      typeof v === "string" && /^\d+(?:\.\d+)?$/.test(v.trim()) && Number(v.trim()) > 0;
+    return {
+      flowM3PerH: isPos(qParam) ? qParam.trim() : "50",
+      idMm: isPos(idParam) ? idParam.trim() : "102.26",
+      lengthM: "100",
+      roughnessMm: "0.045",
+      densityKgM3: "998.2",
+      viscosityCp: "1.002",
+      minorLossK: "0",
+      preloadedLabel: isPos(idParam) && labelParam ? labelParam : "",
+    };
   });
   const [valveForm, setValveForm] = useState<ValveFormState>({
     mode: "cv-kv",
@@ -212,14 +219,36 @@ export default function MechanicalView() {
     () => params.get("profile") ?? "",
   );
 
-  // Sync URL query params when navigated from Ctrl+K quick actions or AI handoffs
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refreshTick re-applies repeated deep-link handoffs
+  const lastAppliedSigRef = useRef<string>(`${search}|${refreshTick}`);
+
+  // Sync URL query params when navigated from Ctrl+K quick actions, AI or cross-module pipelines
   useEffect(() => {
+    const sig = `${search}|${refreshTick}`;
+    if (lastAppliedSigRef.current === sig) return;
+    lastAppliedSigRef.current = sig;
     if (!search) return;
     const p = new URLSearchParams(search);
     const tabParam = p.get("tab");
     if (tabParam && (VALID_TABS as readonly string[]).includes(tabParam)) {
       setActiveTab(tabParam as MechanicalTabId);
+    }
+    if (tabParam === "hydraulics") {
+      const idVal = p.get("id");
+      const qVal = p.get("q");
+      const labelVal = p.get("label");
+      const isPos = (v: string | null): v is string =>
+        typeof v === "string" && /^\d+(?:\.\d+)?$/.test(v.trim()) && Number(v.trim()) > 0;
+      const validId = isPos(idVal) ? idVal.trim() : null;
+      const validQ = isPos(qVal) ? qVal.trim() : null;
+      if (validId || validQ) {
+        setHydSubTab("darcy");
+        setDarcyForm((prev) => ({
+          ...prev,
+          idMm: validId ?? prev.idMm,
+          flowM3PerH: validQ ?? prev.flowM3PerH,
+          preloadedLabel: validId ? (labelVal ?? "") : prev.preloadedLabel,
+        }));
+      }
     }
     const subParam = p.get("sub");
     if (subParam && (VALID_PIPE_SUBS as readonly string[]).includes(subParam)) {

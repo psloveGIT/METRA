@@ -43,6 +43,10 @@
     "./plant-equipment": {
       "types": "./src/datasets/plant-equipment/index.ts",
       "default": "./src/datasets/plant-equipment/index.ts"
+    },
+    "./process-piping": {
+      "types": "./src/datasets/process-piping/index.ts",
+      "default": "./src/datasets/process-piping/index.ts"
     }
   },
   "scripts": {

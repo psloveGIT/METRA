@@ -1,5 +1,7 @@
 import { useI18n } from "@core/i18n/useI18n";
+import { navigateToRoute } from "@core/router/useHashRoute";
 import {
+  MicroLedStatus,
   ReadoutDisplay,
   renderBidiProse,
   SegmentedControl,
@@ -12,7 +14,9 @@ import { useUnitProfile } from "@core/units/UnitProfileProvider";
 import { SaveToProjectButton } from "@core/workbench";
 import { dec, formatEngineering, normalizeNumericInput, tryDec } from "@metra/engineering-core";
 import {
+  API_RP_14E_STANDARD_REF,
   CV_PER_KV,
+  calculateApiRp14eErosionalVelocity,
   calculateDarcyWeisbach,
   calculateValveCvKv,
   DARCY_STANDARD_REF,
@@ -20,6 +24,7 @@ import {
   VALVE_CV_STANDARD_REF,
   type ValveSolveMode,
 } from "@metra/engineering-core/mechanical";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useMemo } from "react";
 import { HydraulicsCurveSvg } from "./components/HydraulicsCurveSvg";
 import { MECHANICAL_COPY } from "./copy";
@@ -64,6 +69,7 @@ export function HydraulicsValveTab({
 }: HydraulicsValveTabProps) {
   const { t, isRtl } = useI18n();
   const { unitProfile } = useUnitProfile();
+  const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
 
   const darcyEmpty =
     darcy.flowM3PerH.trim() === "" ||
@@ -403,6 +409,80 @@ export function HydraulicsValveTab({
               size="sm"
             />
           </div>
+
+          {darcyResult?.ok
+            ? (() => {
+                const erosional = calculateApiRp14eErosionalVelocity(darcy.densityKgM3, "100");
+                const exceedsErosional =
+                  erosional.ok && darcyResult.velocityMs.gt(erosional.erosionalVelocityMs);
+                const nearErosional =
+                  erosional.ok &&
+                  !exceedsErosional &&
+                  darcyResult.velocityMs.gt(erosional.erosionalVelocityMs.times("0.85"));
+                const headForPump = darcyResult.headLossM.gt(0)
+                  ? formatEngineering(darcyResult.headLossM, {
+                      decimalPlaces: 2,
+                      trimTrailingZeros: true,
+                    })
+                  : "1";
+                return (
+                  <div className="mt-3 flex flex-col gap-2.5">
+                    {erosional.ok ? (
+                      <div
+                        data-testid="hyd-erosional-guardrail"
+                        className={`flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] metra-border px-3 py-2 text-xs ${
+                          exceedsErosional
+                            ? "border-status-danger bg-surface-elevated text-status-danger"
+                            : nearErosional
+                              ? "border-status-warn bg-surface-elevated text-status-warn"
+                              : "border-border bg-surface-recessed text-ink"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <MicroLedStatus
+                            status={
+                              exceedsErosional ? "limit" : nearErosional ? "warning" : "nominal"
+                            }
+                          />
+                          <span>
+                            {renderBidiProse(
+                              isRtl
+                                ? `حد سرعت فرسایشی API RP 14E (C = 100): v = ${darcyResult.velocityFormatted} m/s در برابر v_e = ${erosional.erosionalVelocityFormatted} m/s`
+                                : `API RP 14E Erosional Limit (C = 100): v = ${darcyResult.velocityFormatted} m/s vs v_e = ${erosional.erosionalVelocityFormatted} m/s`,
+                              isRtl,
+                            )}
+                          </span>
+                        </div>
+                        <StandardBadge refData={API_RP_14E_STANDARD_REF} compact />
+                      </div>
+                    ) : null}
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        data-testid="pipeline-mod03-to-mod09"
+                        onClick={() =>
+                          navigateToRoute(
+                            `/plant-equipment?tab=pumps&q=${encodeURIComponent(normalizeNumericInput(darcy.flowM3PerH))}&h=${encodeURIComponent(headForPump)}`,
+                          )
+                        }
+                        className="metra-transition metra-control-border border-accent bg-accent text-accent-fg inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+                      >
+                        <span>
+                          {renderBidiProse(
+                            isRtl
+                              ? "ارسال دبی و افت هد اصطکاکی به پمپ (MOD-09)"
+                              : "Send Q & Friction Head to Pump (MOD-09)",
+                            isRtl,
+                          )}
+                        </span>
+                        <ForwardArrow className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()
+            : null}
 
           {darcyResult?.ok && unitProfile !== "metric-bar" ? (
             <div

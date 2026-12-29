@@ -1,5 +1,7 @@
 export {
+  API_RP_14E_STANDARD_REF,
   CV_PER_KV,
+  calculateApiRp14eErosionalVelocity,
   calculateDarcyWeisbach,
   calculateValveCvKv,
   DARCY_STANDARD_REF,
@@ -7,6 +9,10 @@ export {
   type DarcyWeisbachInput,
   type DarcyWeisbachOutput,
   type DarcyWeisbachResult,
+  type ErosionalVelocityFailure,
+  type ErosionalVelocityField,
+  type ErosionalVelocityOutput,
+  type ErosionalVelocityResult,
   type FlowRegime,
   PIPE_ROUGHNESS_PRESETS,
   type PipeRoughnessPreset,

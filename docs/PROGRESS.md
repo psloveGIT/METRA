@@ -14,6 +14,7 @@
 | **Phase 6** | Project Workbench & Bilingual PDF Export (`workbench` / `MOD-08` — all 8 modules) | `APPROVED / COMPLETE — RELEASED v1.0.0 (2026-12-26)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (APPROVED FOR v1.0 RELEASE) | Signed Off — v1.0.0 Release (2026-12-26) |
 | **Phase 7A** | Bilingual Engineering AI Copilot (GapGPT Architecture, Nameplate Vision, Voice STT & `MOD-08` Writer) | `APPROVED / COMPLETE (m-07, A-03, A-04 closed)` | 6/6 PASSED (0 errors / 0 warnings) | Passed / Closed (`APPROVED FOR PHASE 7B`) | Closed (2026-12-27) |
 | **Phase 7B** | Complete 213 RAL Classic, 3 Interactive SVG Charts, 11 CAD Part Schematics, `MOD-08 Pro`, Offline QR & Unit Profiles | `APPROVED / COMPLETE (A-05 closed)` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (`APPROVED FOR PHASE 7C`) | Signed Off (2026-12-28) |
+| **Phase 7C** | Process Piping, Hydrotest & Insulation (`process-piping` / `MOD-10` — `ASME B31.3` / `ASTM C680` / `C1055`), `API RP 14E` & 4-Stage Pipelines (`10/10 active`) | `APPROVED / COMPLETE` | 7/7 PASSED (incl. `build:pages`, 0 errors / 0 warnings) | Passed / Closed (`APPROVED FOR PHASE 7D`) | Signed Off (2026-12-29) |
 
 ---
 
@@ -617,3 +618,65 @@
     pnpm build
     pnpm test:e2e
     ```
+
+---
+
+## Phase 7C Verification Notes (`MOD-10` Process Piping, Pressure Testing, Insulation & 4-Stage Pipelines)
+- **2026-12-29 (`PHASE 7C: READY FOR AUDIT (STOP POINT 7C)` — `10/10 active modules`, Phase 7D untouched):**
+  - **Authoritative Lazy Dataset (`@metra/standards-data/process-piping`, 10th lazy subpath in `LAZY_DATASET_IDS`):**
+    - `b313-materials.ts`: **12 plant/refinery pipe grades** (`ASTM A106 Gr. B`, `ASTM A53 Gr. B`, `API 5L Gr. B`, `API 5L X52`, `API 5L X65`, `ASTM A333 Gr. 6`, `ASTM A312 TP304L`, `ASTM A312 TP316L`, `ASTM A335 P11`, `ASTM A335 P22`, `ASTM A335 P91`, `ASTM A790 UNS S31803`) with pure decimal-string Table A-1 stress-temperature curves, SMYS, Table A-1B quality factors `E`, and Table 304.1.1 `Y` coefficients.
+    - `insulation-materials.ts`: **6 industrial ASTM insulation grades** (`ASTM C547`, `C533`, `C552`, `C591`, `C534`, `C1728`) with verified `k(T_m)` decimal curves + **5 jacketing emissivities** (`ASTM C680` Table 1).
+  - **Deterministic 40-Digit Solvers (`@metra/engineering-core/process-piping` + `API RP 14E` in `@metra/engineering-core/mechanical`):**
+    - `b313-thickness.ts`: `ASME B31.3-2022 §304.1.2` Eq. 3a (`t`, `t_m`, `t_req`, commercial schedule auto-selection, nominal ID, MAWP, `THICK_WALL_LIMIT` & `NO_COMMERCIAL_SCHEDULE` guardrails).
+    - `b313-pressure-test.ts`: `§345.4.2` hydrostatic (`1.5×P×R_R` with `6.5` cap + water static head `Δz`) and `§345.5` pneumatic (`1.1×P` + mandatory stored-energy hazard), hoop stress `σ_h`, `% SMYS` bar, and `0.90·S_y` / `1.00·S_y` guardrails.
+    - `astm-c680-insulation.ts`: Iterative cylindrical heat-transfer solver with exact SI convection factor derived from `ASTM C680` Eq. (17), bare-pipe reference comparison, `ISO 8502-4` dew-point condensation check, `ASTM C1055` `60 °C` burn guardrail, temp-envelope guard, and minimum safe commercial thickness finder.
+    - `hydraulics.ts`: Added `calculateApiRp14eErosionalVelocity()` (`ρ = 998 kg/m³`, `C = 100` → `3.86 m/s`) + `API_RP_14E_STANDARD_REF`.
+    - **Subpath Isolation**: Root `packages/engineering-core/src/index.ts` re-exports **types only** (`export type { ... }`) for `process-piping` (matching the other 7 discipline calculators) so eager `src-*.js` stays at **`8.60 kB` raw / `3.71 kB` gz** (not `26.35 kB`).
+  - **Zero-Coupling `MOD-10` Module (`apps/web/src/modules/process-piping/` — `phase: 7`, `category: "discipline"`):**
+    - Auto-discovered by `moduleRegistry.ts` (`10/10 active`), lazy-loads `@metra/standards-data/mechanical` inside `View.tsx` to reuse `VALIDATED_PIPES` without duplication, includes `B313ThicknessTab.tsx`, `PressureTestTab.tsx`, `InsulationTab.tsx`, live `InsulatedPipeSectionSvg.tsx` CAD cross-section (`.metra-svg-frame`, Outdoor AAA `2px`), non-colliding `quickProcessPiping.ts`, and `MOD-10` context prompt chips in `core/ai/copy.ts`.
+    - Added `"process-piping"` to `WORKBENCH_MODULE_IDS` (`workbench.ts`) and `QUICK_JUMP_LINKS` (`ProjectsTab.tsx`).
+    - Fixed `font-mono` inheritance on Persian `<option>` strings inside `InsulationTab.tsx` (`"سفارشی"`) and `B313ThicknessTab.tsx` loading state.
+  - **4-Stage Cross-Module Pipelines (`MOD-10 → MOD-03 → MOD-09 → MOD-05 → MOD-08`):**
+    - `MOD-10` `pipeline-mod10-to-mod03` → `#/mechanical?tab=hydraulics&id=<nominalId>&label=...` (with `lastAppliedSigRef` route handoff sync in `mechanical/View.tsx` + `API RP 14E` `hyd-erosional-guardrail`).
+    - `MOD-03` `pipeline-mod03-to-mod09` → `#/plant-equipment?tab=pumps&q=<flow>&h=<headLoss>`.
+    - `MOD-09` `pipeline-mod09-to-mod05` → `#/electrical?tab=power&kw=<shaftPowerKw>` → `SaveToProjectButton` into `MOD-08`.
+  - **Fresh Verification Gates (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`/METRA/`): **PASSED** (`4572 ms`, Vite `865 ms`; `index-DSI4Luc3.js`: **`107.90 kB` raw / `32.88 kB` gz** [under `<= 108 kB` / `<= 33 kB`]; `src-BJ2iPPvV.js`: **`8.60 kB` raw / `3.71 kB` gz**; **`73` unique SW precache entries / `2586.22 KiB`**, `0` duplicates; `/METRA/` verified in `dist/index.html`, `manifest.webmanifest`, `sw.js`; **0 eager lazy-chunk preloads**).
+    - `guard:sources`: **PASSED** (`243 ms`, **`328` files scanned**; zero Wikipedia/CDN leaks; `standardRef` clean).
+    - `check` (Biome): **PASSED** (`370 ms`, **`359` files checked in `155 ms`**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`17435 ms`, strict `tsc --noEmit` across all 3 workspaces + `tsconfig.node.json` + `tsconfig.test.json`).
+    - `test` (Vitest): **PASSED** (`2431 ms`, **`36/36` files, `184/184` tests** in `1.90 s`, incl. `packages/engineering-core/src/__tests__/process-piping.test.ts` (8), `packages/standards-data/src/__tests__/process-piping.test.ts` (3), and `isolation.test.ts` 10 lazy dataset subpaths + `quickProcessPiping` guard).
+    - `build` (local `/` restored): **PASSED** (`4530 ms`, Vite `871 ms`; `index-BaomCX-Z.js`: **`107.90 kB` raw / `32.88 kB` gz**; **`73` unique SW precache entries / `2586.05 KiB`**).
+    - `test:e2e` (Playwright): **PASSED** (`29254 ms`, **`44/44` specs** in `28.6 s`: 8 prior specs updated to `10/10` + 3 new `e2e/phase7c-process-piping-pipelines.spec.ts` covering `10/10` auto-discovery, non-colliding `Ctrl+K`, empty-input neutrality, B31.3/§345/C680 guardrails + SVG across 4 styles & Outdoor AAA, BiDi zero `font-mono` Persian, `390×844` mobile zero overflow, and full 4-stage `MOD-10 → MOD-03 → MOD-09 → MOD-05 → MOD-08` pipeline).
+  - **Exact Owner `cmd.exe` Verification Commands:**
+    ```cmd
+    cd /d C:\Users\Arash\Projects\METRA-v1
+    pnpm run build:pages
+    pnpm run guard:sources
+    pnpm check
+    pnpm typecheck
+    pnpm test
+    pnpm build
+    pnpm test:e2e
+    ```
+- **2026-12-29 (`APPROVED / COMPLETE` — STOP POINT 7C Re-Audit Passed: `APPROVED FOR PHASE 7D`, 0 BLOCKER / 0 MAJOR / 0 MINOR):**
+  - **`B-01` (Safety-Critical `ASME B31.3-2022 Table A-1` Stress Curves):** Reconciled ALL 12 `allowableStressCurve` arrays in `b313-materials.ts` to official SI anchors (`ksi × 6.894757` rounded to `0.1 MPa`, pure decimal strings only): carbon steels (`A106 Gr. B`, `A53 Gr. B`, `API 5L Gr. B`, `A333 Gr. 6`) fixed at `399 °C = 89.6 MPa` and `427 °C = 74.5 MPa` (eliminating the `+45%` unconservative `108 MPa` error); `API 5L X52`/`X65` capped at `204 °C` (`400 °F`); `A335 P11` (`399 °C = 103.4`, `538 °C = 43.4 MPa`), `P22` (`482 °C = 93.8`, `538 °C = 55.2 MPa`), `P91` (`538 °C = 124.1 MPa`); `TP304L` (`427 °C = 89.6 MPa`) & `TP316L` (`454 °C = 87.6 MPa`); `UNS S31803` (`316 °C = 185.5 MPa`). Locked 15 Table A-1 check-point assertions in `packages/standards-data/src/__tests__/process-piping.test.ts`.
+  - **`M-01` (`InsulatedPipeSectionSvg` RTL Legend Reversal & Overflow):** Applied `dir="ltr"` on wrapper `<div>`, `style={{ direction: "ltr" }}` on `<svg>`, `direction="ltr"` + `textAnchor="start"` on legend numeric rows, and centered Persian/EN heading & status badge at `x="58"` (`textAnchor="middle"`). Verified horizontally contained inside `insulated-pipe-legend-box` in BOTH FA RTL and EN LTR via Playwright E2E.
+  - **`M-02` (`weldFactorW` Exposed in `MOD-10` UI):** Added `UnitInput` (`data-testid="b313-w-input"`, Table 302.3.5 hint) in `B313ThicknessTab.tsx`, included `W` in reference strip & `SaveToProjectButton` payload (`E / W / Y`), and covered in unit (`W = 0.8` same-schedule MAWP drop) and E2E (`b313-out-t > 3.5 mm`).
+  - **`M-03` (Full-Envelope Insulation `k(T_m)` Curves):** Extended all 6 ASTM insulation `kCurve` arrays in `insulation-materials.ts` so every material satisfies `firstAnchor <= (minTempC + 20) / 2` and `lastAnchor >= (maxTempC + 60) / 2` (asserted in `packages/standards-data/src/__tests__/process-piping.test.ts`).
+  - **`m-01`–`m-06` & `A-03` Closures:**
+    - `m-01`: Replaced raw underscore subscripts (`S_y`, `S_T`, `P_T`, `P_low`, `t_m`, `t_ins`, `T_s`, `T_dew`) with `renderScientificSymbol(...)` / Unicode subscripts / `SMYS` across `MOD-10` tabs, SVG `<title>`, manifest, `quickProcessPiping.ts`, and `SaveToProjectButton` payloads.
+    - `m-02`: Clarified evaluation wall basis in `PressureTestTab.tsx` and added `EngineeringDecimal` `−12.5%` mill under-tolerance `% SMYS` advisory (`data-testid="b313-test-mill-tol-cue"`).
+    - `m-03`: Exact NIST SP 811 IT `btuHFtPerWM` (`3600 × 0.3048 / 1055.05585262`), `T_avg_R` comment fix, `0.001 °C` convergence, and final property recomputation at converged `tsC` in `astm-c680-insulation.ts`.
+    - `m-04`: Cleared stale `preloadedLabel` in `mechanical/View.tsx` when `id` arrives without `label`, and updated `pipeline-mod03-to-mod09` label to specify friction head.
+    - `m-05`: Updated stale `"all 8 engineering modules"` subtitle in `apps/web/src/modules/workbench/copy.ts`.
+    - `m-06`: Added deterministic unit edge-case tests (`interpolateB313AllowableStress` OOR, `40S` vs `40`, `W=0.8`, `NO_COMMERCIAL_SCHEDULE` null MAWP, hydrotest `R_R = 1.0` floor, `wall >= D/2`, pneumatic `staticHead = 0`, isothermal/cryo/high-wind/`INSULATION_TEMP_OOR`/unachievable `recommendedMinThicknessMm`, `API RP 14E` invalid inputs) and expanded `e2e/phase7c-process-piping-pipelines.spec.ts` with EN zero-leak across all 3 tabs, legend containment in FA & EN, and `#/workbench` persistence check.
+    - `A-03`: Updated `quickProcessPiping.ts` to match `/c\s*680|c\s*1055/i` (`"ASTM C 680"`).
+  - **Fresh 7-Gate Metrics (`metra-checks`, 7/7 PASSED — 0 errors / 0 warnings / 0 infos):**
+    - `build:pages` (`/METRA/`): **PASSED** (`5251 ms`, Vite `1.02 s`; `index-YDmow0mC.js`: **`107.90 kB` raw / `32.87 kB` gz** [≤ `108.00 kB` / `33.00 kB`]; `src-BJ2iPPvV.js`: **`8.60 kB` / `3.71 kB` gz**; **`73` unique SW precache entries (`2588.73 KiB`, `0` duplicates)**; `0` eager lazy-chunk preloads; `/METRA/` verified in `dist/index.html`, `dist/manifest.webmanifest`, `dist/sw.js`).
+    - `guard:sources`: **PASSED** (`294 ms`, **`328` files scanned**).
+    - `check` (Biome): **PASSED** (`382 ms`, **`359` files checked in `157 ms`**, **0 errors / 0 warnings / 0 infos**).
+    - `typecheck`: **PASSED** (`19220 ms`, strict `tsc --noEmit` across all workspaces).
+    - `test` (Vitest): **PASSED** (`2482 ms`, **`36/36` files, `187/187` tests** in `1.94 s`).
+    - `build` (local `/` restored): **PASSED** (`5221 ms`, Vite `1.00 s`; `index-BasumArC.js`: **`107.90 kB` raw / `32.87 kB` gz**; **`73` unique SW precache entries (`2588.56 KiB`)**).
+    - `test:e2e` (Playwright): **PASSED** (`29320 ms`, **`44/44` specs** in `28.6 s`).

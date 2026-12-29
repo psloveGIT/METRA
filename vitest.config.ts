@@ -61,6 +61,13 @@ export default defineConfig({
         ),
       },
       {
+        find: "@metra/engineering-core/process-piping",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/engineering-core/src/calculators/process-piping/index.ts",
+        ),
+      },
+      {
         find: "@metra/engineering-core/ai",
         replacement: path.resolve(import.meta.dirname, "packages/engineering-core/src/ai/index.ts"),
       },
@@ -129,6 +136,13 @@ export default defineConfig({
         replacement: path.resolve(
           import.meta.dirname,
           "packages/standards-data/src/datasets/plant-equipment/index.ts",
+        ),
+      },
+      {
+        find: "@metra/standards-data/process-piping",
+        replacement: path.resolve(
+          import.meta.dirname,
+          "packages/standards-data/src/datasets/process-piping/index.ts",
         ),
       },
       {

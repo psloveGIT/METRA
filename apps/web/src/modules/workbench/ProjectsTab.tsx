@@ -74,6 +74,7 @@ const QUICK_JUMP_LINKS = [
   { route: "/instrumentation?tab=rtd", code: "MOD-04", fa: "ابزار دقیق", en: "Instrumentation" },
   { route: "/electrical?tab=cables", code: "MOD-05", fa: "برق و کابل", en: "Electrical" },
   { route: "/plant-equipment?tab=tema", code: "MOD-09", fa: "تجهیزات نیروگاهی", en: "Plant Eq." },
+  { route: "/process-piping", code: "MOD-10", fa: "لوله‌کشی B31.3", en: "Process Piping" },
 ] as const;
 
 export function ProjectsTab({ activeProject, onSelectProject, onGoToPdf }: ProjectsTabProps) {

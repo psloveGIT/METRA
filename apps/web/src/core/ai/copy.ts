@@ -190,6 +190,32 @@ export function getRouteQuickPrompts(route: string): readonly QuickPromptChip[] 
       },
     ];
   }
+  if (route.startsWith("/process-piping")) {
+    return [
+      {
+        id: "pp-test",
+        label: {
+          fa: "مقایسه تست هیدرواستاتیک و پنوماتیک B31.3",
+          en: "B31.3 Hydro vs Pneumatic Test",
+        },
+        prompt: {
+          fa: "تفاوت فشار تست، ضریب S_T/S، حد تنش 0.90×S_y و الزامات ایمنی بین آزمون هیدرواستاتیک و پنوماتیک در ASME B31.3 §345 چیست؟",
+          en: "Compare ASME B31.3 §345 hydrostatic (1.5×P×S_T/S) vs pneumatic (1.1×P) test requirements, 0.90×S_y yield limit, and stored-energy hazards.",
+        },
+      },
+      {
+        id: "pp-ins",
+        label: {
+          fa: "انتخاب ضخامت عایق ایمنی ۶۰ درجه ASTM C680",
+          en: "ASTM C680 60 °C Burn Protection",
+        },
+        prompt: {
+          fa: "چگونه بر اساس ASTM C680 و ASTM C1055 حداقل ضخامت عایق را طوری انتخاب کنیم که دمای سطح جکت از 60 °C بیشتر نشود؟",
+          en: "Explain how ASTM C680 & ASTM C1055 determine minimum insulation thickness to keep outer jacket temperature ≤ 60 °C.",
+        },
+      },
+    ];
+  }
   return [
     {
       id: "gen-calc",

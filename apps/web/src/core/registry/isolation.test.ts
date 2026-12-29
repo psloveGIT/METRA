@@ -84,6 +84,7 @@ describe("Zero-Coupling Module Registry Isolation", () => {
       "@metra/standards-data/coatings",
       "@metra/standards-data/reference-wiki",
       "@metra/standards-data/plant-equipment",
+      "@metra/standards-data/process-piping",
     ];
     const staticImportRe = /(?:^|\n)\s*import(?!\s+type\b)[\s\S]*?\bfrom\s+["']([^"']+)["']/g;
 
@@ -154,7 +155,9 @@ describe("Zero-Coupling Module Registry Isolation", () => {
       for (const match of content.matchAll(staticImportRe)) {
         const specifier = match[1] ?? "";
         expect(
-          /(?:^|\/)(?:exportXlsx|exportCsv|shareQr|PwaInstallModal)$/.test(specifier),
+          /(?:^|\/)(?:exportXlsx|exportCsv|shareQr|PwaInstallModal|quickProcessPiping)$/.test(
+            specifier,
+          ),
           `Eager static import of lazy module "${specifier}" found in ${file}`,
         ).toBe(false);
       }

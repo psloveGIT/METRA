@@ -22,6 +22,7 @@ export const WORKBENCH_MODULE_IDS = [
   "reference-wiki",
   "plant-equipment",
   "workbench",
+  "process-piping",
 ] as const;
 
 export const WorkbenchModuleIdSchema = z.enum(WORKBENCH_MODULE_IDS);
